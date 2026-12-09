@@ -15,6 +15,11 @@
 // (datasheet 3.5.1).
 // one measurement takes 9.3 ms at most (datasheet 9.1); wait a little longer.
 #define BME280_MEASURE_TIME 20 // ms
+// bme280_default_init() leaves the sensor in normal mode at x16, where one conversion takes up to
+// 112.8 ms. a mode change only takes effect when the running conversion ends (datasheet 3.3), so
+// wait that out before the first forced measurement. (also: the driver's bme280_getctrl_meas()
+// shifts osrs_p by 3, not 2, so pressure actually runs at x2. harmless; driver left as is.)
+#define BME280_MODE_SWITCH_TIME 150 // ms
 
 // TODO: measure the board's temperature offset. The C6 radio and regulator warm the BME280,
 // so it reads high. Compare against a reference thermometer next to the sensor, after
@@ -86,6 +91,9 @@ esp_err_t init_bme280() {
         IS_BME_CONNECTED = false;
         return err;
     }
+
+    // let the last normal-mode conversion finish, so forced mode is really in effect.
+    vTaskDelay(BME280_MODE_SWITCH_TIME / portTICK_PERIOD_MS);
 
     IS_BME_CONNECTED = true;
     ESP_LOGI(BME_TAG, "BME280 initialised. mode=forced oversampling=x1 filter=off");
