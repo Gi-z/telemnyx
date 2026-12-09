@@ -24,12 +24,12 @@ void app_main() {
     char password[65] = {0}; // 64 + NUL, per WPA2
 
     // a missing password means an open network.
-    read_string_from_nvs("password", password, sizeof(password));
+    read_string_from_nvs("wifi_pass", password, sizeof(password));
 
-    if (read_string_from_nvs("ssid", ssid, sizeof(ssid)) != ESP_OK) {
+    if (read_string_from_nvs("wifi_ssid", ssid, sizeof(ssid)) != ESP_OK) {
         // no stored credentials. can't start up.
         // credentials are provisioned by flashing nvs.bin (see README).
-        ESP_LOGE(TAG, "No Wi-Fi credentials in NVS. Flash nvs.bin and reset.");
+        ESP_LOGE(TAG, "No Wi-Fi credentials in NVS. Run firmware/tools/gen_nvs.py --port <port>.");
         set_led_red();
 
         while (true) {

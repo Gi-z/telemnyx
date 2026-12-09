@@ -109,7 +109,7 @@ void telemnyx_nvs_init() {
 
     // Open NVS handle
     ESP_LOGI(TAG, "\nOpening Non-Volatile Storage (NVS) handle...");
-    err = nvs_open("storage", NVS_READWRITE, &my_handle);
+    err = nvs_open("tlm", NVS_READWRITE, &my_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error (%s) opening NVS handle!", esp_err_to_name(err));
         return;

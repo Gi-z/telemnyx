@@ -109,7 +109,7 @@ int is_wifi_connected() {
 void wifi_init_sta(const char *TAG, const char *ssid, const char *password) {
     s_wifi_event_group = xEventGroupCreate();
 
-    ESP_LOGI(TAG, "Attempting to connect to SSID: %s", ssid);
+    ESP_LOGI(TAG, "Attempting to connect to SSID: \"%s\"", ssid);
 
     wifi_config_t wifi_config = {0};
 

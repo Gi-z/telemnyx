@@ -204,3 +204,6 @@ boot; tighten it if the output settles sooner.
 - Naming (follow-up): all `throwie`/`sensorcoex` names → `telemnyx` in the code. The startup pattern
   uses Telnyx green `#00E3AA` on black.
 - S1–S5: approved and done (`7e920d7`, `de6ab3c`, `244aeff`, `ead6f34`). See STYLE.md "Approved deviations".
+- Provisioning (follow-up): `firmware/tools/gen_nvs.py` builds `nvs.bin` from `.env` and can flash just the
+  nvs partition. The NVS namespace moved `storage` → `tlm`, and the keys `ssid`/`password` → `wifi_ssid`/`wifi_pass`
+  (handoff §5.2), so credentials stored by throwie are no longer read.
