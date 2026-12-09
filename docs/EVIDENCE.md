@@ -51,3 +51,40 @@ What it shows:
 - The SIM shows as roaming, as expected for a Telnyx IoT SIM on a partner LTE network.
 - The proof that the board's traffic goes over Telnyx is the `AS63440 TELNYX LLC` egress above; the counter
   backs it up.
+
+---
+
+## Per-client hotspot counter: one boot = 14.7 KB (2026-12-09 UTC)
+
+iOS lists Personal Hotspot usage **per connected client**; the board appears as `espressif`. Unlike the SIM
+total above, this counter excludes the iPhone's own background traffic.
+
+| | `espressif` client |
+|---|---|
+| before ([m1-hotspot-client-before.png](evidence/m1-hotspot-client-before.png), 9:59) | 45.5 KB |
+| after one boot ([m1-hotspot-client-after.png](evidence/m1-hotspot-client-after.png), 10:00) | 60.2 KB |
+| **one boot** | **14.7 KB** |
+
+That boot did DHCP, SNTP, DNS, and two full HTTPS requests (ipinfo GET, httpbin POST), each with its own TLS
+handshake:
+
+```
+I (2145) wifi_sta: Got IP. ip=172.20.10.2
+I (7188) sntp_recv: Notification of a time synchronization event
+I (10061) uplink: Public IP lookup done. ip=64.16.243.225 org="AS63440 TELNYX LLC" status=200 rtt_ms=1882
+I (13235) uplink: Echo POST done. status=200 rtt_ms=3164 tx_body=36 rx_body=416
+```
+
+What it means:
+
+- **This is the benchmark's measurement instrument.** It counts the board's own traffic as the iPhone sees
+  it (IP level, both directions), shown at 0.1 KB resolution. Runs read it before and after; the SIM
+  counter remains a cross-check. Exact definition (IP vs link layer, rounding) to be pinned down in
+  BENCHMARK.md.
+- **Application bodies are tiny next to connection overhead:** 36 B sent and 416 B received in the
+  bodies, out of ~14.7 KB total. Most of it is TLS handshakes (certificate chains) plus DNS/NTP/DHCP.
+  This is why `conn_mode` (fresh vs keep-alive vs resumed TLS) matters so much for bytes per day.
+
+Also in this log: `i2c.master: this port has not been initialized` (E). Cause: when mDNS was removed, the
+lock file was regenerated and `espressif/i2c_bus` drifted 1.4.0 → 1.5.2, whose V2 path probes the new I2C
+driver first. Fixed by pinning every managed component to its original exact version.
