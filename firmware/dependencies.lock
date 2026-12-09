@@ -55,11 +55,22 @@ dependencies:
     source:
       type: idf
     version: 5.4.2
+  joltwallet/littlefs:
+    component_hash: 98b5f96bcfbbfad65630fc3c47374e1b0da438c85432f76c7f4676010247576b
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.23.4
 direct_dependencies:
 - espressif/bme280
 - espressif/i2c_bus
 - espressif/led_strip
 - idf
-manifest_hash: 630e7c8e6d1b48e91cc355b8dbbc93c96b4520980a832d27eb6a78f920fa9a25
+- joltwallet/littlefs
+manifest_hash: 6eb8ec5b4e76b5b5677ebdffa4b8524ba5fed87dd4c271b06c7e228d6704846b
 target: esp32c6
 version: 2.0.0
