@@ -5,103 +5,74 @@
 #include "esp_system.h"
 #include "nvs.h"
 #include "nvs_flash.h"
+#include "throwie_nvs.h"
 
 const char *TAG = "throwie_nvs";
 
 nvs_handle_t my_handle;
 
-typedef struct {
-    nvs_type_t type;
-    const char *str;
-} type_str_pair_t;
-
-static const type_str_pair_t type_str_pair[] = {
-    {  NVS_TYPE_I8,   "i8"},
-    {  NVS_TYPE_U8,   "u8"},
-    { NVS_TYPE_U16,  "u16"},
-    { NVS_TYPE_I16,  "i16"},
-    { NVS_TYPE_U32,  "u32"},
-    { NVS_TYPE_I32,  "i32"},
-    { NVS_TYPE_U64,  "u64"},
-    { NVS_TYPE_I64,  "i64"},
-    { NVS_TYPE_STR,  "str"},
-    {NVS_TYPE_BLOB, "blob"},
-    { NVS_TYPE_ANY,  "any"},
-};
-
-static const size_t TYPE_STR_PAIR_SIZE = sizeof(type_str_pair) / sizeof(type_str_pair[0]);
-
-static const char *type_to_str(nvs_type_t type) {
-    for (int i = 0; i < TYPE_STR_PAIR_SIZE; i++) {
-        const type_str_pair_t *p = &type_str_pair[i];
-        if (p->type == type) {
-            return p->str;
-        }
-    }
-
-    return "Unknown";
-}
-
-void throwie_nvs_commit() {
+esp_err_t throwie_nvs_commit() {
     esp_err_t err = nvs_commit(my_handle);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to commit NVS changes!");
+        ESP_LOGE(TAG, "Error (%s) committing NVS changes!", esp_err_to_name(err));
     }
+
+    return err;
 }
 
 void throwie_nvs_close() {
     nvs_close(my_handle);
 }
 
-void write_int_to_nvs(const char* key, int value) {
-    // Store and read an integer value
-    esp_err_t err = nvs_set_i32(my_handle, "key", value);
+// STYLE-DEVIATION: helpers return esp_err_t and read into caller buffers, so callers
+// can tell a failed write (e.g. seq_ceil) or a missing key from a real value.
+esp_err_t write_u32_to_nvs(const char *key, uint32_t value) {
+    esp_err_t err = nvs_set_u32(my_handle, key, value);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to value for %s: %d", key, value);
+        ESP_LOGE(TAG, "Error (%s) writing u32 for key: %s", esp_err_to_name(err), key);
+        return err;
     }
 
-    throwie_nvs_commit();
+    return throwie_nvs_commit();
 }
 
-int read_int_from_nvs(const char* key) {
-    int32_t value = 0;
-    esp_err_t err = nvs_get_i32(my_handle, key, &value);
-    switch (err) {
-        case ESP_OK:
-            return value;
-            break;
-        case ESP_ERR_NVS_NOT_FOUND:
-            ESP_LOGW(TAG, "No int value found for key: %s", key);
-            return -1;
-            break;
-        default:
-            ESP_LOGE(TAG, "Error (%s) reading int for key: %s", esp_err_to_name(err), key);
-            return -1;
+esp_err_t read_u32_from_nvs(const char *key, uint32_t *value) {
+    esp_err_t err = nvs_get_u32(my_handle, key, value);
+    if (err == ESP_ERR_NVS_NOT_FOUND) {
+        ESP_LOGW(TAG, "No u32 value found for key: %s", key);
+    } else if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error (%s) reading u32 for key: %s", esp_err_to_name(err), key);
     }
+
+    return err;
 }
 
-void write_string_to_nvs(const char *key, const char *value) {
+// STYLE-DEVIATION: never log the value; some keys hold secrets (wifi_pass, secret).
+esp_err_t write_string_to_nvs(const char *key, const char *value) {
     esp_err_t err = nvs_set_str(my_handle, key, value);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to write string with key: %s value: %s", key, value);
+        ESP_LOGE(TAG, "Error (%s) writing string for key: %s", esp_err_to_name(err), key);
+        return err;
     }
 
-    throwie_nvs_commit();
+    return throwie_nvs_commit();
 }
 
-char *read_string_from_nvs(const char *key) {
-    size_t required_size = 0;
-    esp_err_t err = nvs_get_str(my_handle, key, NULL, &required_size);
-    if (err == ESP_OK) {
-        char* value = malloc(required_size);
-        err = nvs_get_str(my_handle, key, value, &required_size);
-        if (err == ESP_OK) {
-            return value;
-        }
-        free(value);
+// max_len includes the terminating NUL. value is always NUL-terminated on return.
+esp_err_t read_string_from_nvs(const char *key, char *value, size_t max_len) {
+    size_t len = max_len;
+    esp_err_t err = nvs_get_str(my_handle, key, value, &len);
+    if (err == ESP_ERR_NVS_NOT_FOUND) {
+        ESP_LOGW(TAG, "No string value found for key: %s", key);
+    } else if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error (%s) reading string for key: %s", esp_err_to_name(err), key);
     }
 
-    return "NONE";
+    if (err != ESP_OK && max_len > 0) {
+        value[0] = 0;
+    }
+
+    return err;
 }
 
 //void write_blob_to_nvs(const char *key, const char *value) {

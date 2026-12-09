@@ -20,10 +20,13 @@ void app_main() {
     throwie_nvs_init();
     set_up_reset();
 
-    const char *ssid = read_string_from_nvs("ssid");
-    const char *password = read_string_from_nvs("password");
+    char ssid[33] = {0}; // 32 + NUL, per 802.11
+    char password[65] = {0}; // 64 + NUL, per WPA2
 
-    if (strcmp(ssid, "NONE") == 0) {
+    // a missing password means an open network.
+    read_string_from_nvs("password", password, sizeof(password));
+
+    if (read_string_from_nvs("ssid", ssid, sizeof(ssid)) != ESP_OK) {
         // no stored credentials. can't start up.
         // credentials are provisioned by flashing nvs.bin (see README).
         ESP_LOGE(TAG, "No Wi-Fi credentials in NVS. Flash nvs.bin and reset.");

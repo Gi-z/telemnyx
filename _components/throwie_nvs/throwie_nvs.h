@@ -1,11 +1,18 @@
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "esp_err.h"
+
 void throwie_nvs_init();
-void throwie_nvs_commit();
+esp_err_t throwie_nvs_commit();
 void throwie_nvs_close();
 
-void write_int_to_nvs(const char *key);
-int read_int_from_nvs(const char *key);
-void write_string_to_nvs(const char *key, const char *value);
-const char *read_string_from_nvs(const char *key);
+esp_err_t write_u32_to_nvs(const char *key, uint32_t value);
+esp_err_t read_u32_from_nvs(const char *key, uint32_t *value);
+esp_err_t write_string_to_nvs(const char *key, const char *value);
+esp_err_t read_string_from_nvs(const char *key, char *value, size_t max_len);
 
 void delete_from_nvs(const char *key);
 void wipe_nvs();
