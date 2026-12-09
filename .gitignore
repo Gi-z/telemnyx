@@ -1,0 +1,28 @@
+# Owner-only material (challenge brief, handoff notes)
+private/
+
+# Secrets: never commit
+.env
+*.env
+!.env.example
+nvs.csv
+nvs.bin
+*.pem
+*.key
+
+# ESP-IDF build output and generated config
+build/
+*/build*
+managed_components/
+*/managed_components*
+sdkconfig
+sdkconfig.old
+*compile_commands.json*
+*.cache
+
+# Python / Node
+__pycache__/
+.venv/
+node_modules/
+
+.DS_Store
