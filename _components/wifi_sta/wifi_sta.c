@@ -10,7 +10,7 @@
 #include "lwip/netdb.h"
 
 #define WIFI_RECONNECT_MIN_DELAY 1000 // 1 s in ms
-#define WIFI_RECONNECT_MAX_DELAY 30000 // 30 s in ms
+#define WIFI_RECONNECT_MAX_DELAY 10000 // 10 s in ms. a retry is a local scan: no cellular bytes
 
 const char *WIFI_TAG = "wifi_sta";
 

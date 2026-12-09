@@ -81,3 +81,7 @@ only. It never erases credentials.
 | 201 | no AP with that SSID found | hotspot not advertising (open its settings screen), Maximize Compatibility off, or SSID typo (curly `’`) |
 | 15 / 204 | 4-way handshake failed | wrong password |
 | 2 / 8 | auth expired / left | normal during hotspot toggling; the board reconnects by itself |
+
+The board retries 1, 2, 4, 8 s, then every 10 s. If it keeps failing with 201 after airplane mode or
+the hotspot was off, open Settings > Personal Hotspot on the iPhone: iOS often doesn't advertise the
+hotspot again until that screen is open.
