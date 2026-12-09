@@ -85,7 +85,28 @@ panic output. `UplinkTask` (8 KB, also LittleFS) peaked at ~2.7 KB used. Not con
 Fix: `SensorTask` stack 4 → 8 KB, and a `Health.` line every 10 min with free heap, the lowest free heap,
 and every task's minimum free stack, so the soak shows the real margins.
 
-**Attempt 2:** _checker output, fw, start/end time, last Health line._
+**Attempt 2 — failed (fw `ace473c`, 2026-12-09).** At uptime 121 s, UplinkTask aborted inside IDF's HTTP
+client, with a full backtrace this time:
+```
+assert failed: http_on_body esp_http_client.c:315 (res_buffer->orig_raw_data == res_buffer->raw_data)
+#3  http_on_body (length=206) esp_http_client.c:315
+#5  esp_http_client_fetch_headers
+#6  post_on_client uplink.c:238   (conn_mode 1, reused connection)
+```
+Cause: an ESP-IDF 5.4.2 HTTP client bug, triggered by how we drained responses. To keep the
+connection reusable, the uplink dropped any response past its 2 KB buffer with
+`esp_http_client_flush_response()`. That runs the parser, whose body callback adds every dropped byte
+to `response->buffer->raw_len`, and nothing resets it. On the next request over the same connection,
+body bytes that arrive with the headers are cached behind that stale count. If the cache comes out
+bigger than our buffer, it's only partly read, and the following request asserts. httpbin echoes
+the whole request back, so a batch of several readings gives a reply big enough to start this.
+
+Fix (`uplink.c`, `drain_response()`): drain the rest of the body with our own `esp_http_client_read()`
+loop, which resets the count on each chunk. A drain error fails the POST, so the kept connection is
+closed rather than reused out of sync. The same bug may explain attempt 1 (it also crashed just after
+a POST). The SensorTask stack fix stays either way.
+
+**Attempt 3:** _checker output, fw, start/end time, last Health line._
 
 ### 3. Airplane mode
 _log excerpt: Disconnected … POST failed … Queue flush started/finished._

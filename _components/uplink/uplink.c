@@ -219,6 +219,30 @@ static void close_client(esp_http_client_handle_t client) {
     esp_http_client_cleanup(client);
 }
 
+// reads and drops the rest of the response body, so a kept connection is ready for the next
+// request. returns the bytes dropped, or -1 if the connection broke. not
+// esp_http_client_flush_response(): in IDF 5.4.2 it leaves response->buffer->raw_len counting
+// the dropped bytes. on a kept connection the next response then caches body bytes behind that
+// stale count, and a later request trips assert(orig_raw_data == raw_data) in http_on_body
+// (seen on the board). esp_http_client_read() resets the count on every chunk.
+static int drain_response(esp_http_client_handle_t client) {
+    static char discard[512];
+    int dropped = 0;
+
+    while (!esp_http_client_is_complete_data_received(client)) {
+        int len = esp_http_client_read(client, discard, sizeof(discard));
+        if (len < 0) {
+            return -1;
+        }
+        if (len == 0) {
+            break; // the server closed the connection; it won't be reused
+        }
+        dropped += len;
+    }
+
+    return dropped;
+}
+
 // one POST on client. fills result. the response body is drained completely, so a keep-alive
 // connection is ready for the next request.
 static esp_err_t post_on_client(
@@ -242,15 +266,18 @@ static esp_err_t post_on_client(
     if (err == ESP_OK) {
         int len =
             esp_http_client_read_response(client, uplink_response, sizeof(uplink_response) - 1);
-        int flushed = 0;
         if (len < 0) {
             err = ESP_FAIL;
         } else {
             uplink_response[len] = 0;
             result->kept_len = len;
             // anything past the buffer (an echo endpoint returns a lot) is read and dropped.
-            esp_http_client_flush_response(client, &flushed);
-            result->rx_len = len + flushed;
+            int dropped = drain_response(client);
+            if (dropped < 0) {
+                err = ESP_FAIL;
+            } else {
+                result->rx_len = len + dropped;
+            }
         }
     }
 
