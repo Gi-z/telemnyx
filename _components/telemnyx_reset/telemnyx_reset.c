@@ -46,7 +46,7 @@ static void IRAM_ATTR gpio_interrupt_handler(void *args)
 
 static float skewed_sin(float pos, float skew_factor) {
     // pos: 0–1
-    // skew_factor > 1 stretches purple, < 1 stretches green
+    // skew_factor > 1 stretches black, < 1 stretches green
     float phase = pos * 2.0f * M_PI;
     float s = sinf(phase);
 
@@ -78,22 +78,24 @@ void startup_pattern_task() {
     const int total_frames   = 600;    // longer run for smooth loop
     const int frame_delay_ms = 20;     // faster refresh rate
 
-    // Purple (R,G,B) = (128, 0, 128)
-    const float purple_r = 128, purple_g = 0, purple_b = 128;
-    // Green (R,G,B) = (0, 255, 0)
-    const float green_r = 0, green_g = 255, green_b = 0;
+    // Telnyx brand colours (telnyx.com/media-kit): black #000000 and green #00E3AA.
+    // black on a WS2812 is off, so this reads as a green wave moving over dark pixels.
+    // Black (R,G,B) = (0, 0, 0)
+    const float black_r = 0, black_g = 0, black_b = 0;
+    // Telnyx green (R,G,B) = (0, 227, 170)
+    const float green_r = 0, green_g = 227, green_b = 170;
 
-    const float purple_bias = 1.5f; // >1 = purple lasts longer, <1 = green lasts longer
+    const float black_bias = 1.5f; // >1 = black lasts longer, <1 = green lasts longer
     
     int frame = 0;
     while (!(xEventGroupGetBits(s_startup_pattern_event_group) & STARTUP_PATTERN_STOP_BIT)) {
         for (int i = 0; i < NUM_LEDS; i++) {
             float pos = fmodf((i * 0.5f) + (frame * scroll_speed), NUM_LEDS) / NUM_LEDS;
-            float blend = skewed_sin(pos, purple_bias);
+            float blend = skewed_sin(pos, black_bias);
 
-            float r_f = purple_r + (green_r - purple_r) * blend;
-            float g_f = purple_g + (green_g - purple_g) * blend;
-            float b_f = purple_b + (green_b - purple_b) * blend;
+            float r_f = black_r + (green_r - black_r) * blend;
+            float g_f = black_g + (green_g - black_g) * blend;
+            float b_f = black_b + (green_b - black_b) * blend;
 
             float brightness_factor = 0.20f + 0.70f * (0.5f + 0.5f * sinf((float)i / (NUM_LEDS - 1) * M_PI));
             float brightness_scale = RGB_LED_BRIGHTNESS / 255.0f;
