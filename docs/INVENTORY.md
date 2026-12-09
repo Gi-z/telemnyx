@@ -207,3 +207,18 @@ boot; tighten it if the output settles sooner.
 - Provisioning (follow-up): `firmware/tools/gen_nvs.py` builds `nvs.bin` from `.env` and can flash just the
   nvs partition. The NVS namespace moved `storage` → `tlm`, and the keys `ssid`/`password` → `wifi_ssid`/`wifi_pass`
   (handoff §5.2), so credentials stored by throwie are no longer read.
+
+---
+
+## 8. Open TODOs
+
+- **BME280 board temperature offset** (`telemnyx_bme280.c`, TODO near the top). The sensor sits on a board
+  with the C6 radio and regulator, so it reads warmer than the air around it. Measure the offset against a
+  reference thermometer:
+  - **Setup:** reference probe next to the sensor in still air, not touching the PCB. Wait 30+ min after boot
+    with Wi-Fi reporting at the normal interval, because the offset depends on radio duty cycle.
+  - **Points:** room temperature, a fridge (~4 °C) and a freezer (~−18 °C), since the offset may change with
+    ambient temperature. Log both readings for ~15 min at each point.
+  - **Then:** decide where the correction lives (firmware constant vs per-device value in the backend), and
+    correct RH too: the BME280 reports RH at its own warmer temperature, so RH reads low when temperature
+    reads high.

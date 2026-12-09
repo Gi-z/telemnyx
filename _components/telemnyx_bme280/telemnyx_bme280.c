@@ -13,6 +13,12 @@
 
 #define BME280_UPDATE_INTERVAL 60000 // 1 min in ms
 
+// TODO: measure the board's temperature offset. The C6 radio and regulator warm the BME280,
+// so it reads high. Compare against a reference thermometer next to the sensor, after
+// 30+ min warm-up, at room temp and in the fridge/freezer, with Wi-Fi reporting as normal.
+// Then decide where the offset is applied (firmware vs backend) and correct RH with it.
+// See docs/INVENTORY.md "Open TODOs".
+
 const char *BME_TAG = "telemnyx_bme280";
 bool IS_BME_CONNECTED = false;
 
