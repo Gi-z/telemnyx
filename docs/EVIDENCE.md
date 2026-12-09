@@ -33,5 +33,21 @@ What it shows:
   This sizes `uplink_task` in M1.
 - The "London" wording is inherited. The clock is set to `GMT0`, so the time shown is UTC.
 
-**SIM counter proof:** _to add._ iPhone Settings > Cellular per-SIM usage, before and after
-(`docs/evidence/m0-sim-before.png`, `docs/evidence/m0-sim-after.png`).
+**SIM counter** (iPhone Settings > Cellular, Telnyx eSIM line):
+
+| | Current period | Roaming | System Services |
+|---|---|---|---|
+| before ([m0-sim-before.png](evidence/m0-sim-before.png)) | 4.27 MB | 4.26 MB | 2.59 MB |
+| after ([m0-sim-after.png](evidence/m0-sim-after.png)) | 4.80 MB | 4.79 MB | 3.11 MB |
+| change | **+0.53 MB** | +0.53 MB | +0.52 MB |
+
+- The increase is under System Services, which is where iOS counts Personal Hotspot traffic. Per-app
+  counters (News, Stocks, …) didn't move.
+- **The counter proves the SIM carried traffic, not how much the board sent.** The M0 requests are
+  a few kB each (two TLS handshakes plus small bodies). Most of the 0.53 MB is iPhone background traffic
+  that also goes over the hotspot SIM. This is the "iPhone background traffic" threat to validity in the
+  benchmark plan: runs need Low Data Mode, background refresh off, a baseline run to subtract, and longer
+  windows than this.
+- The SIM shows as roaming, as expected for a Telnyx IoT SIM on a partner LTE network.
+- The proof that the board's traffic goes over Telnyx is the `AS63440 TELNYX LLC` egress above; the counter
+  backs it up.
