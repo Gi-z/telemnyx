@@ -5,6 +5,7 @@
 #include "esp_timer.h"
 #include "throwie_nvs.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/event_groups.h"
 #include "led_strip.h"
 #include "throwie_nvs.h"
 
@@ -27,7 +28,12 @@ int IS_WPS_MODE = 0;
 
 static led_strip_handle_t led_strip;
 
-bool startup_pattern_stop = false;
+// STYLE-DEVIATION: event group instead of a polled bool, so stop_startup_pattern() can
+// wait until the pattern task has let go of the LED strip before anyone else drives it.
+#define STARTUP_PATTERN_STOP_BIT BIT0
+#define STARTUP_PATTERN_DONE_BIT BIT1
+
+static EventGroupHandle_t s_startup_pattern_event_group;
 TaskHandle_t StartupPatternTaskHandle = NULL;
 
 QueueHandle_t interruptQueue;
@@ -54,7 +60,17 @@ static float skewed_sin(float pos, float skew_factor) {
 }
 
 void stop_startup_pattern() {
-    startup_pattern_stop = true;
+    if (StartupPatternTaskHandle == NULL) {
+        return;
+    }
+
+    xEventGroupSetBits(s_startup_pattern_event_group, STARTUP_PATTERN_STOP_BIT);
+
+    // wait for the task to clear the LEDs and finish.
+    xEventGroupWaitBits(
+        s_startup_pattern_event_group, STARTUP_PATTERN_DONE_BIT, pdFALSE, pdFALSE, portMAX_DELAY
+    );
+    StartupPatternTaskHandle = NULL;
 }
 
 void startup_pattern_task() {
@@ -70,7 +86,7 @@ void startup_pattern_task() {
     const float purple_bias = 1.5f; // >1 = purple lasts longer, <1 = green lasts longer
     
     int frame = 0;
-    while (!startup_pattern_stop) {
+    while (!(xEventGroupGetBits(s_startup_pattern_event_group) & STARTUP_PATTERN_STOP_BIT)) {
         for (int i = 0; i < NUM_LEDS; i++) {
             float pos = fmodf((i * 0.5f) + (frame * scroll_speed), NUM_LEDS) / NUM_LEDS;
             float blend = skewed_sin(pos, purple_bias);
@@ -100,10 +116,18 @@ void startup_pattern_task() {
     }
     led_strip_refresh(led_strip);
 
-    vTaskDelete(StartupPatternTaskHandle);
+    xEventGroupSetBits(s_startup_pattern_event_group, STARTUP_PATTERN_DONE_BIT);
+    vTaskDelete(NULL);
 }
 
 void play_startup_pattern() {
+    if (s_startup_pattern_event_group == NULL) {
+        s_startup_pattern_event_group = xEventGroupCreate();
+    }
+    xEventGroupClearBits(
+        s_startup_pattern_event_group, STARTUP_PATTERN_STOP_BIT | STARTUP_PATTERN_DONE_BIT
+    );
+
     xTaskCreatePinnedToCore(startup_pattern_task, "StartupPatternTask", 2048, NULL, 5, &StartupPatternTaskHandle, 0);
 }
 
