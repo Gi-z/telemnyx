@@ -28,19 +28,19 @@ dependencies:
       type: service
     version: 0.5.3
   espressif/i2c_bus:
-    component_hash: 483112c1619c54c38d0b734fb25f1678733267858a77b7af2f48cc7db6dbbd84
+    component_hash: e3dddc78baa172f4768f3973fbecbd6c6c1f2cb23cc6a36cf3132758be092482
     dependencies:
     - name: espressif/cmake_utilities
       registry_url: https://components.espressif.com
       require: private
-      version: '*'
+      version: 0.*
     - name: idf
       require: private
       version: '>=4.0'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
-    version: 1.5.2
+    version: 1.4.0
   espressif/led_strip:
     component_hash: 223998f10cae6d81f2ad2dd3c1103c2221be298c708e37917482b0153f3ec64e
     dependencies:
@@ -57,8 +57,9 @@ dependencies:
     version: 5.4.2
 direct_dependencies:
 - espressif/bme280
+- espressif/i2c_bus
 - espressif/led_strip
 - idf
-manifest_hash: 87820ae98150f4514d8b7dcb21435918ad736f5bbd5070affa2e044b56d35bb6
+manifest_hash: 630e7c8e6d1b48e91cc355b8dbbc93c96b4520980a832d27eb6a78f920fa9a25
 target: esp32c6
 version: 2.0.0

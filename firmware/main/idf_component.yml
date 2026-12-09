@@ -14,5 +14,7 @@ dependencies:
   #   # `public` flag doesn't have an effect dependencies of the `main` component.
   #   # All dependencies of `main` are public by default.
   #   public: true
-  espressif/bme280: ^0.1.1
-  espressif/led_strip: '*'
+  # exact versions: these are what the original throwie build used. don't let them drift.
+  espressif/bme280: '==0.1.1'
+  espressif/i2c_bus: '==1.4.0'
+  espressif/led_strip: '==3.0.1~1'
