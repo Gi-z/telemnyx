@@ -1,0 +1,21 @@
+menu "telemnyx uplink"
+
+    config UPLINK_CONN_MODE
+        int "Connection mode: 0 = new TLS connection per POST, 1 = keep-alive"
+        range 0 1
+        default 1
+        help
+            The benchmark variable (handoff 5.5). 0 opens a new connection with a full TLS
+            handshake for every POST and closes it. 1 keeps one connection open between POSTs
+            (TCP keep-alive probes every 30 s while idle) and reconnects if it was closed.
+
+    config UPLINK_DEV_ACCEPT_ANY_2XX
+        bool "DEV ONLY: treat any 2xx response as all readings accepted"
+        default n
+        help
+            For testing against an echo endpoint (e.g. httpbin.org/post) before the backend
+            exists (handoff 5.9a). The response body is not checked, so readings leave the
+            queue without the server confirming them. Never enable this with the real backend.
+            A warning is logged at boot while it's on.
+
+endmenu

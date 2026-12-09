@@ -193,6 +193,15 @@ static void take_reading(const char *trigger) {
         return;
     }
     reset_reason_sent = true;
+    notify_reading_stored();
+
+    if (store_dropped() > reading.dropped) {
+        ESP_LOGW(
+            TAG,
+            "Queue full. Oldest reading dropped. dropped_since_boot=%" PRIu32,
+            store_dropped()
+        );
+    }
 
     ESP_LOGI(
         TAG,
@@ -294,15 +303,11 @@ void app_main() {
     // init sntp
     init_time();
 
-    // M0: prove the data path. public IP/org shows traffic leaves via Telnyx.
+    // proof of the data path: the public IP's network should be Telnyx (handoff 5.8).
+    // TODO: skip in benchmark runs (it costs bytes).
     log_public_ip();
-    post_echo_test();
 
-    ESP_LOGI(
-        TAG,
-        "Main task stack after TLS. min_free_bytes=%u",
-        (unsigned) uxTaskGetStackHighWaterMark(NULL)
-    );
+    start_uplink(&identity);
 
     // Disable RGB LED on C6 devboard.
     gpio_set_level(8, 0);

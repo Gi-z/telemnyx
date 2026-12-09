@@ -15,6 +15,16 @@ idf.py set-target esp32c6     # first time only
 idf.py -p <port> flash monitor
 ```
 
+### Before the backend exists: dev mode
+
+Readings are POSTed to `INGEST_URL`. Until the backend is up, that's `https://httpbin.org/post`,
+which echoes the request instead of answering with per-reading outcomes. To let the queue drain
+against it, turn on **DEV ONLY: treat any 2xx response as all readings accepted** in
+`idf.py menuconfig` > telemnyx uplink. It's off by default, logs a warning at boot while it's on,
+and must stay off with the real backend.
+
+The same menu sets the connection mode (0 = new TLS connection per POST, 1 = keep-alive).
+
 ## Host tests
 
 Two components are plain C and are tested on your computer:
