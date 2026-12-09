@@ -230,3 +230,8 @@ boot; tighten it if the output settles sooner.
   device-written state (`boot_id`, `seq_ceil`, later runtime cfg). Flashing `nvs.bin` replaces the whole `nvs`
   partition, so with one partition, re-provisioning would reset `seq` to 0 and the backend would drop new
   readings as duplicates or too old. Revert by removing one line from `partitions.csv`.
+- PIR warm-up (owner decision, 2026-12-09): **no warm-up ignore.** It was built (30 s) and removed because it's
+  too long for the device. This departs from handoff 5.1 and firmware gate check 7 ("triggers during warm-up
+  are ignored"). Measured on the board: the EKMB produced 21 triggers in its first 30 s, so motion_count in the
+  first reading after power-on will include settling noise.
+

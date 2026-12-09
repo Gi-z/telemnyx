@@ -11,7 +11,6 @@
 #define PIR_PIN GPIO_NUM_11
 
 #define PIR_DELAY 500
-#define PIR_WARMUP_TIME 30000 // ms. EKMB circuit stability time, ~25 s typ (docs/INVENTORY.md)
 #define PIR_QUIET_TIME 120000000 // us. motion after 2 min of quiet asks for a reading now
 #define PIR_READING_MIN_GAP 10000000 // us. at most one immediate reading per 10 s
 
@@ -72,17 +71,6 @@ void check_pir_state(void *params) {
     int64_t last_reading_time = 0; // us. last immediate reading asked for
     bool has_activity = false;
     bool has_reading = false;
-
-    // warm-up: the PIR output isn't reliable until its circuit settles. ignore triggers.
-    int ignored = 0;
-    int64_t warmup_end = esp_timer_get_time() + (int64_t) PIR_WARMUP_TIME * 1000;
-    while (esp_timer_get_time() < warmup_end) {
-        int64_t remaining_ms = (warmup_end - esp_timer_get_time()) / 1000 + 1;
-        if (xQueueReceive(pirInterruptQueue, &pinNumber, remaining_ms / portTICK_PERIOD_MS)) {
-            ignored++;
-        }
-    }
-    ESP_LOGI(PIR_TAG, "PIR warm-up finished. ignored_triggers=%d", ignored);
 
     // Define our two states
     enum {
