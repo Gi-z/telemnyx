@@ -19,28 +19,24 @@ bool IS_BME_CONNECTED = false;
 bme280_handle_t bme280 = NULL;
 TaskHandle_t BME280TaskHandle = NULL;
 
-float read_temperature() {
+// STYLE-DEVIATION: reads return esp_err_t instead of 0.0 on failure. In a cold room
+// a failed read reported as 0.0 C looks like a real reading.
+esp_err_t read_temperature(float *temperature) {
     vTaskDelay(300 / portTICK_RATE_MS);
 
-    float temperature = 0.0;
-    bme280_read_temperature(bme280, &temperature);
-    return temperature;
+    return bme280_read_temperature(bme280, temperature);
 }
 
-float read_humidity() {
+esp_err_t read_humidity(float *humidity) {
     vTaskDelay(300 / portTICK_RATE_MS);
 
-    float humidity = 0.0;
-    bme280_read_humidity(bme280, &humidity);
-    return humidity;
+    return bme280_read_humidity(bme280, humidity);
 }
 
-float read_pressure() {
+esp_err_t read_pressure(float *pressure) {
     vTaskDelay(300 / portTICK_RATE_MS);
 
-    float pressure = 0.0;
-    bme280_read_pressure(bme280, &pressure);
-    return pressure;
+    return bme280_read_pressure(bme280, pressure);
 }
 
 void send_bme280_update_message(float temperature, float humidity, float pressure) {
@@ -55,12 +51,35 @@ void send_bme280_update_message(float temperature, float humidity, float pressur
 }
 
 void update_bme280_reading(void *taskParam) {
-    while (true) {
-        float temperature = read_temperature();
-        float humidity = read_humidity();
-        float pressure = read_pressure();
+    bool last_read_failed = false;
 
-        send_bme280_update_message(temperature, humidity, pressure);
+    while (true) {
+        float temperature = 0.0;
+        float humidity = 0.0;
+        float pressure = 0.0;
+
+        esp_err_t err = read_temperature(&temperature);
+        if (err == ESP_OK) {
+            err = read_humidity(&humidity);
+        }
+        if (err == ESP_OK) {
+            err = read_pressure(&pressure);
+        }
+
+        if (err != ESP_OK) {
+            // skip this reading. never report made-up values.
+            ESP_LOGE(
+                BME_TAG, "Error (%s) reading BME280. Skipping reading.", esp_err_to_name(err)
+            );
+            last_read_failed = true;
+        } else {
+            if (last_read_failed) {
+                ESP_LOGI(BME_TAG, "BME280 reads recovered.");
+                last_read_failed = false;
+            }
+
+            send_bme280_update_message(temperature, humidity, pressure);
+        }
 
         vTaskDelay(BME280_UPDATE_INTERVAL / portTICK_PERIOD_MS);
     }
@@ -80,15 +99,24 @@ void init_bme280() {
     i2c_bus_handle_t i2c_bus = i2c_bus_create(I2C_MASTER_NUM, &conf);
     bme280 = bme280_create(i2c_bus, BME280_I2C_ADDRESS_DEFAULT);
 
-    int result = bme280_default_init(bme280);
-    if (result != 0) {
+    esp_err_t err = ESP_FAIL;
+    if (bme280 != NULL) {
+        err = bme280_default_init(bme280);
+    }
+    if (err != ESP_OK) {
         // no bme connected
+        ESP_LOGE(
+            BME_TAG,
+            "Error (%s) initialising BME280 at 0x%02x. No readings until restart.",
+            esp_err_to_name(err),
+            BME280_I2C_ADDRESS_DEFAULT
+        );
         return;
     }
 
     IS_BME_CONNECTED = 1;
 
-    ESP_LOGI("BME280:", "bme280_default_init:%d", bme280_default_init(bme280));
+    ESP_LOGI(BME_TAG, "BME280 initialised.");
 
     // wait for bme280 to start up
     vTaskDelay(300 / portTICK_PERIOD_MS);

@@ -1,6 +1,9 @@
+#pragma once
+
+#include "esp_err.h"
 
 void init_bme280();
 
-float read_temperature();
-float read_humidity();
-float read_pressure();
+esp_err_t read_temperature(float *temperature);
+esp_err_t read_humidity(float *humidity);
+esp_err_t read_pressure(float *pressure);
