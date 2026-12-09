@@ -6,18 +6,18 @@
 #include "nvs_flash.h"
 #include "sntp_recv.h"
 #include "string.h"
-#include "throwie_bme280.h"
-#include "throwie_nvs.h"
-#include "throwie_pir.h"
-#include "throwie_reset.h"
+#include "telemnyx_bme280.h"
+#include "telemnyx_nvs.h"
+#include "telemnyx_pir.h"
+#include "telemnyx_reset.h"
 #include "wifi_sta.h"
 
-static const char *TAG = "sensorcoex";
+static const char *TAG = "telemnyx";
 
 // Main application
 void app_main() {
     // Initialize NVS
-    throwie_nvs_init();
+    telemnyx_nvs_init();
     set_up_reset();
 
     char ssid[33] = {0}; // 32 + NUL, per 802.11
@@ -39,7 +39,7 @@ void app_main() {
 
     play_startup_pattern();
 
-    wifi_init_sta("sensorcoex", ssid, password);
+    wifi_init_sta("telemnyx", ssid, password);
 
     // init sntp
     init_time();

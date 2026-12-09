@@ -7,7 +7,7 @@
 
 #define PIR_DELAY 500
 
-const char *PIR_TAG = "throwie_pir";
+const char *PIR_TAG = "telemnyx_pir";
 
 int PIR_STATE = 0;
 

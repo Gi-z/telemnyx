@@ -13,7 +13,7 @@
 
 #define BME280_UPDATE_INTERVAL 60000 // 1 min in ms
 
-const char *BME_TAG = "throwie_bme280";
+const char *BME_TAG = "telemnyx_bme280";
 bool IS_BME_CONNECTED = false;
 
 bme280_handle_t bme280 = NULL;

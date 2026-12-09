@@ -1,10 +1,10 @@
-#include "throwie_util.h"
+#include "telemnyx_util.h"
 #include <esp_ota_ops.h>
 #include "esp_log.h"
 #include "esp_mac.h"
 #include <sys/time.h>
 
-const char* UTIL_TAG = "throwie_util";
+const char* UTIL_TAG = "telemnyx_util";
 
 uint8_t* get_mac() {
     static uint8_t base_mac_addr[6] = {0};

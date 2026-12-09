@@ -8,31 +8,36 @@ handlers, the TCP server) is noted but doesn't set the rule.
 `.clang-format` is in the repo root (LLVM base, 4 spaces, 99 columns). The code isn't strictly formatted with
 it, but it matches most of it. New files are formatted with it.
 
+> **Naming:** the throwie components were renamed `throwie_*` → `telemnyx_*` after import (owner's request,
+> 2026-12-08), and `sensorcoex` → `telemnyx`. The examples below use the new names. `file:line` references
+> point at the import commit `2b8dbe1`, where the files still had their throwie names. Components that were
+> cut (`throwie_ota`, `throwie_control_forwarder`) keep their original names.
+
 ---
 
 ## 1. Naming
 
 | Thing | Convention | Example |
 |---|---|---|
-| Functions | `snake_case`, verb first, plain English. Rarely a module prefix | `set_up_pir()`, `init_bme280()`, `read_temperature()`, `write_string_to_nvs()` (`throwie_nvs.h:7`), `play_startup_pattern()` |
+| Functions | `snake_case`, verb first, plain English. Rarely a module prefix | `set_up_pir()`, `init_bme280()`, `read_temperature()`, `write_string_to_nvs()` (`telemnyx_nvs.h:7`), `play_startup_pattern()` |
 | "Set up" | `set_up_x` for starting a subsystem (with its task); `init_x` for initialising hardware or buffers | `set_up_reset()`, `set_up_proxy_socket()`, `init_bme280()`, `init_compression_buffers()` |
 | Task functions | named for what they do, not `_task` | `check_pir_state`, `update_bme280_reading`, `check_reset_state` |
 | FreeRTOS task names | `PascalCase` + `Task` | `"PIRTask"`, `"BME280Task"`, `"ResetTask"`, `"StartupPatternTask"` |
 | Task handles | `PascalCase` + `TaskHandle` | `BME280TaskHandle`, `PIRTaskHandle`, `StartupPatternTaskHandle` |
-| Queues | `camelCase` + `Queue` | `pirInterruptQueue` (`throwie_pir.c:18`), `interruptQueue` |
+| Queues | `camelCase` + `Queue` | `pirInterruptQueue` (`telemnyx_pir.c:18`), `interruptQueue` |
 | Mutable global flags/state | `UPPER_SNAKE` | `IS_READY`, `IS_BME_CONNECTED`, `PIR_STATE`, `RESET_STATE`, `MSG_BATCH_SIZE` |
 | Locals | `snake_case` (some `camelCase` in ISR code: `pinNumber`) | `press_count`, `first_press_time`, `held_time` |
 | Macros / constants | `UPPER_SNAKE`, grouped by subsystem prefix, units in a comment or suffix | `#define PIR_PIN GPIO_NUM_11`, `#define BME280_UPDATE_INTERVAL 60000 // 1 min in ms`, `RESET_LONGPRESS_TIME` |
-| Types | `snake_case_t` | `mdns_service_info_t` (`throwie_util.h:7`), `type_str_pair_t` |
-| Enums | anonymous `enum { UPPER, ... }` for codes and states | `enum { REBOOT = 0x1, ... }` (`throwie_control_forwarder.c:23`), `enum { STATE_IDLE, STATE_ACTIVE }` (`throwie_pir.c:54`) |
-| Files / components | `throwie_<area>/throwie_<area>.{c,h}` | `_components/throwie_pir/throwie_pir.c` |
-| Log tags | one per file: `const char *<AREA>_TAG = "throwie_<area>";` (prefixed so the non-static globals don't clash) | `const char *PIR_TAG = "throwie_pir";`, `BME_TAG`, `RESET_TAG`, `UTIL_TAG`; `main.c` uses `static const char *TAG = "sensorcoex";` |
+| Types | `snake_case_t` | `mdns_service_info_t` (`telemnyx_util.h:7`), `type_str_pair_t` |
+| Enums | anonymous `enum { UPPER, ... }` for codes and states | `enum { REBOOT = 0x1, ... }` (`throwie_control_forwarder.c:23`), `enum { STATE_IDLE, STATE_ACTIVE }` (`telemnyx_pir.c:54`) |
+| Files / components | `telemnyx_<area>/telemnyx_<area>.{c,h}` | `_components/telemnyx_pir/telemnyx_pir.c` |
+| Log tags | one per file: `const char *<AREA>_TAG = "telemnyx_<area>";` (prefixed so the non-static globals don't clash) | `const char *PIR_TAG = "telemnyx_pir";`, `BME_TAG`, `RESET_TAG`, `UTIL_TAG`; `main.c` uses `static const char *TAG = "telemnyx";` |
 
 ---
 
 ## 2. Formatting
 
-- 4 spaces, no tabs (`throwie_pir.c:35-40` has stray tabs; that's an accident, not the rule).
+- 4 spaces, no tabs (`telemnyx_pir.c:35-40` has stray tabs; that's an accident, not the rule).
 - Braces attached (K&R) for functions and blocks: `void set_up_pir() {`. Allman braces appear only in
   example-derived code (`check_reset_state`, `sntp_recv.c`).
 - Always braces, even for one-line bodies (`InsertBraces: true`).
@@ -46,7 +51,7 @@ it, but it matches most of it. New files are formatted with it.
       pressure
   );
   ```
-  (`throwie_bme280.c:52-58`; same in `xTaskCreatePinnedToCore` calls, `throwie_bme280.c:121-123`.)
+  (`telemnyx_bme280.c:52-58`; same in `xTaskCreatePinnedToCore` calls, `telemnyx_bme280.c:121-123`.)
 - Casts have a space: `(int) args`, `(void *) PIR_PIN`, `(uint8_t *) malloc(...)`.
 - Pointer star on the name: `const char *key`, `uint8_t *mac_addr`.
 - Designated initialisers for config structs, trailing member on its own line:
@@ -58,11 +63,11 @@ it, but it matches most of it. New files are formatted with it.
       .intr_type = GPIO_INTR_POSEDGE
   };
   ```
-  (`throwie_pir.c:108-113`)
+  (`telemnyx_pir.c:108-113`)
 - One blank line between logical steps inside a function; no blank-line padding at the start of blocks.
-- Includes: system and IDF headers first, then the project's own `throwie_*` headers. Order is mostly, not
+- Includes: system and IDF headers first, then the project's own `telemnyx_*` headers. Order is mostly, not
   strictly, alphabetical. Quotes are sometimes used for libc (`"string.h"`). New code: `<libc>` → IDF/FreeRTOS
-  → `throwie_*` / own headers, alphabetical within each group.
+  → `telemnyx_*` / own headers, alphabetical within each group.
 
 ---
 
@@ -70,8 +75,8 @@ it, but it matches most of it. New files are formatted with it.
 
 - One component per subsystem under `_components/`, each `CMakeLists.txt` the same three lines:
   ```cmake
-  idf_component_register(SRCS "throwie_pir.c"
-                         REQUIRES "throwie_util" "driver" "proto"
+  idf_component_register(SRCS "telemnyx_pir.c"
+                         REQUIRES "telemnyx_util" "driver" "proto"
                          INCLUDE_DIRS ".")
   ```
 - Header = the component's public function list, nothing else. Usually **no include guard** and empty
@@ -81,14 +86,14 @@ it, but it matches most of it. New files are formatted with it.
 
   float read_temperature();
   ```
-  (`throwie_bme280.h`). A few headers have `#pragma once` + `extern "C"` copied from examples.
+  (`telemnyx_bme280.h`). A few headers have `#pragma once` + `extern "C"` copied from examples.
   New headers: `#pragma once` (harmless, prevents double-include), same terse function list.
 - Shared state goes out as `extern` in the header: `extern int IS_READY;` (`throwie_control_forwarder.h:10`).
 - `static` is rare. Most file-level variables and helpers are non-static globals; `static` is used for
   handles that really are private (`static led_strip_handle_t led_strip;`, `static EventGroupHandle_t
   s_wifi_event_group;`) and for the ISR (`static void IRAM_ATTR gpio_interrupt_handler`).
 - Each component owns its hardware constants at the top of its `.c` (`#define PIR_PIN`, I2C pins in
-  `throwie_bme280.c`), not in a shared board header.
+  `telemnyx_bme280.c`), not in a shared board header.
 
 ---
 
@@ -98,7 +103,7 @@ The owner's pattern, in order of frequency:
 
 1. **Setup calls: `ESP_ERROR_CHECK`** (abort on failure):
    `ESP_ERROR_CHECK(esp_wifi_init(&cfg));` (`wifi_sta.c:189`),
-   `ESP_ERROR_CHECK(led_strip_new_rmt_device(...))` (`throwie_reset.c:257`).
+   `ESP_ERROR_CHECK(led_strip_new_rmt_device(...))` (`telemnyx_reset.c:257`).
 2. **Runtime calls: check, log with `ESP_LOGE`, carry on.** No propagation to the caller:
    ```c
    esp_err_t err = nvs_commit(my_handle);
@@ -106,11 +111,11 @@ The owner's pattern, in order of frequency:
        ESP_LOGE(TAG, "Failed to commit NVS changes!");
    }
    ```
-   (`throwie_nvs.c:46-49`). Sometimes with the name: `esp_err_to_name(err)` (`throwie_nvs.c:78`).
+   (`telemnyx_nvs.c:46-49`). Sometimes with the name: `esp_err_to_name(err)` (`telemnyx_nvs.c:78`).
 3. **Sentinel return values** instead of error codes: `"NONE"` for a missing string, `-1` for a missing
    int, `0.0` for a failed sensor read, zeroed struct for a failed mDNS lookup.
 4. **Early `return`** after logging, for optional hardware: `if (result != 0) { // no bme connected
-   return; }` (`throwie_bme280.c:109-112`).
+   return; }` (`telemnyx_bme280.c:109-112`).
 5. **`esp_restart()` as recovery** for hard states (Wi-Fi drop, 50 UDP failures, config change).
 
 Not used: `ESP_RETURN_ON_ERROR`, `ESP_GOTO_ON_ERROR`, `goto cleanup`.
@@ -147,16 +152,16 @@ part in `key=value` pairs after it, e.g.
   The C6 is single-core, so pinning is harmless; kept for consistency.
   Stacks are 2048–8192; priority 1 for background, 5 for workers.
 - Task body: `void fn(void *params)` (some have no params), `while (true) { ... vTaskDelay(ms /
-  portTICK_PERIOD_MS); }`, then `vTaskDelete(...)` after the loop (`throwie_bme280.c:82-94`).
+  portTICK_PERIOD_MS); }`, then `vTaskDelete(...)` after the loop (`telemnyx_bme280.c:82-94`).
 - Delays written as `ms / portTICK_PERIOD_MS`; `pdMS_TO_TICKS` appears once. New code: `ms /
   portTICK_PERIOD_MS`.
 - **ISR → queue → task** for GPIO: an `IRAM_ATTR` handler does only `xQueueSendFromISR`, and the task does the
-  work (`throwie_pir.c:45-48`, `throwie_reset.c:35-39`). The pin number is passed as the `void *` arg.
+  work (`telemnyx_pir.c:45-48`, `telemnyx_reset.c:35-39`). The pin number is passed as the `void *` arg.
 - **Event group** for waiting on Wi-Fi (`wifi_sta.c:19`, `WIFI_CONNECTED_BIT BIT0`).
 - Cross-task signalling is otherwise done with **plain global int flags**, polled (`IS_READY`,
   `IS_CHECKING`; `setup_ota` busy-waits on one at `throwie_ota.c:248`). New code uses the event-group and queue
   patterns above instead (S4).
-- Small state machines are a local `enum` + `int state` in the task (`throwie_pir.c:54-58`).
+- Small state machines are a local `enum` + `int state` in the task (`telemnyx_pir.c:54-58`).
 
 ---
 
@@ -165,10 +170,10 @@ part in `key=value` pairs after it, e.g.
 - **`#define` at the top of the `.c`** for pins, intervals, sizes, with the unit in a comment:
   `#define RESET_BUTTON_TIMELIMIT 3000000 // 3 seconds in ns?`.
 - Runtime/device config lives in **NVS** (`ssid`, `password`, `location`), read at boot with the
-  `throwie_nvs` helpers.
+  `telemnyx_nvs` helpers.
 - Kconfig is barely used (`Kconfig.projbuild` is mostly an IDF OTA example menu). `main.c` uses `#define
   CONFIG_...` to fake Kconfig names.
-- `const` locals for tuning numbers inside a function (`throwie_reset.c:61-70`).
+- `const` locals for tuning numbers inside a function (`telemnyx_reset.c:61-70`).
 
 New code: `#define` per component for constants; NVS for per-device values and secrets (handoff §5.2);
 Kconfig only for the dev-only "2xx = accepted" switch (§5.9a), so it shows up in `menuconfig` and in
@@ -198,7 +203,7 @@ Every place the code departs from this style for a serious-error reason. Each on
 | File | Line | Reason | Approved |
 |---|---|---|---|
 | `_components/wifi_sta/wifi_sta.c` | 33 | S1: reconnect with backoff (`WiFiReconnectTask`) instead of `esp_restart()` on disconnect | 2026-12-08 |
-| `_components/throwie_bme280/throwie_bme280.c` | 22 | S2: reads return `esp_err_t`; a failed read is skipped instead of reported as `0.0` | 2026-12-08 |
-| `_components/throwie_nvs/throwie_nvs.c` | 27 | S3: helpers return `esp_err_t`, read into caller buffers (no `"NONE"` sentinel, no leak) | 2026-12-08 |
-| `_components/throwie_nvs/throwie_nvs.c` | 50 | S5: NVS errors log the key, never the value | 2026-12-08 |
-| `_components/throwie_reset/throwie_reset.c` | 31 | S4: startup pattern stop/done via event group, so two tasks never drive the LED strip at once | 2026-12-08 |
+| `_components/telemnyx_bme280/telemnyx_bme280.c` | 22 | S2: reads return `esp_err_t`; a failed read is skipped instead of reported as `0.0` | 2026-12-08 |
+| `_components/telemnyx_nvs/telemnyx_nvs.c` | 27 | S3: helpers return `esp_err_t`, read into caller buffers (no `"NONE"` sentinel, no leak) | 2026-12-08 |
+| `_components/telemnyx_nvs/telemnyx_nvs.c` | 50 | S5: NVS errors log the key, never the value | 2026-12-08 |
+| `_components/telemnyx_reset/telemnyx_reset.c` | 31 | S4: startup pattern stop/done via event group, so two tasks never drive the LED strip at once | 2026-12-08 |

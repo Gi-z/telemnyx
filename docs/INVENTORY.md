@@ -2,6 +2,8 @@
 
 Source: `sensorcoex` + 12 `_components/` imported from throwie @ `fb1135d` (commit `2b8dbe1`).
 Written 2026-12-08, before any changes. Line numbers refer to that import.
+Names are as found at import. Components have since been renamed `throwie_*` → `telemnyx_*`, and
+`sensorcoex` → `telemnyx` (project, binary and log tag).
 
 ---
 
@@ -193,4 +195,6 @@ boot; tighten it if the output settles sooner.
 - Q5: open. How factory reset should be triggered with BOOT/RST.
 - Q6: open. LittleFS purpose explained; cJSON not yet answered.
 - Q7: `_components/` stays; new components use plain names.
+- Naming (follow-up): all `throwie`/`sensorcoex` names → `telemnyx` in the code. The startup pattern
+  uses Telnyx green `#00E3AA` on black.
 - S1–S5: approved and done (`7e920d7`, `de6ab3c`, `244aeff`, `ead6f34`). See STYLE.md "Approved deviations".

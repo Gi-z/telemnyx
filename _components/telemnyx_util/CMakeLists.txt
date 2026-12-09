@@ -1,3 +1,3 @@
-idf_component_register(SRCS "throwie_util.c"
+idf_component_register(SRCS "telemnyx_util.c"
                        REQUIRES "app_update"
                        INCLUDE_DIRS ".")

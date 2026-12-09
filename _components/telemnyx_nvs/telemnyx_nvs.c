@@ -5,13 +5,13 @@
 #include "esp_system.h"
 #include "nvs.h"
 #include "nvs_flash.h"
-#include "throwie_nvs.h"
+#include "telemnyx_nvs.h"
 
-const char *TAG = "throwie_nvs";
+const char *TAG = "telemnyx_nvs";
 
 nvs_handle_t my_handle;
 
-esp_err_t throwie_nvs_commit() {
+esp_err_t telemnyx_nvs_commit() {
     esp_err_t err = nvs_commit(my_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error (%s) committing NVS changes!", esp_err_to_name(err));
@@ -20,7 +20,7 @@ esp_err_t throwie_nvs_commit() {
     return err;
 }
 
-void throwie_nvs_close() {
+void telemnyx_nvs_close() {
     nvs_close(my_handle);
 }
 
@@ -33,7 +33,7 @@ esp_err_t write_u32_to_nvs(const char *key, uint32_t value) {
         return err;
     }
 
-    return throwie_nvs_commit();
+    return telemnyx_nvs_commit();
 }
 
 esp_err_t read_u32_from_nvs(const char *key, uint32_t *value) {
@@ -55,7 +55,7 @@ esp_err_t write_string_to_nvs(const char *key, const char *value) {
         return err;
     }
 
-    return throwie_nvs_commit();
+    return telemnyx_nvs_commit();
 }
 
 // max_len includes the terminating NUL. value is always NUL-terminated on return.
@@ -90,18 +90,18 @@ void delete_from_nvs(const char *key) {
         ESP_LOGE(TAG, "Failed to delete key: %s", key);
     }
 
-    throwie_nvs_commit();
+    telemnyx_nvs_commit();
 }
 
 void wipe_nvs() {
     nvs_flash_erase();
-    throwie_nvs_commit();
+    telemnyx_nvs_commit();
 }
 
 
 // TODO: NVS ENCRYPTION
 
-void throwie_nvs_init() {
+void telemnyx_nvs_init() {
     // Initialize NVS
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {

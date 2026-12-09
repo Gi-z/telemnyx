@@ -3,11 +3,11 @@
 #include <math.h>
 #include "esp_log.h"
 #include "esp_timer.h"
-#include "throwie_nvs.h"
+#include "telemnyx_nvs.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "led_strip.h"
-#include "throwie_nvs.h"
+#include "telemnyx_nvs.h"
 
 #define RESET_PIN GPIO_NUM_9
 #define RGB_LED_PIN GPIO_NUM_8
@@ -21,7 +21,7 @@
 #define RGB_LED_BRIGHTNESS 13
 #define NUM_LEDS 5
 
-const char *RESET_TAG = "throwie_reset";
+const char *RESET_TAG = "telemnyx_reset";
 
 int RESET_STATE = 0;
 int IS_WPS_MODE = 0;
