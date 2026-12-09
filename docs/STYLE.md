@@ -202,7 +202,7 @@ Every place the code departs from this style for a serious-error reason. Each on
 
 | File | Line | Reason | Approved |
 |---|---|---|---|
-| `_components/wifi_sta/wifi_sta.c` | 33 | S1: reconnect with backoff (`WiFiReconnectTask`) instead of `esp_restart()` on disconnect | 2026-12-08 |
+| `_components/wifi_sta/wifi_sta.c` | 33 | S1: reconnect with backoff (`WiFiRetryTask`) instead of `esp_restart()` on disconnect | 2026-12-08 |
 | `_components/telemnyx_bme280/telemnyx_bme280.c` | 22 | S2: reads return `esp_err_t`; a failed read is skipped instead of reported as `0.0` | 2026-12-08 |
 | `_components/telemnyx_nvs/telemnyx_nvs.c` | 27 | S3: helpers return `esp_err_t`, read into caller buffers (no `"NONE"` sentinel, no leak) | 2026-12-08 |
 | `_components/telemnyx_nvs/telemnyx_nvs.c` | 50 | S5: NVS errors log the key, never the value | 2026-12-08 |

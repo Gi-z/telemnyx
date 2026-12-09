@@ -20,7 +20,7 @@ static EventGroupHandle_t s_wifi_event_group;
 static esp_event_handler_instance_t instance_any_id;
 static esp_event_handler_instance_t instance_got_ip;
 
-TaskHandle_t WiFiReconnectTaskHandle = NULL;
+TaskHandle_t WiFiRetryTaskHandle = NULL;
 
 /* The event group bits:
  * - we are connected to the AP with an IP
@@ -145,7 +145,7 @@ void wifi_init_sta(const char *TAG, const char *ssid, const char *password) {
                         ));
 
     xTaskCreatePinnedToCore(
-        reconnect_wifi, "WiFiReconnectTask", 3072, NULL, 5, &WiFiReconnectTaskHandle, 0
+        reconnect_wifi, "WiFiRetryTask", 3072, NULL, 5, &WiFiRetryTaskHandle, 0
     );
 
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));

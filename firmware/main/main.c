@@ -301,7 +301,11 @@ void take_readings(void *params) {
 #define HEALTH_INTERVAL 600 // s between health lines
 
 // minimum free stack of a task since it started, in bytes. -1 if there's no such task.
+// task names are at most configMAX_TASK_NAME_LEN - 1 (15) chars; xTaskGetHandle asserts on longer.
 static int stack_free(const char *task_name) {
+    if (strlen(task_name) >= configMAX_TASK_NAME_LEN) {
+        return -1;
+    }
     TaskHandle_t task = xTaskGetHandle(task_name);
     if (task == NULL) {
         return -1;
@@ -323,7 +327,7 @@ static void log_health() {
         stack_free("UplinkTask"),
         stack_free("LEDTask"),
         stack_free("PIRTask"),
-        stack_free("WiFiReconnectTask"),
+        stack_free("WiFiRetryTask"),
         stack_free("ResetTask")
     );
 }
