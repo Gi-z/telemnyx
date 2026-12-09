@@ -6,6 +6,7 @@
 #include "freertos/FreeRTOS.h"
 #include "nvs_flash.h"
 #include "sntp_recv.h"
+#include "store.h"
 #include "string.h"
 #include "telemnyx_bme280.h"
 #include "telemnyx_nvs.h"
@@ -16,6 +17,9 @@
 #include "wifi_sta.h"
 
 static const char *TAG = "telemnyx";
+
+#define STORE_MOUNT_PATH "/lfs"
+#define STORE_PARTITION "littlefs"
 
 static device_identity_t identity;
 static seq_state_t seq_state;
@@ -108,6 +112,15 @@ void app_main() {
     }
 
     count_boot();
+
+    // the reading queue. if it can't be opened, readings can't be kept through outages,
+    // but the device still runs.
+    if (store_mount(STORE_MOUNT_PATH, STORE_PARTITION) != ESP_OK
+        || store_init(STORE_MOUNT_PATH) != 0) {
+        ESP_LOGE(TAG, "Reading queue unavailable. Readings will be lost while offline.");
+    } else {
+        ESP_LOGI(TAG, "Reading queue opened. queue_depth=%" PRIu32, store_count());
+    }
 
     ESP_LOGI(
         TAG,

@@ -6,6 +6,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "led_strip.h"
+#include "store.h"
 
 #define RESET_PIN GPIO_NUM_9
 #define RGB_LED_PIN GPIO_NUM_8
@@ -182,7 +183,9 @@ void reset_procedure() {
 
     vTaskDelay(RESET_CONFIRM_TIME / portTICK_PERIOD_MS);
 
-    // TODO: clear the LittleFS reading queue here once the store exists (M1).
+    if (store_clear() != 0) {
+        ESP_LOGE(RESET_TAG, "Could not clear the reading queue.");
+    }
 
     led_strip_clear(led_strip);
     esp_restart();

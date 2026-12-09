@@ -17,14 +17,19 @@ idf.py -p <port> flash monitor
 
 ## Host tests
 
-The `telemetry` component (reading JSON, seq numbering, HMAC signing, response parsing) is plain C
-and is tested on your computer, against the shared fixtures in `schema/fixtures/`:
+Two components are plain C and are tested on your computer:
+
+- `telemetry`: reading JSON, seq numbering, HMAC signing, response parsing, against the shared
+  fixtures in `schema/fixtures/`.
+- `store`: the on-flash reading queue (order, reboots, full queue, crash mid-write, corruption),
+  against a temp folder.
 
 ```sh
 source ~/esp/esp-idf/esp-idf-v5.4.2/export.sh
-cmake -S _components/telemetry/test/host -B build/host-tests
-cmake --build build/host-tests
+cmake -S _components/telemetry/test/host -B build/host-tests && cmake --build build/host-tests
 ./build/host-tests/test_telemetry
+cmake -S _components/store/test/host -B build/store-tests && cmake --build build/store-tests
+./build/store-tests/test_store
 ```
 
 Unity, cJSON and mbedTLS come from the ESP-IDF tree, so nothing else needs installing.
