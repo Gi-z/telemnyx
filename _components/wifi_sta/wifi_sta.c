@@ -7,13 +7,7 @@
 #include "freertos/event_groups.h"
 #include "freertos/task.h"
 #include "lwip/netdb.h"
-#include "mdns.h"
 
-#include "throwie_ota.h"
-#include "throwie_nvs.h"
-
-uint8_t CONFIG_CSI_SEND_MAC[] = {0x00, 0x16, 0xea, 0x12, 0x34, 0x56};
-uint8_t base_mac_addr[6] = {0};
 
 /* FreeRTOS event group to signal when we are connected*/
 static EventGroupHandle_t s_wifi_event_group;
@@ -83,88 +77,6 @@ void wait_for_connection() {
     vEventGroupDelete(s_wifi_event_group);
 }
 
-const char *get_instance(const char *TAG) {
-    esp_read_mac(base_mac_addr, ESP_MAC_EFUSE_FACTORY);
-    static char mac_str[19]; // Buffer to hold the formatted MAC address
-    sprintf(
-        mac_str,
-        "%s %02X%02X%02X%02X%02X%02X",
-        TAG,
-        base_mac_addr[0],
-        base_mac_addr[1],
-        base_mac_addr[2],
-        base_mac_addr[3],
-        base_mac_addr[4],
-        base_mac_addr[5]
-    );
-    return mac_str;
-}
-
-void mdns_advertise(const char *TAG) {
-    esp_netif_t *netif = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
-    if (netif == NULL) {
-        netif = esp_netif_create_default_wifi_sta(); // fallback if not created
-    }
-
-    // initialize mDNS service
-    esp_err_t err = mdns_init();
-    if (err) {
-        printf("MDNS Init failed: %d\n", err);
-        return;
-    }
-
-    // TODO: refactor the hostname crap.
-    // Last time I split it out into a separate function,
-    // it would truncate and only use the last 3 chars.
-    esp_read_mac(base_mac_addr, ESP_MAC_EFUSE_FACTORY);
-    char hostname[24]; // Buffer to hold the formatted MAC address
-
-    sprintf(
-        hostname,
-        "%s-%02X%02X%02X%02X%02X%02X",
-        TAG,
-        base_mac_addr[0],
-        base_mac_addr[1],
-        base_mac_addr[2],
-        base_mac_addr[3],
-        base_mac_addr[4],
-        base_mac_addr[5]
-    );
-
-    // generate hostname
-    ESP_LOGI("hostname", "%s.local", hostname);
-
-    ESP_ERROR_CHECK(esp_netif_set_hostname(netif, hostname));
-
-    const char *instance = get_instance(TAG);
-
-    // set hostname
-    mdns_hostname_set(hostname);
-    // set default instance
-    mdns_instance_name_set(instance);
-
-    // generate _TXT records.
-    const char *version = get_current_app_version();
-    const char *location = read_string_from_nvs("location");
-
-    int txt_records = 2;
-    mdns_txt_item_t serviceTxtData[2] = {
-        {"version",  version},
-        {"location", location}
-    };
-
-    mdns_service_add(NULL, "_throwiedata", "_udp", 6969, NULL, 0);
-    mdns_service_txt_set("_throwiedata", "_udp", serviceTxtData, txt_records);
-
-    if (strcmp(TAG, "injector") == 0) {
-        mdns_service_add(NULL, "_throwieinjector", "_tcp", 6971, NULL, 0);
-        mdns_service_txt_set("_throwieinjector", "_tcp", serviceTxtData, txt_records);
-    } else if (strcmp(TAG, "sensorcoex") == 0) {
-        mdns_service_add(NULL, "_throwiesensor", "_tcp", 6970, NULL, 0);
-        mdns_service_txt_set("_throwiesensor", "_tcp", serviceTxtData, txt_records);
-    }
-}
-
 void wifi_init_sta(const char *TAG, char *ssid, char *password) {
     s_wifi_event_group = xEventGroupCreate();
 
@@ -182,21 +94,10 @@ void wifi_init_sta(const char *TAG, char *ssid, char *password) {
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
 
-    mdns_advertise(TAG);
-
     esp_wifi_set_storage(WIFI_STORAGE_RAM);
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-
-    // TODO: Specify this only on the injector.
-    if (strcmp(TAG, "injector") == 0) {
-        CONFIG_CSI_SEND_MAC[3] = base_mac_addr[3];
-        CONFIG_CSI_SEND_MAC[4] = base_mac_addr[4];
-        CONFIG_CSI_SEND_MAC[5] = base_mac_addr[5];
-
-        ESP_ERROR_CHECK(esp_wifi_set_mac(WIFI_IF_STA, CONFIG_CSI_SEND_MAC));
-    }
 
     ESP_ERROR_CHECK(esp_event_handler_instance_register(
                         WIFI_EVENT, ESP_EVENT_ANY_ID, &event_handler, NULL, &instance_any_id

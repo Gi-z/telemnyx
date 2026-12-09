@@ -1,9 +1,0 @@
-syntax = "proto2";
-
-package throwie;
-
-message WifiLogin {
-    required int64 timestamp = 1 [default = 0];
-    required string ssid = 2 [default = "NONE"];
-    required string password = 3 [default = "NONE"];
-}

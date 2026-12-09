@@ -2,11 +2,9 @@
 #include <string.h>
 
 #include "bme280.h"
-#include "bme280reading.pb-c.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "i2c_bus.h"
-#include "throwie_util.h"
 
 #define I2C_MASTER_SDA_IO GPIO_NUM_6
 #define I2C_MASTER_SCL_IO GPIO_NUM_7
@@ -14,15 +12,12 @@
 #define I2C_MASTER_NUM I2C_NUM_0
 
 #define BME280_UPDATE_INTERVAL 60000 // 1 min in ms
-#define READING_MSG_LEN 100
 
 const char *BME_TAG = "throwie_bme280";
 bool IS_BME_CONNECTED = false;
 
 bme280_handle_t bme280 = NULL;
 TaskHandle_t BME280TaskHandle = NULL;
-
-uint8_t reading_buffer[READING_MSG_LEN];
 
 float read_temperature() {
     vTaskDelay(300 / portTICK_RATE_MS);
@@ -49,34 +44,14 @@ float read_pressure() {
 }
 
 void send_bme280_update_message(float temperature, float humidity, float pressure) {
+    // TODO: hand the reading to the store once telemetry exists (M1).
     ESP_LOGI(
         BME_TAG,
-        "Sending BME280Reading with temperature: %f, humidity: %f, pressure: %f",
+        "BME280 reading. temp_c=%.2f rh_pct=%.1f pressure_hpa=%.1f",
         temperature,
         humidity,
         pressure
     );
-
-    uint8_t *mac_addr = get_mac();
-
-    Throwie__BME280Reading msg = THROWIE__BME280_READING__INIT;
-    msg.timestamp = xx_time_get_time();
-    msg.device_mac.len = 6;
-    msg.device_mac.data = mac_addr;
-    msg.version = get_app_version();
-    msg.temperature = temperature;
-    msg.humidity = humidity;
-    msg.pressure = pressure;
-
-    memset(reading_buffer, 0, sizeof(reading_buffer));
-    throwie__bme280_reading__pack(&msg, reading_buffer + 1);
-
-    size_t len = throwie__bme280_reading__get_packed_size(&msg);
-
-    // Set first byte before protobuf to max to indicate telemetry msg.
-    reading_buffer[0] = 0x04;
-
-    udp_client_task(reading_buffer, len + 1);
 }
 
 void update_bme280_reading(void *taskParam) {

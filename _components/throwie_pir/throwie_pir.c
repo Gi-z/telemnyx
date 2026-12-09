@@ -2,12 +2,9 @@
 #include <string.h>
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
-#include "throwie_util.h"
-#include "pirreading.pb-c.h"
 
 #define PIR_PIN GPIO_NUM_11
 
-#define READING_MSG_LEN 40
 #define PIR_DELAY 500
 
 const char *PIR_TAG = "throwie_pir";
@@ -17,29 +14,9 @@ int PIR_STATE = 0;
 TaskHandle_t PIRTaskHandle = NULL;
 QueueHandle_t pirInterruptQueue;
 
-uint8_t pir_reading_buffer[READING_MSG_LEN];
-
 void send_pir_update_message(int level) {
-    ESP_EARLY_LOGI(PIR_TAG, "Sending PIRReading with level: %d", level);
-
-    uint8_t *mac_addr = get_mac();
-
-    Throwie__PIRReading msg = THROWIE__PIRREADING__INIT;
-    msg.timestamp = xx_time_get_time();
-    msg.device_mac.len = 6;
-    msg.device_mac.data = mac_addr;
-    msg.version = get_app_version();
-    msg.level = level;
-
-    memset(pir_reading_buffer, 0, sizeof(pir_reading_buffer));
-	throwie__pirreading__pack(&msg, pir_reading_buffer + 1);
-
-	size_t len = throwie__pirreading__get_packed_size(&msg);
-
-	// Set first byte before protobuf to max to indicate pir reading.
-	pir_reading_buffer[0] = 0x05;
-
-    udp_client_task(pir_reading_buffer, len + 1);
+    // TODO: count motion and request an immediate reading once telemetry exists (M1).
+    ESP_LOGI(PIR_TAG, "PIR level changed. level=%d", level);
 }
 
 static void IRAM_ATTR gpio_interrupt_handler(void *args) {
