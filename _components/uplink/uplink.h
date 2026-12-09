@@ -17,3 +17,4 @@ void notify_reading_stored();
 bool is_alert_active(); // the server's last answer said alert (LED4)
 bool has_auth_error();  // the last POST got a 401 (LED5)
 bool has_send_error();  // the last POST failed: network, TLS or server error (LED5)
+bool take_post_success(); // true once per successful POST (LED3 flash)

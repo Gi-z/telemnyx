@@ -4,6 +4,7 @@
 #include "bme280.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/event_groups.h"
 #include "i2c_bus.h"
 
 #define I2C_MASTER_SDA_IO GPIO_NUM_6
@@ -33,6 +34,15 @@ bool IS_BME_CONNECTED = false;
 bme280_handle_t bme280 = NULL;
 i2c_bus_handle_t i2c_bus = NULL;
 
+// set while reads are failing. SensorTask writes it, LEDTask reads it (LED5).
+#define SENSOR_ERROR_BIT BIT0
+static EventGroupHandle_t s_bme_event_group = NULL;
+
+bool has_sensor_error() {
+    return s_bme_event_group != NULL
+        && (xEventGroupGetBits(s_bme_event_group) & SENSOR_ERROR_BIT) != 0;
+}
+
 // STYLE-DEVIATION: reads return esp_err_t instead of 0.0 on failure. In a cold room
 // a failed read reported as 0.0 C looks like a real reading.
 esp_err_t read_temperature(float *temperature) {
@@ -49,6 +59,10 @@ esp_err_t read_pressure(float *pressure) {
 
 // safe to call again after a failure: the I2C bus and sensor handle are created once.
 esp_err_t init_bme280() {
+    if (s_bme_event_group == NULL) {
+        s_bme_event_group = xEventGroupCreate();
+    }
+
     if (i2c_bus == NULL) {
         i2c_config_t conf = {
             .mode = I2C_MODE_MASTER,
@@ -106,6 +120,7 @@ esp_err_t read_bme280(float *temperature, float *humidity, float *pressure) {
     if (!IS_BME_CONNECTED) {
         esp_err_t err = init_bme280();
         if (err != ESP_OK) {
+            xEventGroupSetBits(s_bme_event_group, SENSOR_ERROR_BIT);
             return err;
         }
     }
@@ -136,6 +151,9 @@ esp_err_t read_bme280(float *temperature, float *humidity, float *pressure) {
     if (err != ESP_OK) {
         // re-initialise next time, in case the sensor was reset or replugged.
         IS_BME_CONNECTED = false;
+        xEventGroupSetBits(s_bme_event_group, SENSOR_ERROR_BIT);
+    } else {
+        xEventGroupClearBits(s_bme_event_group, SENSOR_ERROR_BIT);
     }
 
     return err;

@@ -39,6 +39,7 @@
 #define ALERT_BIT BIT1      // the server says the alert is on (LED4)
 #define AUTH_ERROR_BIT BIT2 // last POST got a 401 (LED5)
 #define SEND_ERROR_BIT BIT3 // last POST failed: network, TLS or server error (LED5)
+#define POST_OK_BIT BIT4 // a POST succeeded since LEDTask last looked (LED3 flash)
 
 const char *UPLINK_TAG = "uplink";
 
@@ -573,6 +574,7 @@ void send_readings(void *params) {
             }
             flush_sent += removable;
             xEventGroupClearBits(s_uplink_event_group, AUTH_ERROR_BIT | SEND_ERROR_BIT);
+            xEventGroupSetBits(s_uplink_event_group, POST_OK_BIT);
 
             if (removable == count) {
                 backoff_s = 0;
@@ -631,4 +633,12 @@ bool has_auth_error() {
 bool has_send_error() {
     return s_uplink_event_group != NULL
         && (xEventGroupGetBits(s_uplink_event_group) & SEND_ERROR_BIT) != 0;
+}
+
+bool take_post_success() {
+    if (s_uplink_event_group == NULL) {
+        return false;
+    }
+    EventBits_t bits = xEventGroupClearBits(s_uplink_event_group, POST_OK_BIT);
+    return (bits & POST_OK_BIT) != 0;
 }

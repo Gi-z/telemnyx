@@ -2,11 +2,14 @@
 #include <stdbool.h>
 
 #include "driver/gpio.h"
+#include "esp_app_desc.h"
+#include "esp_chip_info.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "nvs_flash.h"
+#include "sdkconfig.h"
 #include "sntp_recv.h"
 #include "store.h"
 #include "string.h"
@@ -130,6 +133,55 @@ static const char *reset_reason_name(esp_reset_reason_t reason) {
     default:
         return "unknown";
     }
+}
+
+// the host part of ingest_url, for logs: "https://host/path" -> "host".
+static void ingest_host(char *host, size_t len) {
+    const char *start = strstr(identity.ingest_url, "://");
+    start = start != NULL ? start + 3 : identity.ingest_url;
+    size_t n = strcspn(start, "/:?");
+    if (n >= len) {
+        n = len - 1;
+    }
+    memcpy(host, start, n);
+    host[n] = 0;
+}
+
+// the boot banner (handoff 5.10). never logs secrets.
+static void log_boot_banner() {
+    const esp_app_desc_t *app = esp_app_get_description();
+    esp_chip_info_t chip;
+    esp_chip_info(&chip);
+    char host[64];
+    ingest_host(host, sizeof(host));
+
+    ESP_LOGI(
+        TAG,
+        "Boot. fw=%s idf=%s chip=%s rev=v%d.%d boot_id=%" PRIu32 " reset_reason=%s seq=%" PRIu32,
+        app->version,
+        app->idf_ver,
+        CONFIG_IDF_TARGET,
+        chip.revision / 100,
+        chip.revision % 100,
+        boot_id,
+        reset_reason_name(esp_reset_reason()),
+        seq_state.seq
+    );
+    ESP_LOGI(
+        TAG,
+        "Config. device_id=%s key_id=%s ingest_host=%s interval_s=%" PRIu32
+        " conn_mode=%d dev_accept_any_2xx=%s",
+        identity.device_id,
+        identity.key_id,
+        host,
+        interval_s,
+        CONFIG_UPLINK_CONN_MODE,
+#if CONFIG_UPLINK_DEV_ACCEPT_ANY_2XX
+        "y"
+#else
+        "n"
+#endif
+    );
 }
 
 // reads the sensor, builds one reading and queues it. a failed sensor read is skipped: no seq is
@@ -283,13 +335,7 @@ void app_main() {
         ESP_LOGI(TAG, "Reading queue opened. queue_depth=%" PRIu32, store_count());
     }
 
-    ESP_LOGI(
-        TAG,
-        "Device identity loaded. device_id=%s key_id=%s ingest_url=%s",
-        identity.device_id,
-        identity.key_id,
-        identity.ingest_url
-    );
+    log_boot_banner();
 
     // sensors start before Wi-Fi, so readings are queued even if the hotspot isn't there yet.
     init_bme280(); // a failure is logged and retried on each reading
@@ -317,6 +363,7 @@ void app_main() {
     // flash rgb to indicate ready.
     stop_startup_pattern();
     cycle_rgb();
+    start_led_status();
 
     while (true) {
         vTaskDelay(1000);
