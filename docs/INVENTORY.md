@@ -123,9 +123,10 @@ has taken GPIO8. The pin was never configured as a GPIO output, so the call almo
 Layout: following §2a ("if the owner's codebase organizes things differently, follow theirs"), components
 stay in `_components/` at the repo root, and the project stays in `firmware/`. **→ Q7.**
 
-PIR warm-up: Panasonic PaPIRs datasheets give a *circuit stability time* of up to **30 s** after power-on
-for the common series (e.g. EKMC/EKMB). This needs the exact part (**Q2**) before it's recorded as final;
-30 s is the conservative default.
+PIR: **Panasonic EKMB1307113K** (EKMB low-current PaPIRs, LCSC C17450114). The EKMB family datasheet gives
+a *circuit stability time* of about 25 s (typ.) for the 2 µA type. No part-specific figure was found, so the
+firmware ignores triggers for **30 s** after power-on. Verify on the bench by logging the raw PIR level from
+boot; tighten it if the output settles sooner.
 
 ---
 
@@ -179,3 +180,17 @@ for the common series (e.g. EKMC/EKMB). This needs the exact part (**Q2**) befor
 
   Recommendation: keep `_components/` and the `throwie_` prefix for reused components, and use plain names
   for the new ones as the handoff does. If you'd rather it be consistent, say which way.
+
+---
+
+## 7. Owner answers (2026-12-08)
+
+- Q1: yes, a 5-pixel chain. LED1–LED5 = pixels 0–4.
+- Q2: EKMB1307113K (see §5).
+- Q3: cut. Done in `6e3a3da`.
+- Q4: repartition. Done in `e16f5d2`: nvs 16K (unchanged), phy 4K, factory 1920K, coredump 64K,
+  littlefs 1M. NVS kept at its old offset and size so stored credentials survive.
+- Q5: open. How factory reset should be triggered with BOOT/RST.
+- Q6: open. LittleFS purpose explained; cJSON not yet answered.
+- Q7: `_components/` stays; new components use plain names.
+- S1–S5: approved and done (`7e920d7`, `de6ab3c`, `244aeff`, `ead6f34`). See STYLE.md "Approved deviations".
