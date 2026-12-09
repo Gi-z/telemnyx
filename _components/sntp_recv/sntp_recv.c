@@ -8,20 +8,63 @@
 #include "nvs_flash.h"
 #include "esp_sntp.h"
 #include "esp_netif_sntp.h"
+#include "sntp_recv.h"
+#include "esp_timer.h"
+#include <inttypes.h>
+#include <stdbool.h>
+
+#define TIME_SYNCED_BIT BIT0
 
 TaskHandle_t SNTPTaskHandle = NULL;
+
+// set once the clock has been synced. read by SensorTask (ts_synced).
+static EventGroupHandle_t s_time_event_group = NULL;
+
+// where the clock was put at the last sync, to log how far the next sync moves it.
+static int64_t last_sync_time = 0; // us since epoch
+static int64_t last_sync_uptime = 0; // us since boot
 
 static void obtain_time(void);
 static void initialize_sntp(void);
 
 void time_sync_notification_cb(struct timeval *tv)
 {
-    ESP_LOGI("sntp_recv", "Notification of a time synchronization event");
+    int64_t uptime = esp_timer_get_time();
+    int64_t synced_time = (int64_t) tv->tv_sec * 1000000 + tv->tv_usec;
+
+    if (!is_time_synced()) {
+        ESP_LOGI(
+            "sntp_recv", "Time synced. first_sync=y unix_s=%" PRId64, synced_time / 1000000
+        );
+    } else {
+        // where the clock would have been without this sync.
+        int64_t expected_time = last_sync_time + (uptime - last_sync_uptime);
+        ESP_LOGI(
+            "sntp_recv",
+            "Time synced. first_sync=n moved_ms=%" PRId64,
+            (synced_time - expected_time) / 1000
+        );
+    }
+
+    last_sync_time = synced_time;
+    last_sync_uptime = uptime;
+    xEventGroupSetBits(s_time_event_group, TIME_SYNCED_BIT);
+}
+
+bool is_time_synced()
+{
+    if (s_time_event_group == NULL) {
+        return false;
+    }
+    return (xEventGroupGetBits(s_time_event_group) & TIME_SYNCED_BIT) != 0;
 }
 
 static void initialize_sntp(void)
 {
     ESP_LOGI("sntp_recv", "Initializing SNTP");
+    if (s_time_event_group == NULL) {
+        s_time_event_group = xEventGroupCreate();
+    }
     esp_sntp_setoperatingmode(SNTP_OPMODE_POLL);
     esp_sntp_setservername(0, "pool.ntp.org");
     sntp_set_time_sync_notification_cb(time_sync_notification_cb);

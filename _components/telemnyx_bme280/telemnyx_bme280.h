@@ -2,7 +2,10 @@
 
 #include "esp_err.h"
 
-void init_bme280();
+esp_err_t init_bme280();
+
+// one forced-mode measurement of all three. tries init_bme280() again if needed.
+esp_err_t read_bme280(float *temperature, float *humidity, float *pressure);
 
 esp_err_t read_temperature(float *temperature);
 esp_err_t read_humidity(float *humidity);

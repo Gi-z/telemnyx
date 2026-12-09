@@ -11,7 +11,10 @@
 #define I2C_MASTER_FREQ_HZ 100000
 #define I2C_MASTER_NUM I2C_NUM_0
 
-#define BME280_UPDATE_INTERVAL 60000 // 1 min in ms
+// forced mode, x1 oversampling, filter off: Bosch's "weather monitoring" settings
+// (datasheet 3.5.1).
+// one measurement takes 9.3 ms at most (datasheet 9.1); wait a little longer.
+#define BME280_MEASURE_TIME 20 // ms
 
 // TODO: measure the board's temperature offset. The C6 radio and regulator warm the BME280,
 // so it reads high. Compare against a reference thermometer next to the sensor, after
@@ -23,111 +26,109 @@ const char *BME_TAG = "telemnyx_bme280";
 bool IS_BME_CONNECTED = false;
 
 bme280_handle_t bme280 = NULL;
-TaskHandle_t BME280TaskHandle = NULL;
+i2c_bus_handle_t i2c_bus = NULL;
 
 // STYLE-DEVIATION: reads return esp_err_t instead of 0.0 on failure. In a cold room
 // a failed read reported as 0.0 C looks like a real reading.
 esp_err_t read_temperature(float *temperature) {
-    vTaskDelay(300 / portTICK_RATE_MS);
-
     return bme280_read_temperature(bme280, temperature);
 }
 
 esp_err_t read_humidity(float *humidity) {
-    vTaskDelay(300 / portTICK_RATE_MS);
-
     return bme280_read_humidity(bme280, humidity);
 }
 
 esp_err_t read_pressure(float *pressure) {
-    vTaskDelay(300 / portTICK_RATE_MS);
-
     return bme280_read_pressure(bme280, pressure);
 }
 
-void send_bme280_update_message(float temperature, float humidity, float pressure) {
-    // TODO: hand the reading to the store once telemetry exists (M1).
-    ESP_LOGI(
-        BME_TAG,
-        "BME280 reading. temp_c=%.2f rh_pct=%.1f pressure_hpa=%.1f",
-        temperature,
-        humidity,
-        pressure
-    );
-}
-
-void update_bme280_reading(void *taskParam) {
-    bool last_read_failed = false;
-
-    while (true) {
-        float temperature = 0.0;
-        float humidity = 0.0;
-        float pressure = 0.0;
-
-        esp_err_t err = read_temperature(&temperature);
-        if (err == ESP_OK) {
-            err = read_humidity(&humidity);
-        }
-        if (err == ESP_OK) {
-            err = read_pressure(&pressure);
-        }
-
-        if (err != ESP_OK) {
-            // skip this reading. never report made-up values.
-            ESP_LOGE(
-                BME_TAG, "Error (%s) reading BME280. Skipping reading.", esp_err_to_name(err)
-            );
-            last_read_failed = true;
-        } else {
-            if (last_read_failed) {
-                ESP_LOGI(BME_TAG, "BME280 reads recovered.");
-                last_read_failed = false;
-            }
-
-            send_bme280_update_message(temperature, humidity, pressure);
-        }
-
-        vTaskDelay(BME280_UPDATE_INTERVAL / portTICK_PERIOD_MS);
+// safe to call again after a failure: the I2C bus and sensor handle are created once.
+esp_err_t init_bme280() {
+    if (i2c_bus == NULL) {
+        i2c_config_t conf = {
+            .mode = I2C_MODE_MASTER,
+            .sda_io_num = I2C_MASTER_SDA_IO,
+            .sda_pullup_en = GPIO_PULLUP_ENABLE,
+            .scl_io_num = I2C_MASTER_SCL_IO,
+            .scl_pullup_en = GPIO_PULLUP_ENABLE,
+            .master.clk_speed = I2C_MASTER_FREQ_HZ,
+        };
+        i2c_bus = i2c_bus_create(I2C_MASTER_NUM, &conf);
     }
-
-    vTaskDelete(BME280TaskHandle);
-}
-
-void init_bme280() {
-    i2c_config_t conf = {
-        .mode = I2C_MODE_MASTER,
-        .sda_io_num = I2C_MASTER_SDA_IO,
-        .sda_pullup_en = GPIO_PULLUP_ENABLE,
-        .scl_io_num = I2C_MASTER_SCL_IO,
-        .scl_pullup_en = GPIO_PULLUP_ENABLE,
-        .master.clk_speed = I2C_MASTER_FREQ_HZ,
-    };
-    i2c_bus_handle_t i2c_bus = i2c_bus_create(I2C_MASTER_NUM, &conf);
-    bme280 = bme280_create(i2c_bus, BME280_I2C_ADDRESS_DEFAULT);
+    if (i2c_bus != NULL && bme280 == NULL) {
+        bme280 = bme280_create(i2c_bus, BME280_I2C_ADDRESS_DEFAULT);
+    }
 
     esp_err_t err = ESP_FAIL;
     if (bme280 != NULL) {
         err = bme280_default_init(bme280);
     }
+    if (err == ESP_OK) {
+        err = bme280_set_sampling(
+            bme280,
+            BME280_MODE_FORCED,
+            BME280_SAMPLING_X1,
+            BME280_SAMPLING_X1,
+            BME280_SAMPLING_X1,
+            BME280_FILTER_OFF,
+            BME280_STANDBY_MS_0_5
+        );
+    }
+
     if (err != ESP_OK) {
-        // no bme connected
+        // no bme connected. read_bme280() tries again next time.
         ESP_LOGE(
             BME_TAG,
-            "Error (%s) initialising BME280 at 0x%02x. No readings until restart.",
+            "Error (%s) initialising BME280 at 0x%02x. Will retry.",
             esp_err_to_name(err),
             BME280_I2C_ADDRESS_DEFAULT
         );
-        return;
+        IS_BME_CONNECTED = false;
+        return err;
     }
 
-    IS_BME_CONNECTED = 1;
+    IS_BME_CONNECTED = true;
+    ESP_LOGI(BME_TAG, "BME280 initialised. mode=forced oversampling=x1 filter=off");
 
-    ESP_LOGI(BME_TAG, "BME280 initialised.");
+    return ESP_OK;
+}
 
-    // wait for bme280 to start up
-    vTaskDelay(300 / portTICK_PERIOD_MS);
+// one forced measurement: the sensor measures once, then sleeps (less self-heating).
+esp_err_t read_bme280(float *temperature, float *humidity, float *pressure) {
+    if (!IS_BME_CONNECTED) {
+        esp_err_t err = init_bme280();
+        if (err != ESP_OK) {
+            return err;
+        }
+    }
 
-    xTaskCreatePinnedToCore(
-        update_bme280_reading, "BME280Task", 4096, NULL, 5, &BME280TaskHandle, 0
+    // writing forced mode starts one measurement. a fixed wait, not the driver's
+    // bme280_take_forced_measurement(): that polls the busy bit without checking I2C errors,
+    // so a sensor unplugged mid-measurement could hang this task forever.
+    esp_err_t err = bme280_set_sampling(
+        bme280,
+        BME280_MODE_FORCED,
+        BME280_SAMPLING_X1,
+        BME280_SAMPLING_X1,
+        BME280_SAMPLING_X1,
+        BME280_FILTER_OFF,
+        BME280_STANDBY_MS_0_5
     );
+    if (err == ESP_OK) {
+        vTaskDelay(BME280_MEASURE_TIME / portTICK_PERIOD_MS);
+        err = read_temperature(temperature);
+    }
+    if (err == ESP_OK) {
+        err = read_humidity(humidity);
+    }
+    if (err == ESP_OK) {
+        err = read_pressure(pressure);
+    }
+
+    if (err != ESP_OK) {
+        // re-initialise next time, in case the sensor was reset or replugged.
+        IS_BME_CONNECTED = false;
+    }
+
+    return err;
 }

@@ -103,7 +103,19 @@ void wait_for_connection() {
 }
 
 int is_wifi_connected() {
+    if (s_wifi_event_group == NULL) {
+        return 0;
+    }
     return (xEventGroupGetBits(s_wifi_event_group) & WIFI_CONNECTED_BIT) != 0;
+}
+
+// RSSI of the access point, or -127 when not connected (the schema's lowest value).
+int get_wifi_rssi() {
+    wifi_ap_record_t ap_info;
+    if (!is_wifi_connected() || esp_wifi_sta_get_ap_info(&ap_info) != ESP_OK) {
+        return -127;
+    }
+    return ap_info.rssi;
 }
 
 void wifi_init_sta(const char *TAG, const char *ssid, const char *password) {

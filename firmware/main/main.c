@@ -3,11 +3,14 @@
 
 #include "driver/gpio.h"
 #include "esp_log.h"
+#include "esp_system.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "nvs_flash.h"
 #include "sntp_recv.h"
 #include "store.h"
 #include "string.h"
+#include <sys/time.h>
 #include "telemnyx_bme280.h"
 #include "telemnyx_nvs.h"
 #include "telemnyx_pir.h"
@@ -20,6 +23,12 @@ static const char *TAG = "telemnyx";
 
 #define STORE_MOUNT_PATH "/lfs"
 #define STORE_PARTITION "littlefs"
+
+#define DEFAULT_INTERVAL_S 60 // reading interval until remote config changes it (handoff 5.7)
+
+TaskHandle_t SensorTaskHandle = NULL;
+static uint32_t interval_s = DEFAULT_INTERVAL_S;
+static bool reset_reason_sent = false;
 
 static device_identity_t identity;
 static seq_state_t seq_state;
@@ -85,6 +94,149 @@ static void count_boot() {
     );
 }
 
+// esp_reset_reason() as the name sent in the first reading after boot. [a-z_]{1,15}.
+static const char *reset_reason_name(esp_reset_reason_t reason) {
+    switch (reason) {
+    case ESP_RST_POWERON:
+        return "power_on";
+    case ESP_RST_EXT:
+        return "external";
+    case ESP_RST_SW:
+        return "software";
+    case ESP_RST_PANIC:
+        return "panic";
+    case ESP_RST_INT_WDT:
+        return "int_watchdog";
+    case ESP_RST_TASK_WDT:
+        return "task_watchdog";
+    case ESP_RST_WDT:
+        return "watchdog";
+    case ESP_RST_DEEPSLEEP:
+        return "deep_sleep";
+    case ESP_RST_BROWNOUT:
+        return "brownout";
+    case ESP_RST_SDIO:
+        return "sdio";
+    case ESP_RST_USB:
+        return "usb";
+    case ESP_RST_JTAG:
+        return "jtag";
+    case ESP_RST_EFUSE:
+        return "efuse";
+    case ESP_RST_PWR_GLITCH:
+        return "power_glitch";
+    case ESP_RST_CPU_LOCKUP:
+        return "cpu_lockup";
+    default:
+        return "unknown";
+    }
+}
+
+// reads the sensor, builds one reading and queues it. a failed sensor read is skipped: no seq is
+// used and the motion count waits for the next reading.
+static void take_reading(const char *trigger) {
+    float temperature = 0.0;
+    float humidity = 0.0;
+    float pressure = 0.0;
+
+    esp_err_t err = read_bme280(&temperature, &humidity, &pressure);
+    if (err != ESP_OK) {
+        // TODO: LED5 sensor-fault pattern (M1 step 6).
+        ESP_LOGE(
+            TAG,
+            "Error (%s) reading BME280. Skipping reading. trigger=%s",
+            esp_err_to_name(err),
+            trigger
+        );
+        return;
+    }
+
+    reading_t reading = {0};
+    bool save_ceil = false;
+
+    reading.boot_id = boot_id;
+    reading.seq = seq_take(&seq_state, &save_ceil);
+    if (save_ceil) {
+        // the next block of seq numbers must be saved before this one is stored.
+        if (write_u32_to_state("seq_ceil", seq_state.seq_ceil) != ESP_OK) {
+            ESP_LOGE(TAG, "Could not save seq_ceil. seq may repeat after the next reboot.");
+        }
+    }
+
+    // never a made-up timestamp: 0 until SNTP has synced (handoff 5.4).
+    reading.ts_synced = is_time_synced();
+    if (reading.ts_synced) {
+        struct timeval tv;
+        gettimeofday(&tv, NULL);
+        reading.ts_ms = (int64_t) tv.tv_sec * 1000 + tv.tv_usec / 1000;
+    }
+
+    reading.uptime_ms = esp_timer_get_time() / 1000;
+    reading.temp_c = temperature;
+    reading.rh_pct = humidity;
+    reading.pressure_hpa = pressure;
+    reading.motion_count = take_motion_count();
+    reading.wifi_rssi_dbm = get_wifi_rssi();
+    reading.queue_depth = store_count();
+    reading.dropped = store_dropped();
+
+    if (!reset_reason_sent) {
+        strncpy(
+            reading.reset_reason,
+            reset_reason_name(esp_reset_reason()),
+            sizeof(reading.reset_reason) - 1
+        );
+    }
+
+    if (store_push(&reading) != 0) {
+        ESP_LOGE(TAG, "Could not store reading. Reading lost. seq=%" PRIu32, reading.seq);
+        return;
+    }
+    reset_reason_sent = true;
+
+    ESP_LOGI(
+        TAG,
+        "Reading stored. seq=%" PRIu32 " trigger=%s ts_synced=%s temp_c=%.2f rh_pct=%.1f"
+        " pressure_hpa=%.1f motion_count=%" PRIu32 " queue_depth=%" PRIu32,
+        reading.seq,
+        trigger,
+        reading.ts_synced ? "true" : "false",
+        reading.temp_c,
+        reading.rh_pct,
+        reading.pressure_hpa,
+        reading.motion_count,
+        reading.queue_depth
+    );
+}
+
+// a reading every interval_s, plus one right away when the PIR asks for it.
+// motion readings don't move the interval schedule.
+void take_readings(void *params) {
+    int64_t next_due = esp_timer_get_time(); // first reading straight away
+
+    while (true) {
+        int64_t now = esp_timer_get_time();
+
+        if (now >= next_due) {
+            take_reading("interval");
+
+            next_due += (int64_t) interval_s * 1000000;
+            if (next_due <= now) {
+                // fell behind (e.g. a long sensor retry). don't catch up in a burst.
+                next_due = now + (int64_t) interval_s * 1000000;
+            }
+            continue;
+        }
+
+        uint32_t wait_ms = (next_due - now) / 1000 + 1;
+        if (wait_for_motion_reading(wait_ms)) {
+            take_reading("motion");
+        }
+    }
+
+    vTaskDelete(NULL);
+}
+
 // Main application
 void app_main() {
     // Initialize NVS
@@ -130,6 +282,11 @@ void app_main() {
         identity.ingest_url
     );
 
+    // sensors start before Wi-Fi, so readings are queued even if the hotspot isn't there yet.
+    init_bme280(); // a failure is logged and retried on each reading
+    set_up_pir();
+    xTaskCreatePinnedToCore(take_readings, "SensorTask", 4096, NULL, 5, &SensorTaskHandle, 0);
+
     play_startup_pattern();
 
     wifi_init_sta("telemnyx", ssid, password);
@@ -155,9 +312,6 @@ void app_main() {
     // flash rgb to indicate ready.
     stop_startup_pattern();
     cycle_rgb();
-
-    init_bme280();
-    set_up_pir();
 
     while (true) {
         vTaskDelay(1000);
