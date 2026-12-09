@@ -15,4 +15,3 @@ esp_err_t write_string_to_nvs(const char *key, const char *value);
 esp_err_t read_string_from_nvs(const char *key, char *value, size_t max_len);
 
 void delete_from_nvs(const char *key);
-void wipe_nvs();

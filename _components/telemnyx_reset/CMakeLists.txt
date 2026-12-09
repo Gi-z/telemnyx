@@ -1,3 +1,3 @@
 idf_component_register(SRCS "telemnyx_reset.c"
-                       REQUIRES "telemnyx_nvs" "driver" "led_strip" "esp_timer" "telemnyx_nvs"
+                       REQUIRES "driver" "led_strip" "esp_timer"
                        INCLUDE_DIRS ".")

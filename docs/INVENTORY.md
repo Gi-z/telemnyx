@@ -192,8 +192,14 @@ boot; tighten it if the output settles sooner.
 - Q3: cut. Done in `6e3a3da`.
 - Q4: repartition. Done in `e16f5d2`: nvs 16K (unchanged), phy 4K, factory 1920K, coredump 64K,
   littlefs 1M. NVS kept at its old offset and size so stored credentials survive.
-- Q5: open. How factory reset should be triggered with BOOT/RST.
-- Q6: open. LittleFS purpose explained; cJSON not yet answered.
+- Q5: keep a button reset as **BOOT held 10 s while running**, with an orange countdown blink from 3 s and
+  then solid red, after which it clears the reading queue and restarts. It never touches identity, secret,
+  wifi creds, `boot_id` or `seq_ceil`. A full reset is a laptop reflash. The 5-press NVS wipe, the
+  long-press "WPS" mode and `wipe_nvs()` are removed. RST is the chip-enable line and can't be seen by the
+  firmware, and BOOT held through a reset enters ROM download mode, so both gestures happen at runtime only.
+- Q6: approved: `joltwallet/littlefs` (pinned) and IDF's bundled `json` (cJSON). Both get added in M1
+  with the code that uses them.
+- Log format `"Sentence. key=value ..."` for parsed lines: approved.
 - Q7: `_components/` stays; new components use plain names.
 - Naming (follow-up): all `throwie`/`sensorcoex` names → `telemnyx` in the code. The startup pattern
   uses Telnyx green `#00E3AA` on black.

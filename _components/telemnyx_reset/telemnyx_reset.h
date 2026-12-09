@@ -1,5 +1,3 @@
-extern int IS_WPS_MODE;
-
 void set_up_reset();
 
 void identify();
@@ -12,7 +10,5 @@ void set_led_red();
 void set_led_green();
 void set_led_blue();
 void set_led_orange();
-
-void wps_procedure();
 
 void turn_off_led();

@@ -93,11 +93,6 @@ void delete_from_nvs(const char *key) {
     telemnyx_nvs_commit();
 }
 
-void wipe_nvs() {
-    nvs_flash_erase();
-    telemnyx_nvs_commit();
-}
-
 
 // TODO: NVS ENCRYPTION
 

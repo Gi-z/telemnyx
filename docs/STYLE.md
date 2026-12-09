@@ -142,7 +142,7 @@ serious-error cases in INVENTORY §6 (S1–S3) and aren't used in new code.
 **For the benchmark/gate lines (§5.10)**: keep the owner's sentence form and put the machine-parsed
 part in `key=value` pairs after it, e.g.
 `ESP_LOGI(UPLINK_TAG, "POST done. seq=48200-48211 mode=1 hs=n rtt_ms=412 status=200 tx=1830 rx=210");`
-**→ owner to confirm this form.**
+Confirmed by the owner (2026-12-08).
 
 ---
 

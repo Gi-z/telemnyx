@@ -3,20 +3,17 @@
 #include <math.h>
 #include "esp_log.h"
 #include "esp_timer.h"
-#include "telemnyx_nvs.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "led_strip.h"
-#include "telemnyx_nvs.h"
 
 #define RESET_PIN GPIO_NUM_9
 #define RGB_LED_PIN GPIO_NUM_8
 
-#define RESET_LONGPRESS_TIME 5000000
-#define RESET_BUTTON_PRESSLIMIT 5
-#define RESET_BUTTON_TIMELIMIT 3000000 // 3 seconds in ns?
-#define RESET_PROCEDURE_FIRSTSTAGE_TIME 5000 // 5 seconds in ms
-#define RESET_PROCEDURE_SECONDSTAGE_TIME 2000 // 2 seconds in ms
+#define RESET_HOLD_TIME 10000000 // 10 s in us
+#define RESET_HOLD_WARN_TIME 3000000 // 3 s in us, countdown blink starts here
+#define RESET_BLINK_PERIOD 250000 // 250 ms in us
+#define RESET_CONFIRM_TIME 2000 // 2 s in ms, solid red before restarting
 
 #define RGB_LED_BRIGHTNESS 13
 #define NUM_LEDS 5
@@ -24,7 +21,6 @@
 const char *RESET_TAG = "telemnyx_reset";
 
 int RESET_STATE = 0;
-int IS_WPS_MODE = 0;
 
 static led_strip_handle_t led_strip;
 
@@ -177,76 +173,70 @@ void identify() {
     }
 }
 
+// holding BOOT for 10 s clears the reading queue and restarts.
+// it never touches device_id, key_id, secret, ingest_url, wifi creds, boot_id or seq_ceil:
+// those come from nvs.bin, and a full reset is a reflash from a laptop (see README).
 void reset_procedure() {
-    ESP_EARLY_LOGI(RESET_TAG, "5 presses detected within 3 seconds. Resetting...");
+    ESP_LOGW(RESET_TAG, "BOOT held for 10 s. Clearing the reading queue and restarting.");
     set_led_red();
 
-    vTaskDelay(RESET_PROCEDURE_FIRSTSTAGE_TIME / portTICK_PERIOD_MS);
+    vTaskDelay(RESET_CONFIRM_TIME / portTICK_PERIOD_MS);
 
-    ESP_EARLY_LOGI(RESET_TAG, "Triggering factory reset.");
-    set_led_green();
-
-    vTaskDelay(RESET_PROCEDURE_SECONDSTAGE_TIME / portTICK_PERIOD_MS);
-
-    wipe_nvs();
+    // TODO: clear the LittleFS reading queue here once the store exists (M1).
 
     led_strip_clear(led_strip);
     esp_restart();
 }
 
-void wps_procedure() {
-    set_led_blue();
-    IS_WPS_MODE = 1;
-
-    vTaskDelay(10000 / portTICK_PERIOD_MS);
-
-    turn_off_led();
-}
-
-void check_reset_state(void *params)
-{
+// TODO: the countdown drives pixel 0 directly. Hand it to led_task once that exists (M1),
+// so only one task drives the strip.
+void check_reset_state(void *params) {
     int pinNumber;
-    int press_count = 0;
-    int64_t first_press_time = 0;
 
-    while (true)
-    {
-        if (xQueueReceive(interruptQueue, &pinNumber, portMAX_DELAY))
-        {
+    while (true) {
+        if (xQueueReceive(interruptQueue, &pinNumber, portMAX_DELAY)) {
             int64_t press_time = esp_timer_get_time();
+            bool countdown_started = false;
+            bool blink_on = false;
 
-            // Wait for button release (polling)
+            // Wait for button release (polling), or for the hold to reach RESET_HOLD_TIME.
             while (gpio_get_level(RESET_PIN) == 0) {
-                vTaskDelay(10 / portTICK_PERIOD_MS); // debounce + CPU relief
-            }
+                int64_t held_time = esp_timer_get_time() - press_time;
 
-            int64_t release_time = esp_timer_get_time();
-            int64_t held_time = release_time - press_time;
+                if (held_time >= RESET_HOLD_TIME) {
+                    reset_procedure();
+                }
 
-            if (held_time >= RESET_LONGPRESS_TIME) {
-                ESP_LOGI(RESET_TAG, "Long press detected: %lld us", held_time);
-                wps_procedure();
-            } else {
-                // Handle short presses as part of multi-press logic
-                if (press_count == 0) {
-                    first_press_time = press_time;
-                    press_count = 1;
-                    ESP_LOGI(RESET_TAG, "Short press 1/5");
-                } else {
-                    if ((press_time - first_press_time) <= RESET_BUTTON_TIMELIMIT) {
-                        press_count++;
-                        ESP_LOGI(RESET_TAG, "Short press %d/5", press_count);
-                    } else {
-                        press_count = 1;
-                        first_press_time = press_time;
-                        ESP_LOGI(RESET_TAG, "Press timeout. Restarting count at 1/5");
+                if (held_time >= RESET_HOLD_WARN_TIME) {
+                    if (!countdown_started) {
+                        ESP_LOGI(
+                            RESET_TAG, "BOOT held. Keep holding to reset, release to cancel."
+                        );
+                        countdown_started = true;
+                    }
+
+                    // blink orange while counting down.
+                    bool on = ((held_time / RESET_BLINK_PERIOD) % 2) == 0;
+                    if (on != blink_on) {
+                        blink_on = on;
+                        if (on) {
+                            set_led_orange();
+                        } else {
+                            turn_off_led();
+                        }
                     }
                 }
 
-                if (press_count >= RESET_BUTTON_PRESSLIMIT) {
-                    reset_procedure();
-                }
+                vTaskDelay(10 / portTICK_PERIOD_MS); // debounce + CPU relief
             }
+
+            if (countdown_started) {
+                ESP_LOGI(RESET_TAG, "BOOT released before 10 s. Reset cancelled.");
+                turn_off_led();
+            }
+
+            // drop edges queued by contact bounce during the press.
+            xQueueReset(interruptQueue);
         }
     }
 }
@@ -262,10 +252,11 @@ void set_up_reset() {
     };
     gpio_config(&button_config);
 
+    // create the queue before the ISR can write to it.
+    interruptQueue = xQueueCreate(10, sizeof(int));
+
     gpio_install_isr_service(0);
     gpio_isr_handler_add(RESET_PIN, gpio_interrupt_handler, (void *)RESET_PIN);
-
-    interruptQueue = xQueueCreate(10, sizeof(int));
 
     // TODO: Reduce stack size once log state can be removed.
     xTaskCreatePinnedToCore(check_reset_state, "ResetTask", 2048, NULL, 1, NULL, 0);
