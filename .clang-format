@@ -1,0 +1,52 @@
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+ContinuationIndentWidth: 4
+ConstructorInitializerIndentWidth: 4
+NamespaceIndentation: All
+FixNamespaceComments: false
+SpacesBeforeTrailingComments: 1
+SpaceBeforeCpp11BracedList: true
+ColumnLimit: 99
+SpaceAfterCStyleCast: true
+BinPackArguments: false
+BinPackParameters: false
+AlignAfterOpenBracket: BlockIndent
+AllowShortFunctionsOnASingleLine: Empty
+PackConstructorInitializers: BinPack
+InsertBraces: true
+AlwaysBreakTemplateDeclarations: true
+AlignOperands: DontAlign
+BreakBeforeBinaryOperators: NonAssignment
+PenaltyBreakAssignment: 16
+PenaltyReturnTypeOnItsOwnLine: 1000
+PenaltyIndentedWhitespace: 100
+MaxEmptyLinesToKeep: 1
+PointerAlignment: Right
+IncludeBlocks: Regroup
+SortIncludes: true
+IncludeCategories:
+  - Regex:           '<.+>'
+    Priority:        1
+    SortPriority:    1
+  - Regex:           '^"(src/external)/'
+    Priority:        2
+    SortPriority:    2
+  - Regex:           '^"(src)/.+/'
+    Priority:        3
+    SortPriority:    3
+  - Regex:           '^"(src)/'
+    Priority:        4
+    SortPriority:    4
+  - Regex:           '.*'
+    Priority:        4
+    SortPriority:    5
+SortUsingDeclarations: true
+SpacesInAngles: false
+AlignEscapedNewlines: Left
+AlignArrayOfStructures: Right
+BreakBeforeBraces: Attach
+BreakBeforeTernaryOperators: true

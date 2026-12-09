@@ -1,0 +1,260 @@
+#include "driver/gpio.h"
+#include <string.h>
+#include <math.h>
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "throwie_nvs.h"
+#include "freertos/FreeRTOS.h"
+#include "led_strip.h"
+#include "throwie_nvs.h"
+
+#define RESET_PIN GPIO_NUM_9
+#define RGB_LED_PIN GPIO_NUM_8
+
+#define RESET_LONGPRESS_TIME 5000000
+#define RESET_BUTTON_PRESSLIMIT 5
+#define RESET_BUTTON_TIMELIMIT 3000000 // 3 seconds in ns?
+#define RESET_PROCEDURE_FIRSTSTAGE_TIME 5000 // 5 seconds in ms
+#define RESET_PROCEDURE_SECONDSTAGE_TIME 2000 // 2 seconds in ms
+
+#define RGB_LED_BRIGHTNESS 13
+#define NUM_LEDS 5
+
+const char *RESET_TAG = "throwie_reset";
+
+int RESET_STATE = 0;
+int IS_WPS_MODE = 0;
+
+static led_strip_handle_t led_strip;
+
+bool startup_pattern_stop = false;
+TaskHandle_t StartupPatternTaskHandle = NULL;
+
+QueueHandle_t interruptQueue;
+
+static void IRAM_ATTR gpio_interrupt_handler(void *args)
+{
+    int pinNumber = (int)args;
+    xQueueSendFromISR(interruptQueue, &pinNumber, NULL);
+}
+
+static float skewed_sin(float pos, float skew_factor) {
+    // pos: 0–1
+    // skew_factor > 1 stretches purple, < 1 stretches green
+    float phase = pos * 2.0f * M_PI;
+    float s = sinf(phase);
+
+    // Map sine (-1..1) to (0..1) and apply skew
+    float normalized = 0.5f + 0.5f * s;
+    if (skew_factor != 1.0f) {
+        // Gamma-like skew curve
+        normalized = powf(normalized, skew_factor);
+    }
+    return normalized;
+}
+
+void stop_startup_pattern() {
+    startup_pattern_stop = true;
+}
+
+void startup_pattern_task() {
+    const float scroll_speed = 0.05f;  // smaller = smoother motion
+    const int total_frames   = 600;    // longer run for smooth loop
+    const int frame_delay_ms = 20;     // faster refresh rate
+
+    // Purple (R,G,B) = (128, 0, 128)
+    const float purple_r = 128, purple_g = 0, purple_b = 128;
+    // Green (R,G,B) = (0, 255, 0)
+    const float green_r = 0, green_g = 255, green_b = 0;
+
+    const float purple_bias = 1.5f; // >1 = purple lasts longer, <1 = green lasts longer
+    
+    int frame = 0;
+    while (!startup_pattern_stop) {
+        for (int i = 0; i < NUM_LEDS; i++) {
+            float pos = fmodf((i * 0.5f) + (frame * scroll_speed), NUM_LEDS) / NUM_LEDS;
+            float blend = skewed_sin(pos, purple_bias);
+
+            float r_f = purple_r + (green_r - purple_r) * blend;
+            float g_f = purple_g + (green_g - purple_g) * blend;
+            float b_f = purple_b + (green_b - purple_b) * blend;
+
+            float brightness_factor = 0.20f + 0.70f * (0.5f + 0.5f * sinf((float)i / (NUM_LEDS - 1) * M_PI));
+            float brightness_scale = RGB_LED_BRIGHTNESS / 255.0f;
+
+            uint8_t r = (uint8_t)(r_f * brightness_factor * brightness_scale);
+            uint8_t g = (uint8_t)(g_f * brightness_factor * brightness_scale);
+            uint8_t b = (uint8_t)(b_f * brightness_factor * brightness_scale);
+
+            led_strip_set_pixel(led_strip, i, r, g, b);
+        }
+
+        led_strip_refresh(led_strip);
+        vTaskDelay(pdMS_TO_TICKS(frame_delay_ms));
+        frame++;
+    }
+
+    // Optional: clear LEDs when stopping
+    for (int i = 0; i < NUM_LEDS; i++) {
+        led_strip_set_pixel(led_strip, i, 0, 0, 0);
+    }
+    led_strip_refresh(led_strip);
+
+    vTaskDelete(StartupPatternTaskHandle);
+}
+
+void play_startup_pattern() {
+    xTaskCreatePinnedToCore(startup_pattern_task, "StartupPatternTask", 2048, NULL, 5, &StartupPatternTaskHandle, 0);
+}
+
+void set_led_red() {
+    led_strip_set_pixel(led_strip, 0, RGB_LED_BRIGHTNESS, 0, 0);
+    led_strip_refresh(led_strip);
+}
+
+void set_led_green() {
+    led_strip_set_pixel(led_strip, 0, 0, RGB_LED_BRIGHTNESS, 0);
+    led_strip_refresh(led_strip);
+}
+
+void set_led_blue() {
+    led_strip_set_pixel(led_strip, 0, 0, 0, RGB_LED_BRIGHTNESS);
+    led_strip_refresh(led_strip);
+}
+
+void set_led_orange() {
+    led_strip_set_pixel(led_strip, 0, RGB_LED_BRIGHTNESS, 15, 0);
+    led_strip_refresh(led_strip);
+}
+
+void turn_off_led() {
+    led_strip_clear(led_strip);
+}
+
+void cycle_rgb() {
+    set_led_red();
+    vTaskDelay(1000 / portTICK_PERIOD_MS);
+    set_led_green();
+    vTaskDelay(1000 / portTICK_PERIOD_MS);
+    set_led_blue();
+    vTaskDelay(1000 / portTICK_PERIOD_MS);
+
+    turn_off_led();
+}
+
+void identify() {
+    for (int i = 0; i < 5; i++) {
+        set_led_blue();
+        vTaskDelay(500 / portTICK_PERIOD_MS);
+        turn_off_led();
+        vTaskDelay(500 / portTICK_PERIOD_MS);
+    }
+}
+
+void reset_procedure() {
+    ESP_EARLY_LOGI(RESET_TAG, "5 presses detected within 3 seconds. Resetting...");
+    set_led_red();
+
+    vTaskDelay(RESET_PROCEDURE_FIRSTSTAGE_TIME / portTICK_PERIOD_MS);
+
+    ESP_EARLY_LOGI(RESET_TAG, "Triggering factory reset.");
+    set_led_green();
+
+    vTaskDelay(RESET_PROCEDURE_SECONDSTAGE_TIME / portTICK_PERIOD_MS);
+
+    wipe_nvs();
+
+    led_strip_clear(led_strip);
+    esp_restart();
+}
+
+void wps_procedure() {
+    set_led_blue();
+    IS_WPS_MODE = 1;
+
+    vTaskDelay(10000 / portTICK_PERIOD_MS);
+
+    turn_off_led();
+}
+
+void check_reset_state(void *params)
+{
+    int pinNumber;
+    int press_count = 0;
+    int64_t first_press_time = 0;
+
+    while (true)
+    {
+        if (xQueueReceive(interruptQueue, &pinNumber, portMAX_DELAY))
+        {
+            int64_t press_time = esp_timer_get_time();
+
+            // Wait for button release (polling)
+            while (gpio_get_level(RESET_PIN) == 0) {
+                vTaskDelay(10 / portTICK_PERIOD_MS); // debounce + CPU relief
+            }
+
+            int64_t release_time = esp_timer_get_time();
+            int64_t held_time = release_time - press_time;
+
+            if (held_time >= RESET_LONGPRESS_TIME) {
+                ESP_LOGI(RESET_TAG, "Long press detected: %lld us", held_time);
+                wps_procedure();
+            } else {
+                // Handle short presses as part of multi-press logic
+                if (press_count == 0) {
+                    first_press_time = press_time;
+                    press_count = 1;
+                    ESP_LOGI(RESET_TAG, "Short press 1/5");
+                } else {
+                    if ((press_time - first_press_time) <= RESET_BUTTON_TIMELIMIT) {
+                        press_count++;
+                        ESP_LOGI(RESET_TAG, "Short press %d/5", press_count);
+                    } else {
+                        press_count = 1;
+                        first_press_time = press_time;
+                        ESP_LOGI(RESET_TAG, "Press timeout. Restarting count at 1/5");
+                    }
+                }
+
+                if (press_count >= RESET_BUTTON_PRESSLIMIT) {
+                    reset_procedure();
+                }
+            }
+        }
+    }
+}
+
+void set_up_reset() {
+    ESP_LOGI(RESET_TAG, "Setting up ResetTask.");
+
+    gpio_config_t button_config = {
+        .pin_bit_mask = (1ULL << RESET_PIN),
+        .mode = GPIO_MODE_INPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .intr_type = GPIO_INTR_NEGEDGE // Прерывание по низкому уровню
+    };
+    gpio_config(&button_config);
+
+    gpio_install_isr_service(0);
+    gpio_isr_handler_add(RESET_PIN, gpio_interrupt_handler, (void *)RESET_PIN);
+
+    interruptQueue = xQueueCreate(10, sizeof(int));
+
+    // TODO: Reduce stack size once log state can be removed.
+    xTaskCreatePinnedToCore(check_reset_state, "ResetTask", 2048, NULL, 1, NULL, 0);
+
+    led_strip_config_t strip_config = {
+        .strip_gpio_num = RGB_LED_PIN,
+        .max_leds = 5,
+    };
+
+    led_strip_rmt_config_t rmt_config = {
+        .resolution_hz = 10 * 1000 * 1000, // 10MHz
+        .flags.with_dma = false,
+    };
+
+    ESP_ERROR_CHECK(led_strip_new_rmt_device(&strip_config, &rmt_config, &led_strip));
+    led_strip_clear(led_strip);
+    led_strip_refresh(led_strip);
+}
