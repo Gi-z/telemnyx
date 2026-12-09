@@ -70,7 +70,22 @@ One compiler warning, pre-existing in the owner's code (`telemnyx_reset.c`: unus
 startup animation). No warnings from new code.
 
 ### 2. Soak
-_checker output, fw, start/end time._
+
+**Attempt 1 — failed (fw `23c0cc8`, 2026-12-09).** After ~5 min (uptime 301 s), right after a stored reading
+and a successful POST, the board reset with `rst:0x8 (TG1_WDT_HPSYS)` (interrupt watchdog). The panic
+handler then crashed itself (nested `Guru Meditation … (<null>)`, impossible core numbers), so no backtrace
+was printed and no core dump was written (`coredump-info`: partition blank). The next boot ran cleanly for
+10 min.
+
+Most likely cause: `SensorTask` stack overflow. It had 4 KB, and each reading formats floats and calls
+`store_push()` → VFS → LittleFS, which recurses deeply when it compacts metadata (only every so many writes,
+which fits the delay). An overflow past the canary corrupts neighbouring memory, which fits the corrupted
+panic output. `UplinkTask` (8 KB, also LittleFS) peaked at ~2.7 KB used. Not confirmed (no dump).
+
+Fix: `SensorTask` stack 4 → 8 KB, and a `Health.` line every 10 min with free heap, the lowest free heap,
+and every task's minimum free stack, so the soak shows the real margins.
+
+**Attempt 2:** _checker output, fw, start/end time, last Health line._
 
 ### 3. Airplane mode
 _log excerpt: Disconnected … POST failed … Queue flush started/finished._

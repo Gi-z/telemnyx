@@ -85,6 +85,9 @@ What it means:
   bodies, out of ~14.7 KB total. Most of it is TLS handshakes (certificate chains) plus DNS/NTP/DHCP.
   This is why `conn_mode` (fresh vs keep-alive vs resumed TLS) matters so much for bytes per day.
 
-Also in this log: `i2c.master: this port has not been initialized` (E). Cause: when mDNS was removed, the
-lock file was regenerated and `espressif/i2c_bus` drifted 1.4.0 → 1.5.2, whose V2 path probes the new I2C
-driver first. Fixed by pinning every managed component to its original exact version.
+Also in this log: `i2c.master: this port has not been initialized` (E). At first this was blamed on
+`espressif/i2c_bus` drifting 1.4.0 → 1.5.2 when the lock file was regenerated, and every managed component
+was pinned back to its original exact version (still right: versions shouldn't drift). **Correction:** 1.4.0
+logs the same line. On IDF ≥ 5.3 both versions first ask the new `i2c_master` driver for an existing bus,
+and that lookup logs an error when there isn't one. It's harmless. The firmware now hides `i2c.master`
+logs only for the duration of `i2c_bus_create()`.

@@ -298,6 +298,36 @@ void take_readings(void *params) {
     vTaskDelete(NULL);
 }
 
+#define HEALTH_INTERVAL 600 // s between health lines
+
+// minimum free stack of a task since it started, in bytes. -1 if there's no such task.
+static int stack_free(const char *task_name) {
+    TaskHandle_t task = xTaskGetHandle(task_name);
+    if (task == NULL) {
+        return -1;
+    }
+    return (int) uxTaskGetStackHighWaterMark(task);
+}
+
+// heap and the closest each task has come to running out of stack. for the soak.
+static void log_health() {
+    ESP_LOGI(
+        TAG,
+        "Health. uptime_s=%" PRId64 " heap_free=%" PRIu32 " heap_min=%" PRIu32
+        " stack_min_free: main=%d sensor=%d uplink=%d led=%d pir=%d wifi=%d reset=%d",
+        esp_timer_get_time() / 1000000,
+        esp_get_free_heap_size(),
+        esp_get_minimum_free_heap_size(),
+        stack_free("main"),
+        stack_free("SensorTask"),
+        stack_free("UplinkTask"),
+        stack_free("LEDTask"),
+        stack_free("PIRTask"),
+        stack_free("WiFiReconnectTask"),
+        stack_free("ResetTask")
+    );
+}
+
 // Main application
 void app_main() {
     // Initialize NVS
@@ -340,7 +370,9 @@ void app_main() {
     // sensors start before Wi-Fi, so readings are queued even if the hotspot isn't there yet.
     init_bme280(); // a failure is logged and retried on each reading
     set_up_pir();
-    xTaskCreatePinnedToCore(take_readings, "SensorTask", 4096, NULL, 5, &SensorTaskHandle, 0);
+    // 8 KB: store_push() goes through the VFS into LittleFS, which recurses deeply when it
+    // compacts metadata, and the reading log formats floats. 4 KB likely crashed the first soak.
+    xTaskCreatePinnedToCore(take_readings, "SensorTask", 8192, NULL, 5, &SensorTaskHandle, 0);
 
     play_startup_pattern();
 
@@ -365,7 +397,10 @@ void app_main() {
     cycle_rgb();
     start_led_status();
 
+    log_health();
+
     while (true) {
-        vTaskDelay(1000);
+        vTaskDelay((HEALTH_INTERVAL * 1000) / portTICK_PERIOD_MS);
+        log_health();
     }
 }

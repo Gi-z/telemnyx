@@ -72,7 +72,11 @@ esp_err_t init_bme280() {
             .scl_pullup_en = GPIO_PULLUP_ENABLE,
             .master.clk_speed = I2C_MASTER_FREQ_HZ,
         };
+        // i2c_bus first asks the new i2c_master driver for an existing bus, which logs an
+        // error when there isn't one (there never is here). hide only that, then restore.
+        esp_log_level_set("i2c.master", ESP_LOG_NONE);
         i2c_bus = i2c_bus_create(I2C_MASTER_NUM, &conf);
+        esp_log_level_set("i2c.master", ESP_LOG_INFO);
     }
     if (i2c_bus != NULL && bme280 == NULL) {
         bme280 = bme280_create(i2c_bus, BME280_I2C_ADDRESS_DEFAULT);
