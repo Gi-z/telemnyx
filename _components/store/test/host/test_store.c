@@ -19,7 +19,7 @@ void setUp(void) {
 void tearDown(void) {
     DIR *d = opendir(dir);
     struct dirent *entry;
-    char path[96];
+    char path[sizeof(dir) + 1 + 256]; // folder + "/" + any file name
     while (d != NULL && (entry = readdir(d)) != NULL) {
         if (entry->d_name[0] != '.') {
             snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);

@@ -33,7 +33,7 @@ the README) and posts to httpbin. The banner shows `dev_accept_any_2xx=y`.
 
 | # | Check | How | Status |
 |---|---|---|---|
-| 1 | Clean checkout builds with the pinned IDF for esp32c6, no new warnings | CI `firmware` job (IDF v5.4.2 container) | ⏳ CI |
+| 1 | Clean checkout builds with the pinned IDF for esp32c6, no new warnings | CI `firmware` job (IDF v5.4.2 container) | ✅ CI |
 | 2 | 2-hour soak on the hotspot, no reboots, `queue_depth` keeps returning to 0 | log for 2 h+, run the checker: 1 boot, `last=0`, no failure | ⏳ owner |
 | 3 | Airplane mode 2–5 min: no reboot, queue grows, drains after, no missing/repeated seq | during the soak, or its own log | ⏳ owner |
 | 4 | Power cycle mid-run: `boot_id` +1, `seq` resumes above the last one, queued readings survive and are sent | airplane mode on → wait 3 readings → unplug → plug in → airplane mode off | ⏳ owner |
@@ -41,7 +41,7 @@ the README) and posts to httpbin. The banner shows `dev_accept_any_2xx=y`.
 | 6 | Sensor fault: error logged, LED5 solid, no crash, keeps retrying, recovers | unplug the BME280 (or its SDA) for 2–3 readings, plug back in | ⏳ owner |
 | 7 | PIR: motion counted; immediate reading on first motion after 2 min quiet; ≤1 per 10 s | wave after 2+ min still: `immediate=y` + `trigger=motion`; wave again: `immediate=n` | ⏳ owner. **Warm-up part waived** (owner decision 2026-12-09, see INVENTORY.md) |
 | 8 | Both `conn_mode` 0 and 1 work; `hs=` as expected | mode 1: `hs=y` first, then `hs=n` while the connection lasts. mode 0 (menuconfig): `hs=y` on every POST | ⏳ owner |
-| 9 | Host tests pass | CI `host-tests` job (also under ASan/UBSan) | ⏳ CI |
+| 9 | Host tests pass | CI `host-tests` job (also under ASan/UBSan) | ✅ CI |
 | 10 | Owner walkthrough (handoff 2a.6) and sign-off | — | ⏳ |
 
 Also watch during the soak:
@@ -60,7 +60,14 @@ Also watch during the soak:
 ## Evidence
 
 ### 1. Build
-_CI run link here._
+CI run [48239349359](https://github.com/Gi-z/telemnyx/actions/runs/48239349359), commit `0a71c60`, 2026-12-09.
+Clean checkout in `espressif/idf:v5.4.2`:
+```
+-- App "telemnyx" version: 0a71c60
+telemnyx.bin binary size 0x10d0f0 bytes. Smallest app partition is 0x1e0000 bytes. 0xd2f10 bytes (44%) free.
+```
+One compiler warning, pre-existing in the owner's code (`telemnyx_reset.c`: unused `total_frames` in the
+startup animation). No warnings from new code.
 
 ### 2. Soak
 _checker output, fw, start/end time._
@@ -84,7 +91,13 @@ _motion lines._
 _POST lines for mode 0 and mode 1._
 
 ### 9. Host tests
-_CI run link here._
+CI run [48239349359](https://github.com/Gi-z/telemnyx/actions/runs/48239349359), commit `0a71c60`:
+```
+19 Tests 0 Failures 0 Ignored     (telemetry)
+10 Tests 0 Failures 0 Ignored     (store)
+19 Tests 0 Failures 0 Ignored     (telemetry, ASan + UBSan)
+10 Tests 0 Failures 0 Ignored     (store, ASan + UBSan)
+```
 
 ### 10. Sign-off
 _owner, date._

@@ -233,7 +233,7 @@ static void test_batch_json(void) {
     cJSON_Delete(root);
 
     // one reading is the fixture wrapped in [ ].
-    char expected[FIXTURE_MAX];
+    char expected[FIXTURE_MAX + 2]; // fixture plus "[" and "]"
     read_fixture("valid/basic.json");
     snprintf(expected, sizeof(expected), "[%s]", fixture);
     build_batch_json(readings, 1, "esp32c6-01", out, sizeof(out));
