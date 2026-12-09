@@ -6,3 +6,5 @@ phy_init, data, phy,      0xf000,   0x1000,
 factory,  app,  factory,  0x10000,  0x1E0000,
 coredump, data, coredump, 0x1F0000, 0x10000,
 littlefs, data, littlefs, 0x200000, 0x100000,
+# device state (boot_id, seq_ceil, runtime cfg). separate from nvs so re-flashing nvs.bin keeps it.
+nvs_state, data, nvs,     0x300000, 0x4000,

@@ -108,6 +108,15 @@ static void test_device_id_rules(void) {
     TEST_ASSERT_FALSE(is_valid_device_id("a\"b"));
 }
 
+static void test_key_id_rules(void) {
+    TEST_ASSERT_TRUE(is_valid_key_id("k1"));
+    TEST_ASSERT_TRUE(is_valid_key_id("abcdefghijklmnop")); // 16
+    TEST_ASSERT_FALSE(is_valid_key_id(""));
+    TEST_ASSERT_FALSE(is_valid_key_id("abcdefghijklmnopq")); // 17
+    TEST_ASSERT_FALSE(is_valid_key_id("K1"));
+    TEST_ASSERT_FALSE(is_valid_key_id("k 1"));
+}
+
 static void test_reading_json_matches_fixture(void) {
     char out[TELEMETRY_READING_JSON_MAX];
     reading_t r = basic_reading();
@@ -409,6 +418,7 @@ int main(void) {
     RUN_TEST(test_seq_never_repeats_across_crashes);
 
     RUN_TEST(test_device_id_rules);
+    RUN_TEST(test_key_id_rules);
     RUN_TEST(test_reading_json_matches_fixture);
     RUN_TEST(test_reading_json_optional_fields_match_fixture);
     RUN_TEST(test_reading_json_rejects_bad_input);

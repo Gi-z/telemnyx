@@ -226,3 +226,7 @@ boot; tighten it if the output settles sooner.
   - **Then:** decide where the correction lives (firmware constant vs per-device value in the backend), and
     correct RH too: the BME280 reports RH at its own warmer temperature, so RH reads low when temperature
     reads high.
+- Partition follow-up (M1 step 2, flagged to the owner): added `nvs_state` (16K at 0x300000) for
+  device-written state (`boot_id`, `seq_ceil`, later runtime cfg). Flashing `nvs.bin` replaces the whole `nvs`
+  partition, so with one partition, re-provisioning would reset `seq` to 0 and the backend would drop new
+  readings as duplicates or too old. Revert by removing one line from `partitions.csv`.

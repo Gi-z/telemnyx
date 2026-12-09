@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <stdbool.h>
 
 #include "driver/gpio.h"
@@ -10,10 +11,75 @@
 #include "telemnyx_nvs.h"
 #include "telemnyx_pir.h"
 #include "telemnyx_reset.h"
+#include "telemetry.h"
 #include "uplink.h"
 #include "wifi_sta.h"
 
 static const char *TAG = "telemnyx";
+
+static device_identity_t identity;
+static seq_state_t seq_state;
+static uint32_t boot_id = 0;
+
+// reads what gen_nvs.py provisioned. returns false if anything is missing or invalid.
+// never logs the secret.
+static bool load_identity() {
+    bool ok = true;
+
+    if (read_string_from_nvs("device_id", identity.device_id, sizeof(identity.device_id)) != ESP_OK
+        || !is_valid_device_id(identity.device_id)) {
+        ESP_LOGE(TAG, "device_id missing or invalid in NVS.");
+        ok = false;
+    }
+
+    if (read_string_from_nvs("key_id", identity.key_id, sizeof(identity.key_id)) != ESP_OK
+        || !is_valid_key_id(identity.key_id)) {
+        ESP_LOGE(TAG, "key_id missing or invalid in NVS.");
+        ok = false;
+    }
+
+    size_t secret_len = 0;
+    if (read_blob_from_nvs("secret", identity.secret, sizeof(identity.secret), &secret_len)
+            != ESP_OK
+        || secret_len != TELEMETRY_SECRET_LEN) {
+        ESP_LOGE(TAG, "secret missing or not %d bytes in NVS.", TELEMETRY_SECRET_LEN);
+        ok = false;
+    }
+
+    if (read_string_from_nvs("ingest_url", identity.ingest_url, sizeof(identity.ingest_url))
+            != ESP_OK
+        || strncmp(identity.ingest_url, "https://", 8) != 0) {
+        ESP_LOGE(TAG, "ingest_url missing or not https:// in NVS.");
+        ok = false;
+    }
+
+    return ok;
+}
+
+// boot_id goes up by one every boot. seq resumes at the saved ceiling (handoff 5.3).
+static void count_boot() {
+    uint32_t saved_boot_id = 0; // missing on the very first boot
+    read_u32_from_state("boot_id", &saved_boot_id);
+    boot_id = saved_boot_id + 1;
+    if (write_u32_to_state("boot_id", boot_id) != ESP_OK) {
+        ESP_LOGE(TAG, "Could not save boot_id. The next boot may reuse it.");
+    }
+
+    uint32_t saved_ceil = 0;
+    read_u32_from_state("seq_ceil", &saved_ceil);
+    seq_boot(&seq_state, saved_ceil);
+    if (write_u32_to_state("seq_ceil", seq_state.seq_ceil) != ESP_OK) {
+        ESP_LOGE(TAG, "Could not save seq_ceil. seq may repeat after the next reboot.");
+    }
+
+    ESP_LOGI(
+        TAG,
+        "Boot counted. boot_id=%" PRIu32 " seq=%" PRIu32 " seq_ceil=%" PRIu32,
+        boot_id,
+        seq_state.seq,
+        seq_state.seq_ceil
+    );
+}
 
 // Main application
 void app_main() {
@@ -27,16 +93,29 @@ void app_main() {
     // a missing password means an open network.
     read_string_from_nvs("wifi_pass", password, sizeof(password));
 
-    if (read_string_from_nvs("wifi_ssid", ssid, sizeof(ssid)) != ESP_OK) {
-        // no stored credentials. can't start up.
-        // credentials are provisioned by flashing nvs.bin (see README).
-        ESP_LOGE(TAG, "No Wi-Fi credentials in NVS. Run firmware/tools/gen_nvs.py --port <port>.");
+    bool has_wifi = read_string_from_nvs("wifi_ssid", ssid, sizeof(ssid)) == ESP_OK;
+    bool has_identity = load_identity();
+
+    if (!has_wifi || !has_identity) {
+        // not provisioned. can't start up.
+        // credentials and keys come from flashing nvs.bin (see README).
+        ESP_LOGE(TAG, "Device not provisioned. Run firmware/tools/gen_nvs.py --port <port>.");
         set_led_red();
 
         while (true) {
             vTaskDelay(10000 / portTICK_PERIOD_MS);
         }
     }
+
+    count_boot();
+
+    ESP_LOGI(
+        TAG,
+        "Device identity loaded. device_id=%s key_id=%s ingest_url=%s",
+        identity.device_id,
+        identity.key_id,
+        identity.ingest_url
+    );
 
     play_startup_pattern();
 

@@ -15,6 +15,9 @@
 #define TELEMETRY_READING_JSON_MAX 384 // bytes, one reading with every optional field
 #define TELEMETRY_SEQ_BLOCK 100        // seq numbers reserved per NVS write
 #define TELEMETRY_HMAC_HEX_LEN 64      // SHA-256 as lowercase hex, without NUL
+#define TELEMETRY_KEY_ID_MAX 16        // chars, without NUL
+#define TELEMETRY_SECRET_LEN 32        // bytes, HMAC key
+#define TELEMETRY_INGEST_URL_MAX 128   // chars, without NUL
 
 #define CFG_INTERVAL_MIN 5    // s
 #define CFG_INTERVAL_MAX 3600 // s
@@ -39,6 +42,14 @@ typedef struct {
     uint32_t cfg_ver; // 0 = not sent
 } reading_t;
 
+// what nvs.bin provisions (firmware/tools/gen_nvs.py). the secret is never logged.
+typedef struct {
+    char device_id[TELEMETRY_DEVICE_ID_MAX + 1];
+    char key_id[TELEMETRY_KEY_ID_MAX + 1];
+    uint8_t secret[TELEMETRY_SECRET_LEN];
+    char ingest_url[TELEMETRY_INGEST_URL_MAX + 1];
+} device_identity_t;
+
 // -- seq numbering (handoff 5.3) --
 // every seq handed out is below a ceiling that is already saved in NVS, so seq never repeats
 // after a crash or power loss. a reboot skips to the saved ceiling; boot_id explains the gap.
@@ -56,6 +67,8 @@ uint32_t seq_take(seq_state_t *s, bool *save_ceil);
 
 // -- JSON --
 bool is_valid_device_id(const char *device_id);
+// ^[a-z0-9-]{1,16}$. sent as the X-Key-Id header.
+bool is_valid_key_id(const char *key_id);
 
 // one reading as a JSON object. returns the length written (without NUL), or -1 if the
 // reading is invalid (bad device_id, non-finite float) or doesn't fit.

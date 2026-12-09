@@ -48,6 +48,16 @@ bool is_valid_device_id(const char *device_id) {
     return true;
 }
 
+bool is_valid_key_id(const char *key_id) {
+    size_t len = strlen(key_id);
+    if (len < 1 || len > TELEMETRY_KEY_ID_MAX) {
+        return false;
+    }
+
+    // same characters as device_id, shorter.
+    return is_valid_device_id(key_id);
+}
+
 static bool is_valid_reset_reason(const char *reason) {
     // our own names from esp_reset_reason(), e.g. "power_on", "panic". [a-z_]{1,15}.
     size_t len = strlen(reason);
