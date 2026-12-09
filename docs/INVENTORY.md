@@ -219,6 +219,10 @@ boot; tighten it if the output settles sooner.
     with Wi-Fi reporting at the normal interval, because the offset depends on radio duty cycle.
   - **Points:** room temperature, a fridge (~4 °C) and a freezer (~−18 °C), since the offset may change with
     ambient temperature. Log both readings for ~15 min at each point.
+  - **No reference available (owner has none, 2026-12-08):** estimate self-heating alone. Leave the board
+    unpowered for an hour, power it up, note the first reading, then note where it settles after 30+ min of
+    normal reporting. The rise is roughly the self-heating offset. It's uncalibrated, and the first reading is
+    already slightly warm because the sensor starts after Wi-Fi and SNTP.
   - **Then:** decide where the correction lives (firmware constant vs per-device value in the backend), and
     correct RH too: the BME280 reports RH at its own warmer temperature, so RH reads low when temperature
     reads high.

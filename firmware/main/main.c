@@ -10,6 +10,7 @@
 #include "telemnyx_nvs.h"
 #include "telemnyx_pir.h"
 #include "telemnyx_reset.h"
+#include "uplink.h"
 #include "wifi_sta.h"
 
 static const char *TAG = "telemnyx";
@@ -43,6 +44,16 @@ void app_main() {
 
     // init sntp
     init_time();
+
+    // M0: prove the data path. public IP/org shows traffic leaves via Telnyx.
+    log_public_ip();
+    post_echo_test();
+
+    ESP_LOGI(
+        TAG,
+        "Main task stack after TLS. min_free_bytes=%u",
+        (unsigned) uxTaskGetStackHighWaterMark(NULL)
+    );
 
     // Disable RGB LED on C6 devboard.
     gpio_set_level(8, 0);
