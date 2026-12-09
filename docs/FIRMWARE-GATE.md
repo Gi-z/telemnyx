@@ -34,8 +34,8 @@ the README) and posts to httpbin. The banner shows `dev_accept_any_2xx=y`.
 | # | Check | How | Status |
 |---|---|---|---|
 | 1 | Clean checkout builds with the pinned IDF for esp32c6, no new warnings | CI `firmware` job (IDF v5.4.2 container) | ✅ CI |
-| 2 | 2-hour soak on the hotspot, no reboots, `queue_depth` keeps returning to 0 | log for 2 h+, run the checker: 1 boot, `last=0`, no failure | ⏳ owner |
-| 3 | Airplane mode 2–5 min: no reboot, queue grows, drains after, no missing/repeated seq | during the soak, or its own log | ⏳ owner |
+| 2 | 2-hour soak on the hotspot, no reboots, `queue_depth` keeps returning to 0 | log for 2 h+, run the checker: 1 boot, `last=0`, no failure | ✅ 2026-12-09, fw `465f1a0` |
+| 3 | Airplane mode 2–5 min: no reboot, queue grows, drains after, no missing/repeated seq | during the soak, or its own log | ✅ 2026-12-09, fw `465f1a0` |
 | 4 | Power cycle mid-run: `boot_id` +1, `seq` resumes above the last one, queued readings survive and are sent | airplane mode on → wait 3 readings → unplug → plug in → airplane mode off | ⏳ owner |
 | 5 | Hotspot off and on (not airplane mode): reconnects by itself; note how long | Personal Hotspot off for a minute, then on; time from `Disconnected` to `Got IP` | ⏳ owner |
 | 6 | Sensor fault: error logged, LED5 solid, no crash, keeps retrying, recovers | unplug the BME280 (or its SDA) for 2–3 readings, plug back in | ⏳ owner |
@@ -106,10 +106,61 @@ loop, which resets the count on each chunk. A drain error fails the POST, so the
 closed rather than reused out of sync. The same bug may explain attempt 1 (it also crashed just after
 a POST). The SensorTask stack fix stays either way.
 
-**Attempt 3:** _checker output, fw, start/end time, last Health line._
+**Attempt 3: passed (fw `465f1a0`, 2026-12-08 23:33 to 2026-12-09 01:40 MST, 2 h 6 min, uptime 7561 s).**
+The run includes the owner's airplane-mode and hotspot-rejoin tests (29 Wi-Fi drops) and the check 3
+outage. Checker output:
+```
+Boots in log: 1
+  boot_id=26 reset_reason=usb fw=465f1a0
+Readings stored: 138
+  seq 2500 .. 2637
+  repeats: 0
+  gaps within a boot: 0 []
+Queue depth (at each reading): max=5 last=0 times_back_to_0=4
+  queue-full drops: 0
+POSTs: 130
+  by status: {200: 130}
+  handshakes: 14 of 130 (modes ['1'])
+  rtt_ms (2xx): p50=676 p95=3441 max=3765
+  stored but not seen in a 2xx POST: 0 []
+Wi-Fi disconnects: 29 reasons=['2', '200', '201', '205']
+Error lines: 6 (sensor read failures: 0)
+     3  transport_base: poll_write select error 113, errno = Software caused connect
+     3  HTTP_CLIENT: Error write request
+No gate problems found in this log.
+```
+The 6 error lines are 3 POSTs over a kept connection that died while Wi-Fi was down. Each one was
+logged, the connection was reopened, and the batch was sent (`Kept connection was closed. Reconnecting.`).
+
+The last Health line is the same as at 10 min. Heap and stacks are flat, with no leak:
+```
+Health. uptime_s=7219 heap_free=241396 heap_min=224728 stack_min_free: main=7692 sensor=6144 uplink=5392 led=2632 pir=1264 wifi=1424 reset=1708
+```
 
 ### 3. Airplane mode
-_log excerpt: Disconnected … POST failed … Queue flush started/finished._
+Same log as the attempt 3 soak (fw `465f1a0`). Airplane mode was on for 5 min: from `Disconnected` at
+7228.5 s to `Associated` at 7528.8 s. That covered 6 readings, seq 2631–2636, including one motion-triggered
+reading. When Wi-Fi returned, one POST sent all of them:
+```
+W (7228516) wifi_sta: Disconnected from access point. reason=200 rssi=-8
+I (7228522) wifi_sta: Reconnecting to Wi-Fi. attempt=1 backoff_ms=1000
+W (7231935) wifi_sta: Disconnected from access point. reason=201 rssi=-128
+...                                                   (backoff 2, 4, 8, 16 s, then every 30 s)
+I (7261097) telemnyx: Reading stored. seq=2631 trigger=interval ... queue_depth=0
+I (7321098) telemnyx: Reading stored. seq=2632 trigger=interval ... queue_depth=1
+I (7368560) telemnyx: Reading stored. seq=2633 trigger=motion ... queue_depth=2
+I (7381100) telemnyx: Reading stored. seq=2634 trigger=interval ... queue_depth=3
+I (7441100) telemnyx: Reading stored. seq=2635 trigger=interval ... queue_depth=4
+I (7501101) telemnyx: Reading stored. seq=2636 trigger=interval ... queue_depth=5
+I (7528817) wifi_sta: Associated with access point.
+I (7529873) wifi_sta: Got IP. ip=172.20.10.2
+W (7530126) uplink: Kept connection was closed. Reconnecting.
+I (7533254) uplink: POST done. seq=2631-2636 count=6 mode=1 hs=y rtt_ms=3121 status=200 tx_body=1303 rx_body=3920
+I (7561105) telemnyx: Reading stored. seq=2637 trigger=interval ... queue_depth=0
+```
+The board didn't reboot. All 6 readings were sent, with no missing or repeated seq, and the queue was
+back to 0 at the next reading. Under this firmware the retry backoff reaches 30 s, so the board can take
+up to 30 s to notice the hotspot is back. `37e1c68` caps the backoff at 10 s; it hasn't been flashed yet.
 
 ### 4. Power cycle
 _banner before and after, first POST after reboot._
