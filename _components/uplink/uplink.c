@@ -12,6 +12,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
+#include "runtime_cfg.h"
 #include "sdkconfig.h"
 #include "store.h"
 #include "wifi_sta.h"
@@ -47,7 +48,7 @@ const char *UPLINK_TAG = "uplink";
 static char response_buffer[RESPONSE_BUFFER_LEN];
 
 static device_identity_t identity;
-static uint32_t conn_mode = CONFIG_UPLINK_CONN_MODE;
+static uint32_t conn_mode = CONFIG_UPLINK_CONN_MODE; // the mode in use. follows get_conn_mode()
 static EventGroupHandle_t s_uplink_event_group = NULL;
 TaskHandle_t UplinkTaskHandle = NULL;
 
@@ -368,16 +369,9 @@ static int handle_response(int count) {
         resp.alert ? "y" : "n"
     );
 
-    if (resp.has_cfg) {
-        // TODO: apply remote config (handoff 5.7, SHOULD).
-        ESP_LOGI(
-            UPLINK_TAG,
-            "Config received, not applied yet. ver=%" PRIu32 " interval_s=%" PRIu32
-            " conn_mode=%" PRIu32,
-            resp.cfg_ver,
-            resp.cfg_interval_s,
-            resp.cfg_conn_mode
-        );
+    if (resp.has_cfg && resp.cfg_ver != get_cfg_ver()) {
+        // a new config from the server (handoff 5.7). readings report the new cfg_ver from now.
+        apply_runtime_cfg(resp.cfg_ver, resp.cfg_interval_s, resp.cfg_conn_mode);
     } else if (resp.cfg_rejected) {
         ESP_LOGW(UPLINK_TAG, "Config in response out of range. Ignored.");
     }
@@ -414,6 +408,8 @@ void send_readings(void *params) {
     uint32_t flush_sent = 0;
     uint32_t last_depth = 0;
     bool stack_logged = false;
+
+    conn_mode = get_conn_mode();
 
 #if CONFIG_UPLINK_DEV_ACCEPT_ANY_2XX
     ESP_LOGW(UPLINK_TAG, "DEV mode: any 2xx removes the batch. Never use with the real backend.");
@@ -458,6 +454,22 @@ void send_readings(void *params) {
             flushing = true;
             flush_start = esp_timer_get_time();
             flush_sent = 0;
+        }
+
+        // the server may have changed the mode. a kept connection doesn't belong to mode 0.
+        uint32_t new_conn_mode = get_conn_mode();
+        if (new_conn_mode != conn_mode) {
+            if (keepalive_client != NULL) {
+                close_client(keepalive_client);
+                keepalive_client = NULL;
+            }
+            ESP_LOGI(
+                UPLINK_TAG,
+                "Connection mode changed. conn_mode=%" PRIu32 "->%" PRIu32,
+                conn_mode,
+                new_conn_mode
+            );
+            conn_mode = new_conn_mode;
         }
 
         int count = store_peek(batch, TELEMETRY_MAX_BATCH);

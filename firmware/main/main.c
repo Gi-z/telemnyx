@@ -18,6 +18,7 @@
 #include "telemnyx_nvs.h"
 #include "telemnyx_pir.h"
 #include "telemnyx_reset.h"
+#include "runtime_cfg.h"
 #include "telemetry.h"
 #include "uplink.h"
 #include "wifi_sta.h"
@@ -27,10 +28,9 @@ static const char *TAG = "telemnyx";
 #define STORE_MOUNT_PATH "/lfs"
 #define STORE_PARTITION "littlefs"
 
-#define DEFAULT_INTERVAL_S 60 // reading interval until remote config changes it (handoff 5.7)
+#define CFG_CHECK_TIME 5000 // ms. longest wait before noticing a new (shorter) interval
 
 TaskHandle_t SensorTaskHandle = NULL;
-static uint32_t interval_s = DEFAULT_INTERVAL_S;
 static bool reset_reason_sent = false;
 
 static device_identity_t identity;
@@ -169,13 +169,14 @@ static void log_boot_banner() {
     );
     ESP_LOGI(
         TAG,
-        "Config. device_id=%s key_id=%s ingest_host=%s interval_s=%" PRIu32
-        " conn_mode=%d dev_accept_any_2xx=%s",
+        "Config. device_id=%s key_id=%s ingest_host=%s cfg_ver=%" PRIu32 " interval_s=%" PRIu32
+        " conn_mode=%" PRIu32 " dev_accept_any_2xx=%s",
         identity.device_id,
         identity.key_id,
         host,
-        interval_s,
-        CONFIG_UPLINK_CONN_MODE,
+        get_cfg_ver(),
+        get_interval_s(),
+        get_conn_mode(),
 #if CONFIG_UPLINK_DEV_ACCEPT_ANY_2XX
         "y"
 #else
@@ -231,6 +232,7 @@ static void take_reading(const char *trigger) {
     reading.wifi_rssi_dbm = get_wifi_rssi();
     reading.queue_depth = store_count();
     reading.dropped = store_dropped();
+    reading.cfg_ver = get_cfg_ver(); // tells the server which config this device is running
 
     if (!reset_reason_sent) {
         strncpy(
@@ -273,23 +275,31 @@ static void take_reading(const char *trigger) {
 // a reading every interval_s, plus one right away when the PIR asks for it.
 // motion readings don't move the interval schedule.
 void take_readings(void *params) {
-    int64_t next_due = esp_timer_get_time(); // first reading straight away
+    int64_t last_due = 0; // us since boot. when the last interval reading was due
+    bool first = true;
 
     while (true) {
         int64_t now = esp_timer_get_time();
 
+        // read every pass: the server can change the interval at any time (handoff 5.7). the next
+        // reading is then due one new interval after the last one.
+        int64_t interval_us = (int64_t) get_interval_s() * 1000000;
+        int64_t next_due = first ? now : last_due + interval_us;
+
         if (now >= next_due) {
             take_reading("interval");
 
-            next_due += (int64_t) interval_s * 1000000;
-            if (next_due <= now) {
-                // fell behind (e.g. a long sensor retry). don't catch up in a burst.
-                next_due = now + (int64_t) interval_s * 1000000;
-            }
+            // stay on schedule, unless it fell behind (e.g. a long sensor retry or a shorter
+            // interval): then restart from now rather than catching up in a burst.
+            last_due = (now - next_due < interval_us) ? next_due : now;
+            first = false;
             continue;
         }
 
         uint32_t wait_ms = (next_due - now) / 1000 + 1;
+        if (wait_ms > CFG_CHECK_TIME) {
+            wait_ms = CFG_CHECK_TIME;
+        }
         if (wait_for_motion_reading(wait_ms)) {
             take_reading("motion");
         }
@@ -359,6 +369,7 @@ void app_main() {
     }
 
     count_boot();
+    load_runtime_cfg();
 
     // the reading queue. if it can't be opened, readings can't be kept through outages,
     // but the device still runs.
