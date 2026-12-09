@@ -340,8 +340,9 @@ void show_status(void *params) {
                 set_status_pixel(i, on ? b : 0, on ? 4 : 0, 0);
             }
         } else {
-            // LED1: heartbeat, dim white at 1 Hz.
-            uint8_t beat = blink(now_ms, 1000) ? 4 : 0;
+            // LED1: heartbeat, white at 1 Hz. as dim as it goes (1 of 255), so it isn't
+            // mistaken for LED3's bright white POST flash.
+            uint8_t beat = blink(now_ms, 1000) ? 1 : 0;
             set_status_pixel(LED_HEARTBEAT, beat, beat, beat);
 
             // LED2: blue. solid with an IP, 2 Hz blink while not connected.
