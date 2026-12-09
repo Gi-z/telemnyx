@@ -1,0 +1,1 @@
+{"v":1,"device_id":"esp32c6-01","boot_id":13,"seq":48300,"ts":0,"ts_synced":false,"uptime_ms":2150,"temp_c":-18.25,"rh_pct":40.0,"pressure_hpa":1012.4,"motion_count":0,"wifi_rssi_dbm":-61,"queue_depth":37,"reset_reason":"power_on","dropped":4,"cfg_ver":3}

@@ -1,0 +1,1 @@
+{"results":[{"seq":100,"outcome":"accepted"},{"seq":98,"outcome":"late"},{"seq":97,"outcome":"duplicate"},{"seq":101,"outcome":"rejected","reason":"temp_c out of range"}],"alert":true,"state":"alert","server_ts":1765242001456,"cfg":{"ver":3,"interval_s":30,"conn_mode":1}}

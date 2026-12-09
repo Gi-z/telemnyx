@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Gi-z/telemnyx/schema/telemetry.v1.schema.json",
+  "title": "telemnyx reading, v1",
+  "description": "One reading. A POST /ingest body is a JSON array of 1-20 readings, signed with HMAC-SHA256 over the raw body bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v", "device_id", "boot_id", "seq", "ts", "ts_synced", "uptime_ms",
+    "temp_c", "rh_pct", "pressure_hpa", "motion_count", "wifi_rssi_dbm", "queue_depth"
+  ],
+  "properties": {
+    "v": { "const": 1 },
+    "device_id": { "type": "string", "pattern": "^[a-z0-9-]{1,32}$" },
+    "boot_id": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "seq": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "ts": { "type": "integer", "minimum": 0, "description": "ms since epoch; 0 when ts_synced is false" },
+    "ts_synced": { "type": "boolean" },
+    "uptime_ms": { "type": "integer", "minimum": 0 },
+    "temp_c": { "type": "number", "minimum": -40, "maximum": 85 },
+    "rh_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "pressure_hpa": { "type": "number", "minimum": 300, "maximum": 1100 },
+    "motion_count": { "type": "integer", "minimum": 0 },
+    "wifi_rssi_dbm": { "type": "integer", "minimum": -127, "maximum": 0 },
+    "queue_depth": { "type": "integer", "minimum": 0 },
+    "reset_reason": { "type": "string", "pattern": "^[a-z_]{1,15}$", "description": "first reading after boot only" },
+    "dropped": { "type": "integer", "minimum": 1, "description": "readings dropped since boot because the queue was full; omitted when 0" },
+    "cfg_ver": { "type": "integer", "minimum": 1, "description": "omitted when 0 (no remote config applied)" }
+  },
+  "if": { "properties": { "ts_synced": { "const": false } } },
+  "then": { "properties": { "ts": { "const": 0 } } }
+}

@@ -1,0 +1,6 @@
+{
+  "description": "HMAC-SHA256 over the raw body bytes, lowercase hex. Firmware and backend tests both check this.",
+  "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "body": "[{\"v\":1,\"device_id\":\"esp32c6-01\",\"boot_id\":12,\"seq\":48211,\"ts\":1765242000123,\"ts_synced\":true,\"uptime_ms\":360012,\"temp_c\":4.62,\"rh_pct\":71.3,\"pressure_hpa\":849.2,\"motion_count\":2,\"wifi_rssi_dbm\":-48,\"queue_depth\":0}]",
+  "signature": "6d4a62dfc336841a067108f4f6e63902e2cacc6473e52d110c2e212a6a443372"
+}

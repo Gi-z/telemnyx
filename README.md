@@ -15,6 +15,20 @@ idf.py set-target esp32c6     # first time only
 idf.py -p <port> flash monitor
 ```
 
+## Host tests
+
+The `telemetry` component (reading JSON, seq numbering, HMAC signing, response parsing) is plain C
+and is tested on your computer, against the shared fixtures in `schema/fixtures/`:
+
+```sh
+source ~/esp/esp-idf/esp-idf-v5.4.2/export.sh
+cmake -S _components/telemetry/test/host -B build/host-tests
+cmake --build build/host-tests
+./build/host-tests/test_telemetry
+```
+
+Unity, cJSON and mbedTLS come from the ESP-IDF tree, so nothing else needs installing.
+
 ## Provision Wi-Fi (and, later, device keys)
 
 Credentials live in the device's NVS partition, never in source or `sdkconfig`.
