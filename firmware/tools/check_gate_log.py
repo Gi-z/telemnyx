@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+# Reads a captured serial log and summarises what the firmware gate (handoff 5.10) checks:
+# reboots, seq gaps or repeats, queue depth draining back to 0, POST results, Wi-Fi drops and
+# error lines.
+#
+#   cd firmware && idf.py -p <port> monitor | tee ../gate-soak.log      (Ctrl+] to stop)
+#   python firmware/tools/check_gate_log.py gate-soak.log
+#
+# It only reads the log. Exit code 1 if it found something that fails a gate check.
+
+import re
+import statistics
+import sys
+
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+# "I (12345) tag: message"
+LINE = re.compile(r"^([IWE]) \((\d+)\) ([^:]+): (.*)$")
+KEY_VALUE = re.compile(r"(\w+)=(\"[^\"]*\"|\S+)")
+
+
+def fields(message):
+    return {k: v.strip('"') for k, v in KEY_VALUE.findall(message)}
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: check_gate_log.py <serial log>")
+
+    boots = []  # (boot_id, reset_reason, fw)
+    stored = []  # (boot index, seq, queue_depth)
+    posts = []  # dicts from "POST done." lines
+    wifi_drops = []  # reason codes
+    errors = {}  # "tag: message start" -> count
+    flushes = []
+    sensor_errors = 0
+    queue_full = 0
+
+    with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
+        for raw in f:
+            line = ANSI.sub("", raw).strip()
+            match = LINE.match(line)
+            if not match:
+                continue
+            level, _, tag, message = match.groups()
+            values = fields(message)
+
+            if tag == "telemnyx" and message.startswith("Boot."):
+                boots.append((values.get("boot_id"), values.get("reset_reason"), values.get("fw")))
+            elif tag == "telemnyx" and message.startswith("Reading stored."):
+                stored.append((len(boots), int(values["seq"]), int(values["queue_depth"])))
+            elif tag == "uplink" and message.startswith("POST done."):
+                first, last = values["seq"].split("-")
+                posts.append({
+                    "first": int(first),
+                    "last": int(last),
+                    "status": int(values["status"]),
+                    "rtt_ms": int(values["rtt_ms"]),
+                    "hs": values.get("hs"),
+                    "mode": values.get("mode"),
+                })
+            elif tag == "wifi_sta" and message.startswith("Disconnected"):
+                wifi_drops.append(values.get("reason"))
+            elif tag == "uplink" and message.startswith("Queue flush"):
+                flushes.append(message)
+            elif "reading BME280" in message:
+                sensor_errors += 1
+            elif message.startswith("Queue full."):
+                queue_full += 1
+
+            if level == "E":
+                key = f"{tag}: {message[:60]}"
+                errors[key] = errors.get(key, 0) + 1
+
+    problems = []
+
+    # -- reboots --
+    print(f"Boots in log: {len(boots)}")
+    for boot_id, reason, fw in boots:
+        print(f"  boot_id={boot_id} reset_reason={reason} fw={fw}")
+    for boot_id, reason, _ in boots[1:]:
+        if reason not in ("power_on", "external", "software"):
+            problems.append(f"crash-type reboot: boot_id={boot_id} reset_reason={reason}")
+
+    # -- seq on the device side: increasing, no repeats, gaps listed --
+    print(f"\nReadings stored: {len(stored)}")
+    gaps = []
+    repeats = 0
+    for (boot_a, seq_a, _), (boot_b, seq_b, _) in zip(stored, stored[1:]):
+        if seq_b <= seq_a:
+            repeats += 1
+            problems.append(f"seq did not increase: {seq_a} then {seq_b}")
+        elif boot_a == boot_b and seq_b != seq_a + 1:
+            gaps.append((seq_a, seq_b))
+    if stored:
+        print(f"  seq {stored[0][1]} .. {stored[-1][1]}")
+    print(f"  repeats: {repeats}")
+    print(f"  gaps within a boot: {len(gaps)} {gaps[:5]}")
+    if gaps:
+        problems.append("seq gap within a boot (a reading was lost after its seq was taken)")
+
+    # -- queue depth --
+    depths = [depth for _, _, depth in stored]
+    if depths:
+        back_to_zero = sum(1 for a, b in zip(depths, depths[1:]) if a > 0 and b == 0)
+        print(f"\nQueue depth (at each reading): max={max(depths)} last={depths[-1]}"
+              f" times_back_to_0={back_to_zero}")
+        if depths[-1] > 1:
+            problems.append(f"queue_depth={depths[-1]} at the end of the log (should drain to 0)")
+    print(f"  queue-full drops: {queue_full}")
+    for message in flushes:
+        print(f"  {message}")
+
+    # -- POSTs --
+    print(f"\nPOSTs: {len(posts)}")
+    if posts:
+        statuses = {}
+        for p in posts:
+            statuses[p["status"]] = statuses.get(p["status"], 0) + 1
+        print(f"  by status: {dict(sorted(statuses.items()))}")
+        print(f"  handshakes: {sum(1 for p in posts if p['hs'] == 'y')} of {len(posts)}"
+              f" (modes {sorted(set(p['mode'] for p in posts))})")
+        ok = [p["rtt_ms"] for p in posts if 200 <= p["status"] < 300]
+        if len(ok) >= 2:
+            q = statistics.quantiles(ok, n=20, method="inclusive")
+            print(f"  rtt_ms (2xx): p50={statistics.median(ok):.0f} p95={q[18]:.0f} max={max(ok)}")
+
+        # every stored reading should end up in a 2xx POST, unless still queued at the end.
+        acked = set()
+        for p in posts:
+            if 200 <= p["status"] < 300:
+                acked.update(range(p["first"], p["last"] + 1))
+        not_sent = [seq for _, seq, _ in stored if seq not in acked]
+        print(f"  stored but not seen in a 2xx POST: {len(not_sent)} {not_sent[:10]}")
+
+    # -- Wi-Fi --
+    print(f"\nWi-Fi disconnects: {len(wifi_drops)} reasons={sorted(set(wifi_drops))}")
+
+    # -- errors --
+    print(f"\nError lines: {sum(errors.values())} (sensor read failures: {sensor_errors})")
+    for key, count in sorted(errors.items(), key=lambda item: -item[1])[:10]:
+        print(f"  {count:4d}  {key}")
+
+    print()
+    if problems:
+        print("CHECK FAILED:")
+        for problem in problems:
+            print(f"  - {problem}")
+        sys.exit(1)
+    print("No gate problems found in this log.")
+
+
+if __name__ == "__main__":
+    main()

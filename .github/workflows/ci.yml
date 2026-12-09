@@ -1,0 +1,68 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    name: schema fixtures
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema==4.23.0
+      - run: python schema/validate.py
+
+  host-tests:
+    name: host tests (telemetry, store)
+    runs-on: ubuntu-24.04
+    # the same pinned ESP-IDF as the firmware: Unity, cJSON and mbedTLS come from its tree.
+    container: espressif/idf:v5.4.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: host compiler
+        shell: bash
+        run: command -v gcc || (apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev)
+      - name: build and run
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          cmake -S _components/telemetry/test/host -B build/host-tests
+          cmake --build build/host-tests
+          ./build/host-tests/test_telemetry
+          cmake -S _components/store/test/host -B build/store-tests
+          cmake --build build/store-tests
+          ./build/store-tests/test_store
+      - name: again under AddressSanitizer and UBSan
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+          cmake -S _components/telemetry/test/host -B build/host-tests-asan -DCMAKE_C_FLAGS="$FLAGS"
+          cmake --build build/host-tests-asan
+          ./build/host-tests-asan/test_telemetry
+          cmake -S _components/store/test/host -B build/store-tests-asan -DCMAKE_C_FLAGS="$FLAGS"
+          cmake --build build/store-tests-asan
+          ./build/store-tests-asan/test_store
+
+  firmware:
+    name: firmware build (esp32c6, IDF v5.4.2)
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.4.2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the app version comes from git describe
+      - name: build
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          . "$IDF_PATH/export.sh" > /dev/null
+          cd firmware
+          idf.py build
