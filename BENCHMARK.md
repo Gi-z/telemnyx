@@ -24,13 +24,18 @@
 **Facts:**
 - **Device:** ESP32-C6, BME280 and PIR (README §2). ESP-IDF v5.4.2. The firmware git SHA for each run is in `bench/raw/<run>/meta.json`.
 - **Path:** ESP32 → Wi-Fi → iPhone Personal Hotspot → Telnyx eSIM on LTE → Telnyx Edge Compute (`telemnyx-ingest`).
-- **Radio** (`bench/raw/0/environment.json`): LTE band B66, 10 MHz, network 310 410, EARFCN 66986, PCI 324, RSRP −98 dBm, RSRQ −15 dB, SNR 12.4 dB.
+- **Radio** (`bench/raw/0/environment.json`): LTE band B66, 10 MHz, EARFCN 66986, PCI 324, RSRP −98 dBm, RSRQ −15 dB, SNR 12.4 dB. Each run's start reading is in its `meta.json` (run A: −96/−12/B66).
+- **Network:** PLMN 310 410, which is AT&T. The Telnyx portal lists all usage under AT&T; iOS Field Test showed the carrier label "TIM".
 - **One POST with one reading** (serial log): `tx_body=228 rx_body=100`, both body bytes only. A response that carries a config change is about 146 B.
 - **Signing:** HMAC-SHA256 in the `X-Signature` header, so it adds header bytes, not body bytes.
 - **Connection modes:**
   - `conn_mode 0`: a new TCP connection and full TLS handshake per POST.
   - `conn_mode 1`: keep-alive on one persistent connection, reconnecting when the server closes it.
-- `TODO(you)`: city, iPhone model, iOS version.
+- **Location and phone:** Denver, CO. iPhone 17 Pro, iOS 27.0.1.
+- **Phone traffic kept to a minimum:**
+  - a fresh setup with no apps installed;
+  - cellular data turned off for every service that allows it;
+  - Low Data Mode and Low Power Mode on.
 
 ## 3. What is measured, and how
 
@@ -144,11 +149,22 @@ Calibration: SIM total for A–D = `TODO` MB; device-side body total = `TODO` MB
 > The 5 s vs 60 s comparison will likely come up in Q&A, so keep it here.
 
 **Facts:**
-- Price: `TODO(you)`: Telnyx IoT data rate per MB for this SIM, with the URL and date.
+- **Price** ([telnyx.com/pricing/iot-data-plans](https://telnyx.com/pricing/iot-data-plans), read 2026-12-10). Pay-as-you-go, United States (Zone 1), tiered by volume:
+
+  | Tier | Volume | Price per MB |
+  |---|---|---|
+  | 1 | up to 100 MB | $0.0780 |
+  | 2 | 100–500 MB | $0.0390 |
+  | 3 | 500 MB–2 GB | $0.0195 |
+  | 4 | 2–5 GB | $0.0150 |
+  | 5 | 5 GB+ | `TODO(you)` |
+
+- **Checked against the bill:** the Telnyx portal's Data usage view (Dec 3–9) shows 9.48 MB used and $0.71 spent. That works out to $0.075/MB, close to Tier 1's $0.078; the small gap is probably because the spend comes from usage reports that lag.
+- `TODO(you)`: whether the tiers count per SIM or across the account. One device stays in Tier 1, but at 10,000 devices the whole fleet's volume falls in Tier 5 if tiers are account-wide.
 - **Formula:** MB/month = bytes per reading × (86,400 / interval_s) × 30 / 10⁶. Then $/month = MB/month × price per MB.
 - **Lower bound from body bytes only, before measurement:**
-  - Keep-alive at 60 s: 228 + 100 = 328 B per reading → 1,440 readings/day → **472 KB/day, about 14 MB/month**.
-  - At 5 s: 12 times that, **about 170 MB/month**, close to this SIM group's 200 MB limit before any overhead.
+  - Keep-alive at 60 s: 228 + 100 = 328 B per reading → 1,440 readings/day → **472 KB/day, about 14 MB/month, about $1.10/month at Tier 1**.
+  - At 5 s: 12 times that, **about 170 MB/month**, close to this SIM group's 200 MB limit before any overhead. With per-SIM tiers that's 100 MB × $0.078 + 70 MB × $0.039 ≈ **$10.50/month**.
   - Replace these with the measured real bytes per reading.
 - `analyze.py` prints projections at 5, 10 and 60 s for each run.
 
@@ -164,7 +180,7 @@ Calibration: SIM total for A–D = `TODO` MB; device-side body total = `TODO` MB
 > **Write:** each item in a sentence or two. For each, say what you did about it, or why you couldn't. Being honest scores better than looking clean.
 
 - **The SIM counter's delay and lumps** (§4): per-run attribution relies on device-side and hotspot numbers, calibrated with a ratio from a single total.
-- **The iPhone's own traffic shares the SIM.** Low Data Mode, Background App Refresh off, iCloud off for cellular. `TODO(you)`: confirm what was set during A–D. Whatever varies isn't removed.
+- **The iPhone's own traffic shares the SIM.** Kept down by a fresh phone with no apps, cellular data off per service, and Low Data Mode plus Low Power Mode. iOS system traffic that ignores those settings isn't removed, beyond subtracting the idle baseline (§4).
 - **Device-side bytes are body only.** Headers, TLS, TCP/IP, DNS, NTP and the boot-time `ipinfo.io` lookup aren't counted.
 - **The hotspot counter's resolution** is about 2 significant figures, read by hand.
 - **Idle keep-alive connections** may be closed by the server or carrier NAT at 60 s intervals. That would make mode 1 behave like mode 0. Measured by the handshake share, not assumed.
