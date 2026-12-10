@@ -93,3 +93,21 @@ jobs:
         run: |
           npm ci
           npx tsc --noEmit
+
+  simulator:
+    name: simulator (unittest, ruff)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # jsonschema un-skips the test that checks built readings against the wire schema.
+      - run: pip install -r simulator/requirements-dev.txt jsonschema==4.23.0
+      - run: python -m unittest simulator/test_sim.py
+      - working-directory: simulator
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: benchmark analysis tests
+        run: python -m unittest bench/test_analyze.py
