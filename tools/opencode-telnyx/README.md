@@ -1,0 +1,32 @@
+# Telnyx provider for OpenCode v2 (local port)
+
+`@telnyx/opencode` 0.1.6, published 2026-12-07, doesn't load on OpenCode v2; we use v2.5.1. Its npm README's install line is also missing `add`. See `docs/FRICTION.md`. The owner ported it to OpenCode v2 on 2026-12-09 so this project could use Telnyx-hosted models. These are the files the owner runs, copied here so the port is reviewable.
+
+| File | What it does |
+|---|---|
+| `index.ts` | Registers the `telnyx` provider and integration. Fetches Telnyx-hosted text models from `https://api.telnyx.com/v2/ai/models`, adds thinking and no-thinking variants, and strips `maxTokens`, which Telnyx rejects with tools on some models. Requests go to the OpenAI-compatible endpoint `https://api.telnyx.com/v2/ai/openai`. |
+| `models-config.ts` | The model allowlist logic, reused from the npm plugin. |
+| `telnyx-models.json` | The owner's allowlist (`enabledModels`). |
+
+## Install
+
+```sh
+mkdir -p ~/.config/opencode/plugins/telnyx
+cp tools/opencode-telnyx/index.ts tools/opencode-telnyx/models-config.ts ~/.config/opencode/plugins/telnyx/
+cp tools/opencode-telnyx/telnyx-models.json ~/.config/opencode/telnyx-models.json
+opencode auth login telnyx      # paste a Telnyx API key at the prompt
+```
+
+The key is resolved from the stored credential at request time, or from `TELNYX_API_KEY`. It isn't written into provider settings. `~/.config/opencode/opencode.json` must not list the npm plugin: `{ "plugins": [] }`.
+
+## Models used in this project
+
+| Work | Model | Provider |
+|---|---|---|
+| `simulator/` (5 commits, marked "OpenCode, Qwen3.8-27B") | `Qwen/Qwen3.8-27B` | Telnyx-hosted, through this plugin |
+| This port | One of OpenCode's free models | OpenCode, not Telnyx |
+
+## Notes
+
+- During the port, the agent printed the Telnyx API key in its tool output once. That output was sent to the model doing the port, and a copy stayed in OpenCode's local log. The key was rotated and the old one deleted on 2026-12-09.
+- The npm plugin's default allowlist lists `zai-org/GLM-5.1-FP8` and `MiniMaxAI/MiniMax-M2.7`, which the API no longer offers. Newer models, such as `Qwen/Qwen3.8-27B`, `zai-org/GLM-5.3` and `moonshotai/Kimi-K3`, have to be added to `enabledModels` by hand.

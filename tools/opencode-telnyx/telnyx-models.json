@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "enabledModels": [
+    "MiniMaxAI/MiniMax-M3-MXFP8",
+    "Qwen/Qwen3.8-27B",
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "google/gemma-4-31B-it",
+    "meta-llama/Llama-3.3-70B-Instruct",
+    "moonshotai/Kimi-K2.6",
+    "moonshotai/Kimi-K3",
+    "moonshotai/Kimi-K3.1-Pro",
+    "openai/gpt-oss-120b",
+    "poolside/Laguna-S-2.1",
+    "zai-org/GLM-5.2",
+    "zai-org/GLM-5.3",
+    "zai-org/GLM-5.3-Flash"
+  ]
+}

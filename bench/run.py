@@ -218,6 +218,9 @@ def run(config: dict, sim_every_s: int, prompts: bool):
             except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
                 # a missed sample is a gap in the CSV, not the end of the run.
                 log(f"SIM poll failed: {e}")
+                if isinstance(e, urllib.error.HTTPError) and e.code == 401:
+                    # the key was rotated during the run: pick up the new one from .env.
+                    api_key = require(read_env(ENV_PATH), "TELNYX_API_KEY")
 
             if not baseline and now >= next_snapshot:
                 try:
