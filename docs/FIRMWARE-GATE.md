@@ -37,7 +37,7 @@ the README) and posts to httpbin. The banner shows `dev_accept_any_2xx=y`.
 | 2 | 2-hour soak on the hotspot, no reboots, `queue_depth` keeps returning to 0 | log for 2 h+, run the checker: 1 boot, `last=0`, no failure | ✅ 2026-12-09, fw `465f1a0` |
 | 3 | Airplane mode 2–5 min: no reboot, queue grows, drains after, no missing/repeated seq | during the soak, or its own log | ✅ 2026-12-09, fw `465f1a0` |
 | 4 | Power cycle mid-run: `boot_id` +1, `seq` resumes above the last one, queued readings survive and are sent | airplane mode on → wait 3 readings → unplug → plug in → airplane mode off | ✅ 2026-12-09, fw `b348f2e` |
-| 5 | Hotspot off and on (not airplane mode): reconnects by itself; note how long | Personal Hotspot off for a minute, then on; time from `Disconnected` to `Got IP` | ⏳ owner |
+| 5 | Hotspot off and on (not airplane mode): reconnects by itself; note how long | Personal Hotspot off for a minute, then on; time from `Disconnected` to `Got IP` | ✅ 2026-12-09, fw `73f8b7e`. ~61 s offline; back within ≤12 s of the hotspot returning |
 | 6 | Sensor fault: error logged, LED5 solid, no crash, keeps retrying, recovers | unplug the BME280 (or its SDA) for 2–3 readings, plug back in | **Waived** (owner decision 2026-12-09: the board is a finished PCB with the BME280 soldered on, so the sensor can't be disconnected) |
 | 7 | PIR: motion counted; immediate reading on first motion after 2 min quiet; ≤1 per 10 s | wave after 2+ min still: `immediate=y` + `trigger=motion`; wave again: `immediate=n` | ✅ 2026-12-09, fw `92a0d9c`. **Warm-up part waived** (owner decision 2026-12-09, see INVENTORY.md) |
 | 8 | Both `conn_mode` 0 and 1 work; `hs=` as expected | mode 1: `hs=y` first, then `hs=n` while the connection lasts. mode 0 (menuconfig): `hs=y` on every POST | ⏳ owner |
@@ -190,7 +190,29 @@ Checker: 2 boots, no repeats, no gaps within a boot, every stored reading in a 2
 backoff cap plus the scan.
 
 ### 5. Hotspot off/on
-_reconnect time._
+fw `73f8b7e`, owner's `check5.log`, 2026-12-09. The hotspot was off for about a minute. The board noticed
+right away (reason 200: beacons stopped), then retried with backoff 1, 2, 4, 8 s and then every 10 s
+(the cap), with no reboot. From `Disconnected` to `Got IP` took **60.9 s**, nearly all of it the
+hotspot being off. Retries came every ~12.4 s (10 s backoff plus the scan), so the board rejoins within
+about 12 s of the hotspot coming back. The kept connection had died, so the first POST failed on write.
+The uplink reopened the connection, and the reading taken while offline (seq 3302) was sent:
+```
+W (35373) wifi_sta: Disconnected from access point. reason=200 rssi=-30
+I (35379) wifi_sta: Reconnecting to Wi-Fi. attempt=1 backoff_ms=1000
+W (38792) wifi_sta: Disconnected from access point. reason=201 rssi=-128
+...                                                   (backoff 2, 4, 8 s, then 10 s)
+I (61092) telemnyx: Reading stored. seq=3302 trigger=interval ts_synced=true ...
+W (84839) wifi_sta: Disconnected from access point. reason=201 rssi=-128
+I (84839) wifi_sta: Reconnecting to Wi-Fi. attempt=7 backoff_ms=10000
+I (95180) wifi_sta: Associated with access point.
+I (96240) wifi_sta: Got IP. ip=172.20.10.2
+E (97101) transport_base: poll_write select error 113, errno = Software caused connection abort, fd = 54
+E (97109) HTTP_CLIENT: Error write request
+W (97115) uplink: Kept connection was closed. Reconnecting.
+I (100201) uplink: POST done. seq=3302-3302 count=1 mode=1 hs=y rtt_ms=3079 status=200 tx_body=216 rx_body=1035
+I (121800) uplink: POST done. seq=3303-3303 count=1 mode=1 hs=n rtt_ms=696 status=200 tx_body=216 rx_body=1035
+```
+Checker: 1 boot, no repeats or gaps, every stored reading in a 2xx POST.
 
 ### 6. Sensor fault
 Waived, 2026-12-09. The board is a finished PCB with the BME280 soldered on, so the sensor can't be disconnected. The fault path has not run on hardware: `read_bme280()` failing → `SENSOR_ERROR_BIT` → LED5 solid → re-init on the next reading. Soak attempt 3 had 0 sensor read failures in 138 readings.
