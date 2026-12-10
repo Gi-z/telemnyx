@@ -32,4 +32,48 @@ review (2026-12-09) and the live-run summaries (past in after each `run --assert
 
 ## Live-run summaries
 
-(pasted in after each mode's `run --mode … --assert` passes)
+## Live-run summaries (2026-12-10 UTC, against the live Telnyx backend)
+
+All `run --mode … --assert` (handoff Done #2). Devices: sim-01 (modes) and sim-02 (burst,
+kept never-run for a clean lag buffer).
+
+| Mode | Check | Result |
+|---|---|---|
+| `normal` (10 @ batch 5, later 800 @ 20) | 5/5 | accepted +10 (and +800), others +0 |
+| `dup` (repeat 3) | 5/5 | accepted +10, duplicate +3, others +0 |
+| `reorder` (seed 1) | 4/4 | accepted+late +10 (split 3/7 by shuffle), duplicate/rejected/gaps +0 |
+| `gap` (skip 3) | 6/6 | accepted +1, late +3, gaps mid-run 3, gaps back to 0 |
+| `reboot` (2x10, boot 3 to 4) | 5/5 | accepted +20 (100-seq jump at seq 1232, `reset_reason` on first reading), gaps +0 |
+| `skew` (+-300 s, 2 unsynced) | 5/5 | accepted +10, others +0 |
+| `malformed` (5 requests) | 5/5 | statuses 400, 200, 200, 401, 401 as claimed; rejected +2; result entries matched exactly |
+| `too_old` (seq = highest-1025) | 5/5 | rejected +1, reason `too_old`, others +0 |
+| `burst` (5 min @ 60 s, never-run sim-02) | 5/5 | accepted +5; info: lag p95 = 300797 ms (~300 s + uplink RTT) |
+
+Sample output (`run --device sim-01 --mode gap --assert`):
+
+    2026-12-10T02:40:05Z sim-01 mode=gap start_seq=51 boot=1 requests=2 assert=on
+    2026-12-10T02:40:06Z sim-01 seq 54..54 200 rtt=926 ms accepted=1 late=0 duplicate=0 rejected=0
+    2026-12-10T02:40:08Z sim-01 seq 51..53 200 rtt=902 ms accepted=0 late=3 duplicate=0 rejected=0
+    2026-12-10T02:40:09Z sim-01 sent 4 reading(s) in 2 POST(s)
+    PASS  accepted +1
+    PASS  late +3
+    PASS  duplicate +0
+    PASS  rejected +0
+    PASS  gaps mid 3
+    PASS  gaps back to 0
+    gap: 6/6 checks passed
+
+### Canary (Done #3)
+
+15-minute run of `canary --device sim-canary --interval 60`: 15/15 POSTs 200/accepted, exactly
+one reading per 60 s, no errors. Afterwards `GET /devices/sim-canary`:
+
+    status: ok | r/min: 1 | last_seen_s: 1 | highest_seq: 16 | accepted: 16 | boot: 1
+
+Error survival was also demonstrated: 14 s against an unreachable ingest host logged one error
+per tick, kept retrying, and consumed no seqs (the first real reading was still seq 1).
+
+### Cleanup (Done #5)
+
+`remove --device sim-01` and `remove --device sim-02` run before handoff; both drop from
+`/metrics`. `sim-canary` left provisioned.

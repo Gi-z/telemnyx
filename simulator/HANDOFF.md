@@ -195,3 +195,67 @@ These override the spec above where they conflict:
 Also fixed during review: `burst` sends `n = offline-min × 60 / interval-s` readings (5 at the
 defaults), stamped `n×interval-s … 1×interval-s` in the past (chronological order); `reorder`
 `--seed` defaults to 1.
+
+## 8. Building was done (OpenCode, Qwen3.8-27B, 2026-12-09/10)
+
+All of Done #1–#6 checked; details in `NOTES.md`, the demo sequence in `RUNBOOK.md`.
+
+### Commands (one real output each)
+
+Provision:
+
+    $ python3 simulator/sim.py provision --device sim-01 --device sim-02 --device sim-canary
+    Wrote device/sim-01: {"sim_card_id": "", "keys": {"k1": "<64 hex chars>"}, "active_kid": "k1"}
+    Wrote device/sim-02: {"sim_card_id": "", "keys": {"k1": "<64 hex chars>"}, "active_kid": "k1"}
+    Wrote device/sim-canary: {"sim_card_id": "", "keys": {"k1": "<64 hex chars>"}, "active_kid": "k1"}
+    keys.json holds 3 sim device key(s).
+
+Run a mode with the end-to-end check:
+
+    $ python3 simulator/sim.py run --device sim-01 --mode dup --assert
+    2026-12-10T02:39:30Z sim-01 mode=dup start_seq=11 boot=1 requests=3 assert=on
+    2026-12-10T02:39:31Z sim-01 seq 11..15 200 rtt=921 ms accepted=5 late=0 duplicate=0 rejected=0
+    2026-12-10T02:39:32Z sim-01 seq 16..20 200 rtt=1005 ms accepted=5 late=0 duplicate=0 rejected=0
+    2026-12-10T02:39:33Z sim-01 seq 18..20 200 rtt=942 ms accepted=0 late=0 duplicate=3 rejected=0
+    2026-12-10T02:39:34Z sim-01 sent 13 reading(s) in 3 POST(s)
+    PASS  accepted +10
+    PASS  late +0
+    PASS  duplicate +3
+    PASS  rejected +0
+    PASS  gaps +0
+    dup: 5/5 checks passed
+
+Burst (never-run device — the lag line is what makes it a burst):
+
+    $ python3 simulator/sim.py run --device sim-02 --mode burst --assert
+    2026-12-10T02:41:01Z sim-02 mode=burst start_seq=1 boot=1 requests=1 assert=on
+    2026-12-10T02:41:02Z sim-02 seq 1..5 200 rtt=889 ms accepted=5 late=0 duplicate=0 rejected=0
+    2026-12-10T02:41:03Z sim-02 info: lag p95 = 300797 ms (~300000 ms on a never-run device; ...)
+    2026-12-10T02:41:03Z sim-02 sent 5 reading(s) in 1 POST(s)
+    burst: 5/5 checks passed
+
+Canary (run in a terminal you keep alive):
+
+    $ cd simulator && python3 -u sim.py canary --device sim-canary --interval 60
+    2026-12-10T02:42:46Z sim-canary canary start: boot=1 first_seq=1 interval=60 s; Ctrl-C to stop.
+    2026-12-10T02:42:47Z sim-canary seq 1..1 200 rtt=1052 ms accepted=1 late=0 duplicate=0 rejected=0
+    2026-12-10T02:43:48Z sim-canary seq 2..2 200 rtt=1051 ms accepted=1 late=0 duplicate=0 rejected=0
+
+Cleanup:
+
+    $ python3 simulator/sim.py remove --device sim-01
+    Deleted device/sim-01: {"sim_card_id": "", "keys": {"k1": "<64 hex chars>"}, "active_kid": "k1"}
+    keys.json: dropped sim-01.
+    note: the backend actor state (counters, highest seq) outlives the KV record.
+
+Notes for the README:
+
+- `provision`/`remove` touch only `device/sim-*` in the backend KV and `simulator/keys.json`
+  (git-ignored, 0600). Secrets are never printed.
+- `run --mode M --assert` is a self-checking end-to-end test: it queries the device before and
+  after, per-POST result order is verified against what was sent, and any FAIL exits 1.
+- Sim devices start seq one above the `highest_seq` the query API reports, so counters stay
+  clean across runs — including after a remove/re-provision cycle, because the actor state
+  outlives the KV record.
+- The canary must run from a terminal that stays awake (`python3 -u` for live logs). It
+  survives network errors and resumes from the backend, never from local state.

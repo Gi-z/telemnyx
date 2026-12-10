@@ -23,7 +23,6 @@ import secrets
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 
@@ -112,11 +111,9 @@ def get_device(query_url: str, device_id: str) -> dict | None:
 
 def kv_delete(kv: "provision.Kv", key: str) -> bool:
     """DELETE one KV key. True if it existed, False when already gone (404)."""
-    url = kv.base + urllib.parse.quote(key, safe="/")
-    request = urllib.request.Request(url, method="DELETE")
     try:
-        with urllib.request.urlopen(request, timeout=provision.HTTP_TIMEOUT):
-            return True
+        kv.request("DELETE", key)
+        return True
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return False
