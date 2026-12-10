@@ -1,74 +1,177 @@
 # BENCHMARK
 
-**Question:** how many bytes per day does one device use, and what does that cost per device per month, at a given reading interval and connection mode?
+> **How to use this file.** It's a scaffold for you to rewrite in your own words.
+> - Blocks like this one say **what the section needs**. Delete them once you've written it.
+> - **Facts** are verified numbers you can quote. Each one points to its raw data.
+> - `TODO(you)` marks things only you know, or that only exist after the runs.
+> - The brief weights the benchmark at about a third of the grade. Judges look for:
+>   - a clear question;
+>   - a method someone else could repeat;
+>   - raw data in the repo;
+>   - percentiles, not averages;
+>   - honest threats to validity, including results that don't flatter us.
 
-> Draft, 2026-12-09. Runs 0 and A–D haven't happened yet. Results go in §5.
+## 1. Question
 
-## 1. Setup
+> **Write:** the question in one or two sentences, and why someone building on Telnyx cares.
+> Suggested framing: "How many bytes per day does one device use, and what does it cost per device per month, to report every N seconds over a Telnyx SIM? How much does the TLS connection strategy change that?"
+> Optionally, one line on the answer, written last.
 
-| | |
-|---|---|
-| Device | ESP32-C6 + BME280 + PIR (README hardware list), firmware git SHA per run in `meta.json` |
-| Path | ESP32 → iPhone Personal Hotspot (Wi-Fi) → Telnyx eSIM (LTE) → Telnyx Edge Compute |
-| Body | One JSON reading is about 215 bytes; signed with HMAC-SHA256 in a header |
-| Backend | `telemnyx-ingest`; the response is about 100 bytes |
-| Location, iPhone, iOS, RAT | Recorded per run in `meta.json` (Field Test Mode: RSRP/RSRQ, band) |
+## 2. Setup and environment
 
-## 2. What is measured
+> **Write:** what was measured and where, so someone else could repeat it. A table works well.
 
-- **Ground truth:** the SIM's `current_billing_period_consumed_data` from the Telnyx Wireless API (`GET /v2/sim_cards/{id}`). It is sampled every 60 s during a run (`sim_samples.csv`) and continuously by `bench/sim_poll.py` (`bench/raw/cadence/`).
-- **Cross-check (a): device side.** One `POST done.` line per request from the firmware: seq range, `hs` (TLS handshake), `rtt_ms`, `status`, `tx_body`, `rx_body`. These are **application-layer body bytes only**; HTTP headers, TLS records, TCP/IP and handshakes come on top.
-- **Cross-check (b): iOS hotspot counter.** The owner reads it before and after each run; `run.py` asks for it.
-- **Delivery:** readings accepted or late, from the backend's per-device counters (`/devices/{id}`) at the start and end of the run.
+**Facts:**
+- **Device:** ESP32-C6, BME280 and PIR (README §2). ESP-IDF v5.4.2. The firmware git SHA for each run is in `bench/raw/<run>/meta.json`.
+- **Path:** ESP32 → Wi-Fi → iPhone Personal Hotspot → Telnyx eSIM on LTE → Telnyx Edge Compute (`telemnyx-ingest`).
+- **Radio** (`bench/raw/0/environment.json`): LTE band B66, 10 MHz, network 310 410, EARFCN 66986, PCI 324, RSRP −98 dBm, RSRQ −15 dB, SNR 12.4 dB.
+- **One POST with one reading** (serial log): `tx_body=228 rx_body=100`, both body bytes only. A response that carries a config change is about 146 B.
+- **Signing:** HMAC-SHA256 in the `X-Signature` header, so it adds header bytes, not body bytes.
+- **Connection modes:**
+  - `conn_mode 0`: a new TCP connection and full TLS handshake per POST.
+  - `conn_mode 1`: keep-alive on one persistent connection, reconnecting when the server closes it.
+- `TODO(you)`: city, iPhone model, iOS version.
 
-## 3. How a run works
+## 3. What is measured, and how
 
+> **Write:** the three byte sources and what each one does and doesn't include. Then say which one you trust for what. This changed after §4, so say that too.
+
+**Facts:**
+- **(a) SIM counter.** `current_billing_period_consumed_data` from the Telnyx Wireless API (`GET /v2/sim_cards/{id}`).
+  - `run.py` samples it every 60 s during a run.
+  - `bench/sim_poll.py` samples it every 30 s, continuously, into `bench/raw/cadence/sim_samples.csv`.
+  - It counts **everything on the SIM**: the board, the iPhone's own background traffic, TLS, TCP/IP, DNS and NTP.
+- **(b) Device-side bytes.** One `POST done.` line per request in the serial log: seq range, `hs` (y if a TLS handshake happened), `rtt_ms`, `status`, `tx_body`, `rx_body`.
+  - These are **HTTP body bytes only**. HTTP headers, TLS records and handshakes, TCP/IP, DNS and NTP come on top.
+  - `TODO(you)`: the plan was to try lwIP's per-interface byte counters first. Say whether you tried, and why it's app-layer counts.
+- **(c) iOS hotspot counter for "espressif".** Settings → Cellular → Personal Hotspot, read by hand at the start and end of each run. It counts only the board's traffic, at the IP level, with only about two significant figures (e.g. "1.49 MB").
+- **Delivery:** from the backend's per-device counters (`/devices/{id}`) at the start and end of the run: delivered / (delivered + new gaps).
+- **RTT:** device-measured, from the start of the POST to the parsed response. p50/p95/p99 per run.
+
+## 4. Finding: the SIM counter lags by hours and updates in lumps
+
+> **Write:** this is the most interesting methodology result, so tell it as a finding:
+> 1. What you expected: a near-live counter.
+> 2. What you saw (facts below).
+> 3. What it means: back-to-back 1–2 h runs can't each be read from the SIM counter.
+> 4. How you changed the method (§5).
+>
+> A small chart of the counter over time would help. Data: `bench/raw/cadence/sim_samples.csv`.
+
+**Facts** (all times UTC, 2026-12-10; poller every 30 s):
+- **Resolution:** 6 decimal places of MB, so 1 byte if MB = 10⁶ B. Telnyx doesn't say whether MB means 10⁶ or 2²⁰ bytes; `analyze.py` assumes 10⁶.
+- **The board posted through the hotspot on the evening of 12-09, but the counter barely moved that evening.** From 01:10 to 02:57 it moved once: +573 B at 01:32. The board's own body bytes in that window were tens of KB.
+- **Board off overnight (run 0, 04:31–14:31):** small steps every 1–2 hours.
+
+  | `updated_at` | Change |
+  |---|---|
+  | 01:32 | +573 B |
+  | 03:33 | +573 B |
+  | 05:33 / 05:34 / 05:35 | +509 / +656 / +573 B |
+  | 07:37 | +573 B |
+  | 09:39 | +573 B |
+  | 11:41 | +573 B |
+  | 13:43 | +2,245 B |
+  | 15:45 | +573 B |
+  | 17:47 | +573 B |
+  | 19:49 | +573 B |
+  | 21:50 | +573 B |
+
+  - The +573 B step repeats almost exactly. `TODO(you)`: one plausible explanation is a periodic session or keep-alive event on the iPhone's data line, but we haven't verified it.
+- **The lump:** at **12:44 (05:44 MST) the counter jumped +2,338,328 B (+2.34 MB) in one update**, while the board had been off since 04:31. That is the previous evening's board traffic arriving roughly 10–12 hours late.
+  - For comparison, the iPhone's hotspot counter for "espressif" showed 1.49 MB by then.
+  - `TODO(you)`: what you make of 2.34 vs 1.49 MB. Candidates:
+    - the iPhone's own traffic in the same period;
+    - TLS/TCP overhead the hotspot counter doesn't count;
+    - the hotspot counter's rounding or reset point.
+- **The run 0 window contains the lump**, so run 0 can't serve as the idle baseline as-is. The usable baseline is the small steps: about 573 B every ~2 h, roughly 7 KB/day.
+- `TODO(after the runs)`: when tonight's A–D traffic shows up in the counter (expected around 05:00–06:00 MST Friday), and how big the lump is.
+
+## 5. Method (as run)
+
+> **Write:** the procedure in order, so it can be repeated. Mention that configs switch remotely with no reflash. Then say how per-run bytes are worked out, given §4:
+> - each run's own bytes come from **(b) device-side** and **(c) hotspot**;
+> - the **SIM total** for the whole A–D block gives the overhead ratio between real cellular bytes and app-layer bytes;
+> - that ratio turns each run's device-side bytes into estimated real bytes.
+
+**Facts:**
 ```sh
-python bench/run.py --config bench/configs/A.toml          # writes bench/raw/A/
-python bench/analyze.py --run A --serial <serial log> --baseline 0 --price-per-mb <USD>
+for r in A B C D; do python3 bench/run.py --config bench/configs/$r.toml || break; done
+python3 bench/analyze.py --run A --serial thursday-soak.log --price-per-mb <USD>   # once per run
 ```
+- `run.py` writes `{ver, interval_s, conn_mode}` to KV `config/device/esp32c6-01`. The board gets it in its next POST response, applies it and saves it.
+- The run only starts when a reading arrives carrying the new `cfg_ver`, so the change is confirmed before measuring starts.
+- Output goes to `bench/raw/<run>/`: `meta.json`, `sim_samples.csv`, `device_snapshots.jsonl` and, from `analyze.py`, `device_posts.jsonl` and `results.json`. All raw data is committed.
 
-1. `run.py` writes the run's `interval_s` and `conn_mode` to KV (`config/device/{id}`) with a new `ver`. The board picks it up from its next POST response. There is no reflash.
-2. The run starts when the board's readings carry the new `cfg_ver`, which confirms it applied the change.
-3. For `duration_min`, `run.py` samples the SIM counter every 60 s and the device's backend state every 5 min.
-4. `analyze.py` takes the run's `POST done.` lines from the owner's serial log by seq range and saves them as `device_posts.jsonl`, which is committed. It then computes:
-   - delivery rate;
-   - per-POST body bytes and RTT, p50/p95/p99;
-   - the TLS handshake share;
-   - the SIM delta minus the baseline, per reading delivered;
-   - projected MB/month and $/month at 5, 10 and 60 s and at the run's own interval.
+| Run | Interval | Connection | Planned | Actual start → end (UTC) |
+|---|---|---|---|---|
+| 0 | board off | baseline | 10 h | 04:31 → 14:31 (contains the lump, §4) |
+| A | 60 s | 0 (fresh) | 90 min | `TODO` |
+| B | 60 s | 1 (keep-alive) | 90 min | `TODO` |
+| C | 10 s | 1 (keep-alive) | 45 min | `TODO` |
+| D | 10 s | 0 (fresh) | 45 min | `TODO` |
 
-| Run | interval_s | conn_mode | Duration |
-|---|---|---|---|
-| 0 | none (board off, hotspot on, iPhone in Low Data Mode) | baseline | overnight |
-| A | 60 | 0, fresh connection per POST | 2 h |
-| B | 60 | 1, keep-alive | 2 h |
-| C | 10 | 1, keep-alive | 1 h |
-| D | 10 | 0, fresh | 1 h |
+- Runs were cut from the planned 2 h / 1 h to fit before the feature freeze.
+- A third mode, TLS session resumption (`conn_mode 2`), was planned but not built. `TODO(you)`: one line on why (time; whether `esp_http_client` exposes session tickets cleanly).
 
-## 4. The SIM counter: cadence and resolution
+## 6. Results
 
-The handoff asked for this to be measured first, since it decides whether 1–2 h runs can be resolved at all.
+> **Write:** the table first, then 3–5 sentences on what it shows. Questions to answer:
+> - How much does keep-alive save at 60 s and at 10 s?
+> - Did keep-alive really keep the connection open at 60 s? The handshake share (`hs=y`) shows whether the server or the network closed idle connections.
+> - How do the device-side, hotspot and SIM numbers compare?
+>
+> Use p50/p95/p99, not averages.
 
-- **Resolution:** 6 decimal places of MB, so 1 byte if Telnyx's MB is 10^6 bytes. Telnyx doesn't say whether MB means 10^6 or 2^20 bytes; `analyze.py` assumes 10^6.
-- **Cadence, 2026-12-10 01:10Z to 02:57Z (`bench/raw/cadence/sim_samples.csv`, sampled every 30 s):**
-  - The counter changed **once**: 10.331943 → 10.332516 MB at 01:32:43Z, which is +573 bytes. Its previous `updated_at` was 00:44:35Z.
-  - In that window the board posted about once a minute through the hotspot. Each POST was roughly 300 body bytes plus headers and TLS, so the real traffic was tens of KB, far more than the 573 bytes the counter moved.
-  - **The counter lags real usage, probably by an hour or more, and updates in batches.** Runs are therefore read with `--sim-csv bench/raw/cadence/sim_samples.csv --settle-min N`. That takes the end value N minutes after the run, once the counter has caught up, with the board off or the next run's share accounted for.
-  - To be extended with the overnight data.
+`TODO(after the runs)`: fill from each `bench/raw/<run>/results.json`.
 
-## 5. Results
+| Run | Readings delivered | Delivery % | Handshake share | Body bytes per POST, p50 / p95 / p99 | RTT ms, p50 / p95 / p99 | Hotspot bytes per reading | Estimated real bytes per reading |
+|---|---|---|---|---|---|---|---|
+| A | | | | | | | |
+| B | | | | | | | |
+| C | | | | | | | |
+| D | | | | | | | |
 
-_To fill from `analyze.py` output after the runs._
+Calibration: SIM total for A–D = `TODO` MB; device-side body total = `TODO` MB; ratio = `TODO`.
 
-## 6. Threats to validity
+## 7. Cost per device per month
 
-- **iPhone background traffic** shares the SIM. It is mitigated by Low Data Mode, Background App Refresh off and iCloud off for cellular, then subtracted with run 0's rate. Anything that varies between nights isn't removed.
-- **Counter lag and batching** (§4): attribution to a run is approximate when runs are back to back.
-- **What the app-layer bytes leave out:**
-  - DNS, NTP, TCP keep-alives and TLS session setup;
-  - the one-off public-IP lookup (`ipinfo.io`) at each boot.
+> **Write:**
+> 1. The price you used, with the link and the date you looked it up.
+> 2. The projection table.
+> 3. One or two sentences on what interval and mode you'd recommend, and why.
+>
+> The 5 s vs 60 s comparison will likely come up in Q&A, so keep it here.
 
-  The SIM delta includes all of these.
-- **Keep-alive at long intervals:** the server or the carrier network may close idle connections, so `conn_mode 1` at 60 s may act like fresh connections. The `hs` share per run measures this.
-- **One device, one location, one RAT:** LTE through an iPhone hotspot, not LTE-M or NB-IoT. Short runs.
+**Facts:**
+- Price: `TODO(you)`: Telnyx IoT data rate per MB for this SIM, with the URL and date.
+- **Formula:** MB/month = bytes per reading × (86,400 / interval_s) × 30 / 10⁶. Then $/month = MB/month × price per MB.
+- **Lower bound from body bytes only, before measurement:**
+  - Keep-alive at 60 s: 228 + 100 = 328 B per reading → 1,440 readings/day → **472 KB/day, about 14 MB/month**.
+  - At 5 s: 12 times that, **about 170 MB/month**, close to this SIM group's 200 MB limit before any overhead.
+  - Replace these with the measured real bytes per reading.
+- `analyze.py` prints projections at 5, 10 and 60 s for each run.
+
+| Interval | Mode | Real bytes per reading | MB/day | MB/month | $/device/month |
+|---|---|---|---|---|---|
+| 60 s | fresh | | | | |
+| 60 s | keep-alive | | | | |
+| 10 s | keep-alive | | | | |
+| 5 s | keep-alive (projected) | | | | |
+
+## 8. Threats to validity
+
+> **Write:** each item in a sentence or two. For each, say what you did about it, or why you couldn't. Being honest scores better than looking clean.
+
+- **The SIM counter's delay and lumps** (§4): per-run attribution relies on device-side and hotspot numbers, calibrated with a ratio from a single total.
+- **The iPhone's own traffic shares the SIM.** Low Data Mode, Background App Refresh off, iCloud off for cellular. `TODO(you)`: confirm what was set during A–D. Whatever varies isn't removed.
+- **Device-side bytes are body only.** Headers, TLS, TCP/IP, DNS, NTP and the boot-time `ipinfo.io` lookup aren't counted.
+- **The hotspot counter's resolution** is about 2 significant figures, read by hand.
+- **Idle keep-alive connections** may be closed by the server or carrier NAT at 60 s intervals. That would make mode 1 behave like mode 0. Measured by the handshake share, not assumed.
+- **One device, one location, one network type.** LTE via an iPhone hotspot, not LTE-M or NB-IoT, where overheads and pricing differ.
+- **Short runs:** 45–90 min, back to back, on one evening.
+- **The response size changed during development:** 146 → 100 B once config was only sent when needed. All A–D runs use the final backend (`ingest_build` in `meta.json`).
+
+## 9. Reproducing this
+
+> **Write:** a short checklist for someone with their own board and SIM: what to set up and which commands to run. Mention that all raw data is in `bench/raw/`, and that `analyze.py` reruns from it. This also answers the "your delivery numbers don't match mine" Q&A question: here's everything needed to compare.
