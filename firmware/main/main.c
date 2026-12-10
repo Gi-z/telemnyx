@@ -194,7 +194,7 @@ static void take_reading(const char *trigger) {
 
     esp_err_t err = read_bme280(&temperature, &humidity, &pressure);
     if (err != ESP_OK) {
-        // TODO: LED5 sensor-fault pattern (M1 step 6).
+        // read_bme280() has set the sensor error, so LEDTask shows LED5 solid.
         ESP_LOGE(
             TAG,
             "Error (%s) reading BME280. Skipping reading. trigger=%s",
