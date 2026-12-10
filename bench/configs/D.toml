@@ -2,4 +2,4 @@
 name = "D"
 interval_s = 10
 conn_mode = 0
-duration_min = 60
+duration_min = 45
