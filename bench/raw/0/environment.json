@@ -1,0 +1,23 @@
+{
+  "recorded_utc": "2026-12-10T03:13:00Z",
+  "source": "owner's iPhone screenshots: Field Test Mode (20:13 MST) and Personal Hotspot usage (20:12 MST). Phone number, cell id and TAC left out on purpose.",
+  "network": {
+    "carrier_label": "TIM",
+    "plmn": "310 410",
+    "rat": "LTE",
+    "band": "B66",
+    "bandwidth_mhz": 10.0,
+    "earfcn": 66986,
+    "pci": 324,
+    "rsrp_dbm": -98,
+    "rsrq_db": -15,
+    "snr_db": 12.4,
+    "other_bands": ["B2 20 MHz", "B14 10 MHz", "B66 15 MHz"]
+  },
+  "hotspot_usage": {
+    "client": "espressif",
+    "mb": 1.49,
+    "last_seen": "4 minutes before the screenshot (board just switched off)",
+    "note": "iOS per-client counter, cumulative since it was last reset; compare with the morning reading."
+  }
+}
