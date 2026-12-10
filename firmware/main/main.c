@@ -402,8 +402,8 @@ void app_main() {
 
     start_uplink(&identity);
 
-    // Disable RGB LED on C6 devboard.
-    gpio_set_level(8, 0);
+    // // Disable RGB LED on C6 devboard.
+    // gpio_set_level(8, 0);
 
     ESP_LOGI(TAG, "Ready to receive!");
 
