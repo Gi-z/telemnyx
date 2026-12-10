@@ -1,0 +1,19 @@
+{
+  "config": {
+    "name": "0",
+    "baseline": true,
+    "duration_min": 600
+  },
+  "device_id": "esp32c6-01",
+  "git_sha": "4cc8bfc",
+  "ingest_build": "4b9ea88-dirty",
+  "hotspot_counter_start": "1.498MB",
+  "field_test": "-98/-14/B66",
+  "start_utc": "2026-12-10T04:31:06+00:00",
+  "start_unix_ms": 1796877066854,
+  "start": null,
+  "end_utc": "2026-12-10T14:31:07+00:00",
+  "end_unix_ms": 1796913067898,
+  "end": null,
+  "hotspot_counter_end": "1.49MB"
+}

@@ -101,8 +101,8 @@ def poll(key: str, sim_id: str, every_s: int, out_path: str):
             now = datetime.now(timezone.utc)
             try:
                 sim = api_get(key, f"/sim_cards/{sim_id}")["data"]
-            except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
-                # keep polling: a missed sample is a gap in the CSV, not the end of the run.
+            except (OSError, KeyError, ValueError) as e:
+                # URLError, timeouts and dropped connections are all OSError. keep polling: a missed sample is a gap in the CSV, not the end of the run.
                 print(f"{now.isoformat(timespec='seconds')} poll failed: {e}", flush=True)
                 if isinstance(e, urllib.error.HTTPError) and e.code == 401:
                     key = read_api_key(ENV_PATH)  # the key was rotated: pick up the new one

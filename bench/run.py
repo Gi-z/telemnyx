@@ -215,8 +215,8 @@ def run(config: dict, sim_every_s: int, prompts: bool):
                 last_consumed = row["consumed"]
                 writer.writerow(row)
                 sim_file.flush()
-            except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
-                # a missed sample is a gap in the CSV, not the end of the run.
+            except (OSError, KeyError, ValueError) as e:
+                # URLError, timeouts and dropped connections are all OSError. a missed sample is a gap in the CSV, not the end of the run.
                 log(f"SIM poll failed: {e}")
                 if isinstance(e, urllib.error.HTTPError) and e.code == 401:
                     # the key was rotated during the run: pick up the new one from .env.
