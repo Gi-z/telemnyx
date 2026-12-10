@@ -36,7 +36,7 @@ the README) and posts to httpbin. The banner shows `dev_accept_any_2xx=y`.
 | 1 | Clean checkout builds with the pinned IDF for esp32c6, no new warnings | CI `firmware` job (IDF v5.4.2 container) | ✅ CI |
 | 2 | 2-hour soak on the hotspot, no reboots, `queue_depth` keeps returning to 0 | log for 2 h+, run the checker: 1 boot, `last=0`, no failure | ✅ 2026-12-09, fw `465f1a0` |
 | 3 | Airplane mode 2–5 min: no reboot, queue grows, drains after, no missing/repeated seq | during the soak, or its own log | ✅ 2026-12-09, fw `465f1a0` |
-| 4 | Power cycle mid-run: `boot_id` +1, `seq` resumes above the last one, queued readings survive and are sent | airplane mode on → wait 3 readings → unplug → plug in → airplane mode off | ⏳ owner |
+| 4 | Power cycle mid-run: `boot_id` +1, `seq` resumes above the last one, queued readings survive and are sent | airplane mode on → wait 3 readings → unplug → plug in → airplane mode off | ✅ 2026-12-09, fw `b348f2e` |
 | 5 | Hotspot off and on (not airplane mode): reconnects by itself; note how long | Personal Hotspot off for a minute, then on; time from `Disconnected` to `Got IP` | ⏳ owner |
 | 6 | Sensor fault: error logged, LED5 solid, no crash, keeps retrying, recovers | unplug the BME280 (or its SDA) for 2–3 readings, plug back in | **Waived** (owner decision 2026-12-09: the board is a finished PCB with the BME280 soldered on, so the sensor can't be disconnected) |
 | 7 | PIR: motion counted; immediate reading on first motion after 2 min quiet; ≤1 per 10 s | wave after 2+ min still: `immediate=y` + `trigger=motion`; wave again: `immediate=n` | ✅ 2026-12-09, fw `92a0d9c`. **Warm-up part waived** (owner decision 2026-12-09, see INVENTORY.md) |
@@ -163,7 +163,31 @@ back to 0 at the next reading. Under this firmware the retry backoff reaches 30 
 up to 30 s to notice the hotspot is back. `37e1c68` caps the backoff at 10 s; it hasn't been flashed yet.
 
 ### 4. Power cycle
-_banner before and after, first POST after reboot._
+fw `b348f2e`, owner's `check4.log`, 2026-12-09. Airplane mode went on at 44.7 s into boot 30, and
+4 readings (seq 3002–3005) queued. Then the board was unplugged and plugged back in. The monitor
+reconnected about 1 s into the new boot, so that boot's `Boot.` line isn't in the log. The uptime
+going back to ~1 s shows the restart, and so does seq jumping to 3100. That jump is boot 30's saved
+ceiling (`seq_ceil=3100`), which only `count_boot()` hands out at startup, in the same step that adds 1
+to `boot_id`. The 4 queued readings survived the power loss and were sent in the first POST after
+Wi-Fi came back:
+```
+I (498) telemnyx: Boot counted. boot_id=30 seq=3000 seq_ceil=3100
+...
+W (44698) wifi_sta: Disconnected from access point. reason=200 rssi=-23
+I (61091) telemnyx: Reading stored. seq=3002 trigger=interval ts_synced=true ... queue_depth=0
+I (121092) telemnyx: Reading stored. seq=3003 trigger=interval ts_synced=true ... queue_depth=1
+I (181094) telemnyx: Reading stored. seq=3004 trigger=interval ts_synced=true ... queue_depth=2
+I (241139) telemnyx: Reading stored. seq=3005 trigger=interval ts_synced=true ... queue_depth=3
+                                       (unplugged, plugged back in: uptime restarts)
+I (1134) telemnyx: Reading stored. seq=3100 trigger=interval ts_synced=false ... queue_depth=4
+I (1418) telemnyx: Reading stored. seq=3101 trigger=motion ts_synced=false ... queue_depth=5
+I (2737) wifi_sta: Got IP. ip=172.20.10.2
+I (11914) uplink: POST done. seq=3002-3101 count=6 mode=1 hs=y rtt_ms=2945 status=200 tx_body=1294 rx_body=3914
+```
+Checker: 2 boots, no repeats, no gaps within a boot, every stored reading in a 2xx POST, 0 error lines.
+(`check_gate_log.py` now spots a restart from the uptime going back, for logs like this one where the
+`Boot.` line is missing.) While Wi-Fi was down, reconnect attempts came every ~12 s, which is the 10 s
+backoff cap plus the scan.
 
 ### 5. Hotspot off/on
 _reconnect time._
