@@ -42,7 +42,7 @@ the README) and posts to httpbin. The banner shows `dev_accept_any_2xx=y`.
 | 7 | PIR: motion counted; immediate reading on first motion after 2 min quiet; ≤1 per 10 s | wave after 2+ min still: `immediate=y` + `trigger=motion`; wave again: `immediate=n` | ✅ 2026-12-09, fw `92a0d9c`. **Warm-up part waived** (owner decision 2026-12-09, see INVENTORY.md) |
 | 8 | Both `conn_mode` 0 and 1 work; `hs=` as expected | mode 1: `hs=y` first, then `hs=n` while the connection lasts. mode 0 (menuconfig): `hs=y` on every POST | ✅ 2026-12-09, fw `4b57d94` (mode 0), `465f1a0` (mode 1) |
 | 9 | Host tests pass | CI `host-tests` job (also under ASan/UBSan) | ✅ CI |
-| 10 | Owner walkthrough (handoff 2a.6) and sign-off | — | ⏳ |
+| 10 | Owner walkthrough (handoff 2a.6) and sign-off | `docs/WALKTHROUGH-M1.md` | ✅ 2026-12-09, owner giz |
 
 Also watch during the soak:
 - LED behaviour, as listed in the README and the step 6 notes:
@@ -256,4 +256,6 @@ CI run [48239349359](https://github.com/Gi-z/telemnyx/actions/runs/48239349359),
 ```
 
 ### 10. Sign-off
-_owner, date._
+Signed off by the owner (giz), 2026-12-09, after reading `docs/WALKTHROUGH-M1.md`. Final firmware:
+`b26391d` (build with `conn_mode=1`). Checks 1–5 and 7–9 passed. Check 6 was waived because the
+sensor is soldered to the PCB. **The firmware gate is passed, and backend work can start.**

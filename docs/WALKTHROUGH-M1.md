@@ -138,6 +138,25 @@ The offline queue: LittleFS files `q<segment>.bin`, 50 records each, plus a `pos
   crash 2, `drain_response`), and the BME280 driver's mode-switch timing (150 ms wait in `init_bme280`).
 - **Main task stack is 10 KB**, set during the crash hunt. The Health lines show 7.7 KB free; it can come
   down to 7 KB later.
+- **Why HMAC-SHA256, and why no timestamp in the signature?** Compared with the salt + time-bucket
+  schemes some arcade and game clients use, e.g. `SHA256(payload || minute || static_salt)`:
+  - *Per-device key, not one shared salt.* A static salt ships in every client, so one extracted binary
+    can sign for everyone. Our key is generated per board by `gen_nvs.py` and stored under that
+    device's KV entry. A stolen board exposes only its own key, and `key_id` allows rotation.
+  - *HMAC, not a plain hash.* HMAC is the standard keyed construction. `hash(secret || msg)` is open
+    to length extension, and HMAC avoids it whatever the order. Python's `hmac`, Node's `createHmac`
+    and mbedTLS all produce the same output; `schema/fixtures/hmac/` checks that.
+  - *What it covers.* The exact body bytes, so changing any reading breaks the signature. TLS keeps
+    the data private. The signature proves which device sent it and that nothing was changed.
+  - *seq instead of time.* A minute-bucket signature only works if the clocks agree, and a request
+    sent just before a minute rolls over fails. It can't work here: readings from before SNTP sync have
+    no real time, and after an outage a batch is sent long after its readings were taken (check 3).
+    A replayed batch passes the signature check but changes nothing: the actor already has those seqs
+    and returns `duplicate`, or `too_old` past 1024 behind. A replay still costs the server one
+    ingest's work.
+  - *Responses aren't signed.* The device trusts the reply (`cfg`, `alert`) because TLS checks the
+    server's certificate. Signing replies with the same device key is possible hardening (it would change
+    the wire contract), listed in ARCHITECTURE.md and not planned for the demo.
 - **Check 6 (sensor unplug) was waived.** The board is a finished PCB, so the fault path hasn't run on
   hardware.
 
@@ -151,5 +170,5 @@ The offline queue: LittleFS files `q<segment>.bin`, 50 records each, plus a `pos
 
 Gate status: checks 1–5, 7, 8 and 9 pass, and check 6 is waived. Evidence is in `docs/FIRMWARE-GATE.md`.
 
-- [ ] Owner has read this walkthrough and can explain each part.
-- [ ] Firmware gate signed off. Owner: ________ Date: ________
+- [x] Owner has read this walkthrough and can explain each part.
+- [x] Firmware gate signed off. Owner: giz. Date: 2026-12-09.

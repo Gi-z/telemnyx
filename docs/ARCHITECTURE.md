@@ -23,6 +23,12 @@ How the backend is built on Telnyx Edge Compute, and why. The firmware side is i
 - **Laptop tools** (provisioning `device:{id}` in KV, the benchmark harness, the demo's SIM disable):
   `TELNYX_API_KEY` in `.env`, which is git-ignored. A key made for this project, revoked after the demo.
 
+### Possible hardening (not planned for the demo)
+
+- **Sign ingest responses** with the device key (an HMAC over the response body in a header), and have
+  the firmware check it before applying `cfg` or `alert`. Today TLS with certificate checks is the
+  only guard on the reply. This would change the wire contract (firmware and backend together).
+
 ## Components
 
 ```
