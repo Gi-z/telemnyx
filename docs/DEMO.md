@@ -1,0 +1,86 @@
+# DEMO: Friday 11:00 America/Denver
+
+Format: live demo (8–10 min), then walkthrough and decision review (7–10 min), then Q&A (5 min).
+
+```sh
+Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
+```
+
+## Before (by 10:30)
+
+1. **Laptop:** awake (`caffeinate -d`), on its own Wi-Fi, **not** the iPhone hotspot. The canary has to stay up when the SIM goes off.
+2. **Canary:** running for at least 5 minutes:
+   ```sh
+   caffeinate -i python3 -u simulator/sim.py canary --device sim-canary --interval 60
+   curl -s $Q/devices/sim-canary | jq '.device_health | {status, readings_per_min, last_seen_s}'   # ok, ~1
+   ```
+3. **Board:** on, hotspot joined, LED2 solid, LED1 blinking. Run `idf.py monitor | tee demo.log` in its own terminal.
+4. **Config:**
+   - `config/alerts` has `temp_high_c` 33, so a pinch takes the sensor past it.
+   - For a quicker watchdog in step 5: `python3 backend/tools/provision.py alerts --silent-after 90`. Put it back to 180 after the demo.
+5. **Simulator devices:** `python3 simulator/sim.py provision --device sim-01 --device sim-02`.
+6. **SIM:** `python3 tools/sim_state.py status` → `status=enabled`.
+7. **Windows open:**
+   - (a) `watch -n5 "curl -s $Q/metrics | jq '.fleet, .devices[\"esp32c6-01\"].device_health.status'"`
+   - (b) `telnyx-edge logs telemnyx-ingest --tail`
+   - (c) serial monitor
+   - (d) a shell
+
+## Live demo (8–10 min)
+
+| # | Do | Show | About |
+|---|---|---|---|
+| 1 | Nothing | Board readings arriving every 60 s: the serial `POST done … status=200` and `Batch result. accepted=1`, the ingest log line, `/metrics` at about 1/min, and `sim_health` (`enabled`, MB used of 200) | 1 min |
+| 2 | Pinch or warm the BME280 for 3 readings (about 3 min; talk through the schema meanwhile) | Before: `curl -s $Q/devices/esp32c6-01 \| jq .device_health.alert`. Then: log `alert_transition … temp_c > 33 for 3 readings`, **LED4 turns red from the server's reply**, and `alert.active: true` with `since` after | 3 min, overlaps |
+| 3 | Wave at the PIR | Serial `PIR motion … immediate=y`, an immediate reading (`trigger=motion`), `motion_count` up | 30 s |
+| 4 | iPhone airplane mode for about 90 s, then off | LED2 blinks and LED3 goes solid (queue growing, `queue_depth` up in serial). After reconnect, one burst POST (`count=2+`), `Batch result. accepted=N`, lag p95 jumps, nothing lost (`gaps` stays 0) | 2.5 min |
+| 5 | `python3 tools/sim_state.py disable` | The board goes quiet: LED2 solid (Wi-Fi up) but LED5 slow-blinks (no data). After `silent_after_s`, the log shows `watchdog … class: sim_problem`, and `/devices/esp32c6-01` is `silent`/`sim_problem` with `sim_health.status: disabled`, while **`sim-canary` stays `ok`**. So ingest is fine and the SIM is the problem. Then `python3 tools/sim_state.py enable` | 3 min |
+| 6 | `python3 backend/tools/provision.py alerts --temp-high 30` | The next board reading flips the alert with no redeploy (KV config). Put it back to 33 | 1 min |
+
+**Fallback if steps 4 or 5 run long:** `python3 simulator/sim.py run --device sim-01 --mode reorder --assert` shows duplicates, out-of-order and gaps handled, with PASS lines.
+
+## Walkthrough (7–10 min)
+
+1. **Device and use case:** a cold-room monitor. ESP32-C6, BME280, PIR, 5 status LEDs. LTE through the iPhone hotspot on a Telnyx eSIM (confirmed with Stephen). C firmware with a flash queue that survives reboots and outages.
+2. **Schema and auth** (README §5):
+   - `seq` stays monotonic across reboots, handed out in blocks of 100 from NVS;
+   - `boot_id`, and `ts` with a `ts_synced` flag;
+   - HMAC-SHA256 over the exact body bytes, with key ids for rotation;
+   - replays are caught by `seq`.
+3. **Messy devices:** the actor keeps a window of the last 1024 seqs.
+   - Duplicates and late readings are handled per reading; anything older than the window is `too_old`.
+   - Gaps are counted only within one boot.
+   - Malformed readings are rejected per reading; a request that can't be parsed gets 400; a bad signature gets 401.
+   - The device frees a queued reading only once it has a result for it.
+4. **Function vs Actor vs KV** (ARCHITECTURE):
+   - Functions are stateless HTTP: ingest, and the query path.
+   - The Actor is one per device. It holds the seq window, alert state, counters and lag; its single-threaded turns make the read-modify-write safe; its alarm is the watchdog.
+   - KV holds what changes without a deploy, or is shared: the device registry (key, `sim_card_id`), alert thresholds, per-device remote config, and the SIM-status cache.
+5. **Benchmark** (BENCHMARK.md): the question, the method, the result. The biggest threat to validity: the SIM counter lags about 10–12 h and lands in lumps, so per-run attribution comes from device-side bytes calibrated against the SIM total.
+6. **Hardest bug** (docs/FIRMWARE-GATE.md, soak attempt 2):
+   - Signal: the soak crashed at 121 s with `assert failed: http_on_body esp_http_client.c:315`, and the backtrace went through `esp_http_client_fetch_headers` on a reused connection.
+   - Cause: `esp_http_client_flush_response()` leaves a stale `raw_len`, so the next response on that connection is cached out of sync. httpbin's large echoes triggered it.
+   - Fix: our own drain loop. The 2-hour soak then passed.
+   - Follow-on: the Edge function's chunked replies made the same read path log TLS errors twice per POST (`backend-first.log`). Fixed by sending a Content-Length.
+7. **OpenCode:**
+   - `opencode.json` and `.opencode/plugins/telnyx` (our port: the npm plugin fails on v2, see FRICTION).
+   - The simulator was built on Qwen3.8-27B through Telnyx.
+   - Live: `opencode run --model telnyx/Qwen/Qwen3.8-27B "Say hello in one sentence."`
+
+## Q&A notes
+
+- **10,000 devices?**
+  - Actors scale per device, and ingest is stateless.
+  - The `/metrics` fan-out doesn't scale. Move it to counters each actor pushes to KV or an aggregate actor, or to log-based metrics.
+  - SIM status is already cached in KV for 60 s. At scale, use SIM data-usage notifications instead of polling.
+  - See ARCHITECTURE.
+- **Every 5 s instead of 60 s?** 12× the readings. With keep-alive, bytes scale nearly linearly with the reading count, plus whatever the carrier and NAT idle timers add. Cost is in BENCHMARK.md's projection table. On battery, the radio never sleeps, since the Wi-Fi to the hotspot stays associated. A real deployment would batch several readings per POST, which the firmware already supports (up to 20).
+- **"Your delivery numbers don't match mine" (Reddit):** ask for their raw data and harness config. Rerun ours from `bench/configs/` and compare environments: RAT, signal, interval, connection mode, the SIM counter's delay. Publish both sets of raw data, and change the methodology if theirs exposes a flaw.
+
+## After
+
+```sh
+python3 backend/tools/provision.py alerts --temp-high 33 --silent-after 180
+python3 tools/sim_state.py status            # enabled
+python3 simulator/sim.py remove --device sim-01 && python3 simulator/sim.py remove --device sim-02
+```
