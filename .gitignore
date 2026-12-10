@@ -30,3 +30,6 @@ node_modules/
 # serial captures (summarise them into docs/ instead)
 *.log
 coredump.txt
+
+# simulator device keys
+simulator/keys.json
