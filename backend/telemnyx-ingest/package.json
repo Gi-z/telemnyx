@@ -1,0 +1,20 @@
+{
+  "name": "telemnyx-ingest",
+  "version": "0.1.0",
+  "description": "Telnyx Edge StatefulActor function",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@telnyx/edge-runtime": "0.16.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,23 @@
+# FRICTION
+
+Everything that didn't work the first time, with the evidence. Newest first within each part.
+
+## Telnyx Edge Compute
+
+| What | Expected | What happened | Evidence / fix |
+|---|---|---|---|
+| KV key names | The handoff's `device:{id}`, `config:alerts` | `400`, `"Invalid key format. Allowed characters: a-z A-Z 0-9 - _ / = ."` (code 10015). The KV docs show `/` in keys but don't list the allowed characters. | Keys use `/`: `device/{id}`, `config/alerts`, `config/device/{id}`, `sim/{id}`. 2026-12-09 |
+| Python backend | Owner preferred Python for the backend | Stateful Actors are TypeScript classes only, with no REST fallback; the KV, actor and Telnyx API `env` bindings are TypeScript-only too ([Bindings](https://developers.telnyx.com/docs/edge-compute/runtime/bindings.md), "Bindings from other languages"). | Backend in TypeScript; simulator, benchmark and tools in Python. ARCHITECTURE.md decision 1. 2026-12-09 |
+| Shared actor scaffolding | A flag for a reference-only function | None exists. Scaffold with `--actor`, delete the class, keep the `type` (as the Shared Actors doc says). | `backend/telemnyx-query`. 2026-12-09 |
+| CLI login lifetime | — | `telnyx-edge auth login` (OAuth) expires after about an hour; deploys after that need a new login. | `auth status`: `Expires: 2026-12-09 18:37:16 MST`. |
+
+## Firmware (ESP-IDF 5.4.2, ESP32-C6, iPhone hotspot)
+
+| What | What happened | Evidence / fix |
+|---|---|---|
+| `esp_http_client_flush_response` on a kept connection | Leaves a stale `raw_len`; the next request on the connection asserts in `http_on_body` (soak crash 2). | `docs/FIRMWARE-GATE.md` soak attempt 2; `drain_response()` in `uplink.c`. |
+| `xTaskGetHandle` with a long name | Asserts when the name is over 15 characters ("WiFiReconnectTask"): a boot crash from the Health line. | Renamed `WiFiRetryTask`; `stack_free()` checks the length. Commit `ace473c`. |
+| BME280 forced mode right after `bme280_default_init()` | Every forced read failed: the driver leaves the sensor in normal mode at ×16, and a mode change waits for the running conversion (up to 113 ms). Also, `bme280_getctrl_meas()` shifts `osrs_p` by 3, not 2. | 150 ms wait in `init_bme280()`. Commit `f2f5877`. |
+| `i2c_bus_create` logs an error on every boot | `i2c.master` logs `E` when asked for an existing bus (there never is one). Logged by both i2c_bus 1.4.0 and 1.5.2. | Log hidden around the call. `docs/EVIDENCE.md`. |
+| Joining the iPhone hotspot | Reason 201 (no AP found) until the SSID matched exactly: iPhone names use a curly apostrophe (’). Rejoining is quicker with the Personal Hotspot screen open. | README reason-code table; `.env.example`. |
+| SensorTask stack | 4 KB likely overflowed in LittleFS metadata compaction (soak crash 1, no core dump). | Raised to 8 KB; `Health.` line logs every task's margin. |

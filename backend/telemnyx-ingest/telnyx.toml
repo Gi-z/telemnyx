@@ -1,0 +1,24 @@
+name = "telemnyx-ingest"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+
+# owns the Device actor class. telemnyx-query declares the same type (shared actor).
+[[actors]]
+binding = "DEVICE"
+type = "Device"
+
+# device registry, alert config, per-device remote config, SIM status cache (ARCHITECTURE.md).
+[storage.kv.IOT]
+id = "b73f82e7-e361-45e3-a417-51642cfed710"
+
+# pre-authenticated Telnyx API client, for SIM status. no API key in code.
+[telnyx]
+binding = "TELNYX"
+
+[edge_compute]
+func_id = "a868f254-60ad-4961-b5da-48d14ac4a6b1"
+func_name = "telemnyx-ingest"
+
+# /healthz reports it. ship.sh sets the git SHA for each deploy.
+[env_vars]
+BUILD_SHA = "dev"
