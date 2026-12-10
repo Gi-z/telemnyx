@@ -26,7 +26,9 @@ OpenCode picks up the plugin from `~/.config/opencode/plugins/telnyx/` by itself
 | Work | Model | Provider |
 |---|---|---|
 | `simulator/` (5 commits, marked "OpenCode, Qwen3.8-27B") | `Qwen/Qwen3.8-27B` | Telnyx-hosted, through this plugin |
-| This port | One of OpenCode's free models | OpenCode, not Telnyx |
+| This port | `big-pickle` (an OpenCode free model) | OpenCode, not Telnyx |
+
+OpenCode's session history (`~/.local/share/opencode/opencode.db`, table `session_v2`) records the same. The session "Simulator HANDOFF.md concerns" ran on model `Qwen/Qwen3.8-27B` with provider `telnyx`, using about 341k input and 45k output tokens. The port session, "@telnyx/opencode plugin export failure", ran on `big-pickle` with provider `opencode`. Three short test sessions also ran through the `telnyx` provider, on `moonshotai/Kimi-K2.6`, `zai-org/GLM-5.2` and `moonshotai/Kimi-K3`.
 
 ## Notes
 
