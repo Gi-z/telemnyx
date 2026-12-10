@@ -66,3 +66,30 @@ jobs:
           . "$IDF_PATH/export.sh" > /dev/null
           cd firmware
           idf.py build
+
+  backend:
+    name: backend (vitest, typecheck)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: shared logic tests and typecheck
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+          npm run typecheck
+      # each function type-checks against its own locked deps, so a shared change that breaks
+      # the ingest handler or the query handler fails here instead of at deploy.
+      - name: typecheck telemnyx-ingest
+        working-directory: backend/telemnyx-ingest
+        run: |
+          npm ci
+          npx tsc --noEmit
+      - name: typecheck telemnyx-query
+        working-directory: backend/telemnyx-query
+        run: |
+          npm ci
+          npx tsc --noEmit
