@@ -1,0 +1,15 @@
+{
+  "name": "telemnyx-backend-tests",
+  "private": true,
+  "type": "module",
+  "description": "Unit tests and typecheck for backend/shared (logic, validation, auth). The two functions have their own package.json for deploys.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
