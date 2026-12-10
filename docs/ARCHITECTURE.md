@@ -52,8 +52,32 @@ ESP32-C6 ── Wi-Fi ── iPhone hotspot ── Telnyx eSIM (LTE) ── inte
 KV (one namespace, both functions): device/{id}, config/alerts, config/device/{id}, sim/{sim_card_id}
 ```
 
+## Why a Function, an Actor or KV
+
+| Piece | Primitive | Why this one |
+|---|---|---|
+| `POST /ingest` | **Function** | Stateless per request: size cap, key lookup, HMAC check, schema check. It scales out with traffic and holds nothing between requests. Any instance can serve any device. |
+| `GET /devices/:id`, `GET /metrics` | **Function** (a second one) | Deploys separately from the write path, so a query change can't break ingest. It reads the same actors through a shared-actor binding. |
+| Per-device state: the seq window, alert state, counters, lag | **Stateful Actor**, one per device (`idFromName(device_id)`) | Deduplication and alerts are read-modify-write on one device's history. The actor runs one call at a time per device, so two batches for the same device can't race, and there are no locks or compare-and-swap loops. Its storage is strongly consistent, which KV isn't. |
+| Silent-device watchdog | **Actor alarm** | Each batch pushes the device's own alarm back. If the alarm fires, the device really did go quiet. There's no cron job scanning every device. |
+| Device registry (key, `sim_card_id`), alert thresholds, per-device remote config | **KV** | Read on every request and written rarely, by tools rather than by the device. It changes without a redeploy, and both functions share one namespace. Eventual consistency is fine for these (see key rotation below). |
+| SIM status cache | **KV**, `sim/{id}`, 60 s | Keeps the Telnyx API off the ingest path, and lets the alarm and `/devices/:id` share one fetch. |
+
+**What would be wrong:**
+- **Counters or seq windows in KV:** two concurrent batches lose updates. And because KV is eventually consistent, a duplicate check could read stale data.
+- **Device keys in the actor:** ingest would need an actor call before it could reject an unauthenticated request. KV lets bad requests fail before they touch per-device state.
+
 ## At 10,000 devices
 
-_To be written with the backend: actors scale per device; the `/metrics` fan-out doesn't (move to
-counters pushed to KV or log-based metrics); the KV device registry is fine; SIM API rate limits mean
-caching SIM status._
+At one reading a minute, that's about 170 requests/s on average, plus reconnect bursts after a carrier or region outage, when devices drain their queues in batches of up to 20.
+
+| Part | Holds up? | What changes |
+|---|---|---|
+| Ingest function | **Yes.** It's stateless and scales out. | Each request does one round of three KV reads in parallel, about 500 KV reads/s. That's fine. `config/alerts` is the same for everyone and could be cached in function memory for a few seconds. |
+| Device actors | **Yes.** One per device, each with about 20 KB of state (a seen-set of up to 1,024 seqs plus 60 readings). | Each device is only one request a minute, so serializing per device costs nothing. Actors are independent, so load spreads across them. |
+| Watchdog alarms | **Per device, yes.** A correlated outage is the problem. | If a carrier or region drops, thousands of alarms fire within the same `silent_after_s`, and each one calls the SIM API. Add a fleet-level check: if more than N% of devices go silent within a minute, raise one "network or ingest" incident instead of thousands of device alerts. |
+| SIM status | **No, as written.** One Telnyx API call per device per minute while a device is being looked at or is silent. | A scheduled job lists SIMs in bulk (`GET /v2/sim_cards`, paged, or by SIM group) into KV every few minutes. The alarm and the query path read only KV. Use the data-limit settings on SIM groups to cap runaway usage, rather than polling to catch it. |
+| `/metrics` fan-out | **No.** One request means a KV list plus 10,000 KV reads and 10,000 actor calls. | Each actor writes a small summary (status, last seen, rates) to KV when its status changes. Then `/metrics` reads one aggregate kept by a fleet actor, or a few sharded ones. Or take fleet metrics from the logs: `telnyx-edge log-export` to a metrics backend. `/devices/:id` stays as it is: one actor call. |
+| Logs | **Too many.** One line per reading is about 14 million lines/day. | One line per batch with outcome counts. Keep full per-reading lines only for anything not `accepted` (duplicate, late, rejected), and for auth failures. |
+| KV registry and key rotation | **Yes.** | KV is eventually consistent, so a new key may not be visible everywhere at once. The rotation procedure already covers this: the device starts using `k2` only after both keys are in KV. Provisioning 10,000 devices needs a bulk import in place of `provision.py device` one at a time. |
+| Cost | Measured in BENCHMARK.md | 10,000 × MB per device per month. Whether Telnyx's volume tiers count per SIM or per account changes the price per MB a lot at this scale. |
