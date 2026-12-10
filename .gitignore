@@ -33,3 +33,6 @@ coredump.txt
 
 # simulator device keys
 simulator/keys.json
+
+# IDE
+.idea/
