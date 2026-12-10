@@ -498,9 +498,9 @@ def results_mismatches(
 
 
 def add_diff_checks(checks: list, before: dict, after: dict, want: dict) -> None:
-    for name in COUNTERS:
+    for name, delta_want in want.items():
         delta = after[name] - before[name]
-        checks.append((f"{name} +{want[name]}", delta == want[name], f"got +{delta}"))
+        checks.append((f"{name} +{delta_want}", delta == delta_want, f"got +{delta}"))
 
 
 def expected_diff(mode: str, args, extras: dict) -> dict:
@@ -608,9 +608,14 @@ def cmd_run(args) -> int:
         after_view = None
     after = counters_of(after_view)
     diff = expected_diff(args.mode, args, extras)
-    if args.mode != "gap":
-        add_diff_checks(checks, before, after, diff)
-    else:
+    if args.mode == "reorder":
+        # accepted/late split is order-dependent; check the sum plus zeros on the rest.
+        add_diff_checks(
+            checks, before, after, {c: 0 for c in COUNTERS if c not in ("accepted", "late")}
+        )
+        total = after["accepted"] + after["late"] - before["accepted"] - before["late"]
+        checks.append((f"accepted+late +{args.count}", total == args.count, f"got +{total}"))
+    elif args.mode == "gap":
         # gaps is checked explicitly against before/mid, not as a +0 delta.
         add_diff_checks(checks, before, after, {c: diff[c] for c in diff if c != "gaps"})
         if mid_counters is not None:
@@ -629,12 +634,8 @@ def cmd_run(args) -> int:
                 f"got {after['gaps']}",
             )
         )
-    if args.mode == "reorder":
-        total = after["accepted"] + after["late"] - before["accepted"] - before["late"]
-        checks.append((f"accepted+late +{args.count}", total == args.count, f"got +{total}"))
-        add_diff_checks(
-            checks, before, after, {c: 0 for c in COUNTERS if c not in ("accepted", "late")}
-        )
+    else:
+        add_diff_checks(checks, before, after, diff)
     if args.mode == "burst":
         p95 = lag_p95_of(after_view)
         expect_ms = int(args.offline_min * 60 * 1000)
@@ -756,14 +757,23 @@ def cmd_canary(args) -> int:
             ]
             ok = True
             for batch in chunks(readings, 20):
-                status, rtt_ms, payload = send_batch(args.ingest_url, device, entry, batch)
+                try:
+                    status, rtt_ms, payload = send_batch(args.ingest_url, device, entry, batch)
+                except (urllib.error.URLError, OSError) as e:
+                    # the canary must survive network errors: keep the stamps, retry soon.
+                    print(f"{utcnow()} {device} ERROR sending: {e}")
+                    ok = False
+                    break
                 seqs = [r["seq"] for r in batch]
                 print(
                     f"{utcnow()} {device} seq {min(seqs)}..{max(seqs)} {status} rtt={rtt_ms} ms "
                     f"{describe_results(payload)}"
                 )
                 if status != 200:
+                    # all-or-nothing per tick: the next tick resends, and the backend counts
+                    # the resends as duplicates (same story as the firmware's retry queue).
                     ok = False
+                    break
             if ok:
                 next_seq += len(pending)
                 pending = []
