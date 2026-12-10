@@ -48,7 +48,11 @@
   - It counts **everything on the SIM**: the board, the iPhone's own background traffic, TLS, TCP/IP, DNS and NTP.
 - **(b) Device-side bytes.** One `POST done.` line per request in the serial log: seq range, `hs` (y if a TLS handshake happened), `rtt_ms`, `status`, `tx_body`, `rx_body`.
   - These are **HTTP body bytes only**. HTTP headers, TLS records and handshakes, TCP/IP, DNS and NTP come on top.
-  - `TODO(you)`: the plan was to try lwIP's per-interface byte counters first. Say whether you tried, and why it's app-layer counts.
+  - **App-layer counting is a deliberate choice** that fits the iPhone-hotspot setup.
+    - The board's link is Wi-Fi to the phone, so a counter on the board can only ever see the Wi-Fi side, never the cellular link that's billed.
+    - The wire-level checks come from outside the board: (c) the hotspot counter, which counts IP-level bytes per run, and (a) the SIM total, which counts everything.
+    - App-layer bytes are exact for every POST, which is what the per-POST percentiles need.
+    - IP-level byte counters on the board, through lwIP's interface statistics, are the next step for per-POST wire bytes. They weren't tried: ESP-IDF doesn't expose them as a simple setting.
 - **(c) iOS hotspot counter for "espressif".** Settings → Cellular → Personal Hotspot, read by hand at the start and end of each run. It counts only the board's traffic, at the IP level, with only about two significant figures (e.g. "1.49 MB").
 - **Delivery:** from the backend's per-device counters (`/devices/{id}`) at the start and end of the run: delivered / (delivered + new gaps).
 - **RTT:** device-measured, from the start of the POST to the parsed response. p50/p95/p99 per run.
@@ -117,7 +121,9 @@ python3 bench/analyze.py --run A --serial thursday-soak.log --price-per-mb <USD>
 | D | 10 s | 0 (fresh) | 45 min | `TODO` |
 
 - Runs were cut from the planned 2 h / 1 h to fit before the feature freeze.
-- A third mode, TLS session resumption (`conn_mode 2`), was planned but not built. `TODO(you)`: one line on why (time; whether `esp_http_client` exposes session tickets cleanly).
+- A third mode, TLS session resumption (`conn_mode 2`), was planned but **not built for lack of time**. Firmware time went to the soak crash (see FIRMWARE-GATE) and to remote config, which these runs depend on.
+  - It's the next experiment: a new TCP connection per POST, but without most of the full handshake, and with no idle connection to keep alive.
+  - It would run with the same harness: one more config file in `bench/configs/`, compared against A and D.
 
 ## 6. Results
 
