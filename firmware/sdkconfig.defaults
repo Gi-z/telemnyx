@@ -31,3 +31,6 @@ CONFIG_MBEDTLS_ECP_RESTARTABLE=y
 CONFIG_MBEDTLS_GCM_SUPPORT_NON_AES_CIPHER=n
 CONFIG_MBEDTLS_ECP_FIXED_POINT_OPTIM=y
 CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+# a task starving IDLE for 5 s reboots (reset_reason=task_watchdog) instead of only logging.
+# docs/FRICTION.md: after an interrupt-watchdog reset the Wi-Fi task hung with no recovery.
+CONFIG_ESP_TASK_WDT_PANIC=y

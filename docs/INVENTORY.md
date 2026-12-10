@@ -68,7 +68,7 @@ has taken GPIO8. The pin was never configured as a GPIO output, so the call almo
 | **Filesystem** | none | — |
 | **Logging** | `ESP_LOGx` throughout, mixed tag styles (see STYLE.md) | Works. No boot banner. |
 | **Partition table** | `firmware/partitions.csv`: nvs 16 K, otadata, phy, factory 1.06 M, ota_0 1.06 M, ota_1 1.06 M (ends at `0x340000`, so 768 K of the 4 MB is free) | **The app is at 99% of its partition.** No LittleFS or coredump partition. Rollback is on (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`). |
-| **Watchdogs** | IDF defaults: task WDT on, 5 s, checks idle; interrupt WDT on | OK, keep. |
+| **Watchdogs** | IDF defaults: task WDT on, 5 s, checks idle; interrupt WDT on | OK, keep. 2026-12-09: task WDT now panics (`CONFIG_ESP_TASK_WDT_PANIC=y`) so a hang reboots; see FRICTION.md. |
 | **Core dump** | not enabled | Needs enabling, plus a partition. |
 | **Other (not relevant to this project)** | CSI capture + gain control (`main.c:40-198`), miniz compression (`throwie_compression`), unauthenticated TCP command server on :6970 (`throwie_control_forwarder`: reboot, set location, …), mDNS advert, OTA polling `ea.573.sh`, protobuf messages, UDP to an mDNS-discovered proxy (`throwie_util.c`, **reboots after 50 send failures**) | **→ Q3** (cut list). |
 
