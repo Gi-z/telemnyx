@@ -27,8 +27,14 @@ function log(fields: Record<string, unknown>) {
     console.log(JSON.stringify(fields));
 }
 
+// with a Content-Length: without one the response is chunked, and esp_http_client reads past
+// the body looking for the last chunk (mbedtls -0x7100 errors on the board, twice per POST).
 function json(status: number, body: unknown): Response {
-    return Response.json(body, { status });
+    const bytes = new TextEncoder().encode(JSON.stringify(body));
+    return new Response(bytes, {
+        status,
+        headers: { "content-type": "application/json", "content-length": String(bytes.length) },
+    });
 }
 
 async function handle_ingest(req: Request, env: Env): Promise<Response> {
