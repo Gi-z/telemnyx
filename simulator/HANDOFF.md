@@ -172,3 +172,26 @@ Also:
 6. Short sections in this file for the owner and the README: the commands, with one real output each.
 
 Out of scope: CI wiring (Claude Code adds the simulator job), README, backend changes.
+
+## 7. Owner decisions (2026-12-09, reviewing the spec with OpenCode)
+
+These override the spec above where they conflict:
+
+1. **No local state file after `remove`.** The actor state survives the KV deletion, and a
+   re-provisioned device reports its old `highest_seq` from `/devices/{id}`. Always query before
+   a run; no bookkeeping file. sim-01 and sim-02 are re-provisioned before the demo.
+2. **`reboot` assert:** `accepted +2×count, gaps +0` (both phases are `count` readings). The
+   first reading of the new boot includes `reset_reason` (default `"software"`, the firmware's
+   `ESP_RST_SW` name).
+3. **`burst` assert:** `accepted +n` only. Lag p95 is printed as an info line, not asserted
+   (the lag buffer is cumulative per device, so the assert would be fragile).
+4. **`gap`:** `--assert` queries mid-run (before, after the jump, after the backfill).
+   `--count` is not used by this mode. The gaps invariant is noted in a code comment.
+5. **`malformed` schema violation:** `temp_c` out of range with a valid `seq` (expected reason
+   exactly `"temp_c out of range"`).
+6. **Runbook:** demo/canary runbook goes in `simulator/RUNBOOK.md`. The owner keeps canary and
+   laptop alive for the demo.
+
+Also fixed during review: `burst` sends `n = offline-min × 60 / interval-s` readings (5 at the
+defaults), stamped `n×interval-s … 1×interval-s` in the past (chronological order); `reorder`
+`--seed` defaults to 1.
