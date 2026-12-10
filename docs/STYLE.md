@@ -195,6 +195,49 @@ Kconfig only for the dev-only "2xx = accepted" switch (§5.9a), so it shows up i
 
 ---
 
+## 9. Python (simulator, benchmark, tools)
+
+From the owner's public repo [CSIKit](https://github.com/Gi-z/CSIKit) (owner's pointer, 2026-12-09), the
+`CSIKit/` package at the default branch.
+
+- **Naming:** PascalCase classes (`CSIData`, `IWLBeamformReader`), snake_case functions and variables
+  (`get_reader`, `read_file`, `push_frame`, `expected_frames`), UPPER_SNAKE module constants
+  (`READERS`, `VALID_BEAMFORMING_MEASUREMENT`, `SIZE_STRUCT`). Module files are lowercase
+  (`reader_selector.py`, `csidata.py`).
+- **Type hints** on parameters and return values: `def get_reader(path: str) -> Reader:`,
+  `def push_frame(self, frame: CSIFrame, timestamp: float):`.
+- **Double quotes** for strings.
+- **f-strings** for formatting. CSIKit uses `"...".format()`; the owner prefers f-strings now
+  (owner decision 2026-12-09).
+- **CLIs:** `argparse` in a `main()`, called under `if __name__ == "__main__":` (`CSIKit/__main__.py`).
+  Help strings on every argument, defaults spelled out in the help text ("(Default: amplitude)").
+- **Docstrings:** triple-quoted, describing what the function does, with a "Parameters:" list where it
+  helps (`print_length_error` in `util/errors.py`).
+- **Comments:** short, saying why (`# Quick heuristic for Linux 802.11n CSI Tool files`).
+- **Little abstraction:** plain classes with plain methods, a module-level list for dispatch
+  (`READERS`), no metaclasses or decorators beyond `@staticmethod`.
+- **Packaging:** declare dependencies with pinned versions (handoff: pinned deps, ruff-clean).
+- **Not carried over:** `open(path).read()` without `with` (new code uses `with open(...)`), and
+  `raise Exception(...)`. New code raises or exits with a specific message (`sys.exit("usage: ...")`).
+
+## 10. TypeScript (Edge Compute backend)
+
+The owner has no TypeScript to match. Per the handoff (2a.2), the C and Python conventions carry over,
+and the code stays plain: no frameworks, decorators, clever generics or meta-programming.
+
+- **Naming:** snake_case for our own functions and variables, as in both the C and the Python
+  (`verify_signature`, `apply_reading`, `highest_seq`). PascalCase for classes and types (`Device`,
+  `Reading`). UPPER_SNAKE for constants (`MAX_BATCH`, `SEEN_WINDOW`). Platform APIs keep their own
+  camelCase names (`idFromName`, `setAlarm`).
+- **Errors:** check and handle explicitly at each step, as the C does at runtime. A bad request gets a
+  status code and a log line; it never throws out of the handler.
+- **Logging:** one JSON object per line (handoff 6.5), with an `evt` field naming the event.
+- **Formatting:** 4 spaces, double quotes, semicolons, 99 columns, like the C.
+- Pure logic (seq handling, alerts) lives in plain functions in `logic.ts` so it can be unit tested
+  without the platform.
+
+---
+
 ## Approved deviations
 
 Every place the code departs from this style for a serious-error reason. Each one also carries a
