@@ -10,16 +10,25 @@
 
 ## Install
 
+In this repo nothing needs installing: `.opencode/plugins/telnyx` is a link to this folder. OpenCode v2 treats the project's `.opencode/` as a config directory and loads the plugin from there. Then log in once:
+
+```sh
+opencode auth login telnyx      # paste a Telnyx API key at the prompt
+opencode run --model telnyx/Qwen/Qwen3.8-27B "Reply with exactly: OK"
+```
+
+Checked on 2026-12-09 (04:28Z) with the global copy moved aside. OpenCode's log showed `loading plugin id=/Users/giz/esp/telemnyx/.opencode/plugins/telnyx entrypoint=…/tools/opencode-telnyx/index.ts`, and `Qwen/Qwen3.8-27B` answered `OK.` through the `telnyx` provider. It also works with a global copy installed alongside.
+
+To use it outside this repo, copy it into the global config:
+
 ```sh
 mkdir -p ~/.config/opencode/plugins/telnyx
 cp tools/opencode-telnyx/index.ts tools/opencode-telnyx/models-config.ts ~/.config/opencode/plugins/telnyx/
-cp tools/opencode-telnyx/telnyx-models.json ~/.config/opencode/telnyx-models.json
-opencode auth login telnyx      # paste a Telnyx API key at the prompt
 ```
 
-The key is resolved from the stored credential at request time, or from `TELNYX_API_KEY`. It isn't written into provider settings.
+The allowlist is read from `~/.config/opencode/telnyx-models.json`; `telnyx-models.json` here is the owner's copy. The key is resolved from the stored credential at request time. `TELNYX_API_KEY` is only used to fetch the model list, and the key isn't written into provider settings.
 
-OpenCode picks up the plugin from `~/.config/opencode/plugins/telnyx/` by itself. The config lists no plugins at all, the same as the repo's `opencode.json`: `{ "plugins": [] }`. The npm plugin must not be listed there, since it fails to load on v2.
+`opencode.json` lists no plugins (`{ "plugins": [] }`): in v2 that list is for npm packages, and local plugins are found by folder. The npm plugin must not be listed, because on v2 it fails with `failed to load plugin target=@telnyx/opencode … Plugin must export a default` (OpenCode log, 2026-12-10T02:10:40Z).
 
 ## Models used in this project
 
