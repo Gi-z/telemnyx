@@ -40,7 +40,7 @@ the README) and posts to httpbin. The banner shows `dev_accept_any_2xx=y`.
 | 5 | Hotspot off and on (not airplane mode): reconnects by itself; note how long | Personal Hotspot off for a minute, then on; time from `Disconnected` to `Got IP` | ✅ 2026-12-09, fw `73f8b7e`. ~61 s offline; back within ≤12 s of the hotspot returning |
 | 6 | Sensor fault: error logged, LED5 solid, no crash, keeps retrying, recovers | unplug the BME280 (or its SDA) for 2–3 readings, plug back in | **Waived** (owner decision 2026-12-09: the board is a finished PCB with the BME280 soldered on, so the sensor can't be disconnected) |
 | 7 | PIR: motion counted; immediate reading on first motion after 2 min quiet; ≤1 per 10 s | wave after 2+ min still: `immediate=y` + `trigger=motion`; wave again: `immediate=n` | ✅ 2026-12-09, fw `92a0d9c`. **Warm-up part waived** (owner decision 2026-12-09, see INVENTORY.md) |
-| 8 | Both `conn_mode` 0 and 1 work; `hs=` as expected | mode 1: `hs=y` first, then `hs=n` while the connection lasts. mode 0 (menuconfig): `hs=y` on every POST | ⏳ owner |
+| 8 | Both `conn_mode` 0 and 1 work; `hs=` as expected | mode 1: `hs=y` first, then `hs=n` while the connection lasts. mode 0 (menuconfig): `hs=y` on every POST | ✅ 2026-12-09, fw `4b57d94` (mode 0), `465f1a0` (mode 1) |
 | 9 | Host tests pass | CI `host-tests` job (also under ASan/UBSan) | ✅ CI |
 | 10 | Owner walkthrough (handoff 2a.6) and sign-off | — | ⏳ |
 
@@ -231,7 +231,20 @@ I (218692) telemnyx_pir: PIR motion. motion_count=1 immediate=n
 `motion_count` counts motions since the last reading, so it starts again at 1 after seq 2804.
 
 ### 8. Connection modes
-_POST lines for mode 0 and mode 1._
+**Mode 0** (fresh TLS per POST): fw `4b57d94`, owner's `check8.log`, 2026-12-09. Built with
+`CONFIG_UPLINK_CONN_MODE=0`. Every POST did a handshake, all returned 200, and the checker found no problems:
+```
+I (556) telemnyx: Config. device_id=esp32c6-01 key_id=k1 ingest_host=httpbin.org cfg_ver=0 interval_s=60 conn_mode=0 dev_accept_any_2xx=y
+I (18524) uplink: POST done. seq=3400-3401 count=2 mode=0 hs=y rtt_ms=3033 status=200 tx_body=427 rx_body=1611
+I (64025) uplink: POST done. seq=3402-3402 count=1 mode=0 hs=y rtt_ms=2925 status=200 tx_body=216 rx_body=1035
+I (124405) uplink: POST done. seq=3403-3403 count=1 mode=0 hs=y rtt_ms=3302 status=200 tx_body=216 rx_body=1035
+```
+**Mode 1** (keep-alive): from the soak (attempt 3, fw `465f1a0`). 14 of 130 POSTs did a handshake: the
+first one, plus one after each Wi-Fi drop. The rest reused the connection, so at 60 s a kept connection
+does survive idle on this path (handoff 9). Reused POSTs take ~0.7 s, against ~3 s with a handshake:
+```
+rtt_ms (2xx): p50=676 p95=3441 max=3765      handshakes: 14 of 130 (modes ['1'])
+```
 
 ### 9. Host tests
 CI run [48239349359](https://github.com/Gi-z/telemnyx/actions/runs/48239349359), commit `0a71c60`:
