@@ -15,6 +15,7 @@ const API_SIM = {
     status: { value: "enabled" },
     current_billing_period_consumed_data: { amount: "10.331943", unit: "MB" },
     data_limit: { amount: "1", unit: "GB" },
+    sim_card_group_id: "dde14850-0000-0000-0000-000000000000",
 };
 
 function memory_kv() {
@@ -33,6 +34,8 @@ test("parse_sim reads status, usage and limit (GB as MB)", () => {
         status: "enabled",
         consumed_mb: 10.331943,
         data_limit_mb: 1024,
+        limit_source: "sim",
+        group_id: "dde14850-0000-0000-0000-000000000000",
         fetched_at: NOW,
     });
     expect(parse_sim(undefined, NOW).status).toBe("unknown");
@@ -43,6 +46,8 @@ test("classify_silence", () => {
         status: "enabled",
         consumed_mb: 10,
         data_limit_mb: 200,
+        limit_source: "group",
+        group_id: null,
         fetched_at: NOW,
         ...fields,
     });
@@ -77,4 +82,21 @@ test("get_sim_status falls back to the stale cache when the API fails", async ()
     const status = await get_sim_status(kv, API_SIM.id, failing, NOW + 10 * SIM_MAX_AGE_MS);
     expect(status?.status).toBe("enabled");
     expect(await get_sim_status(memory_kv(), API_SIM.id, failing, NOW)).toBeNull();
+});
+
+test("get_sim_status uses the group's limit when the SIM has none", async () => {
+    const no_limit = { ...API_SIM, data_limit: null };
+    const fetch_sim = async () => ({ data: no_limit });
+    const fetch_group = async () => ({ data: { data_limit: { amount: "200", unit: "MB" } } });
+    const status = await get_sim_status(memory_kv(), API_SIM.id, fetch_sim, NOW, fetch_group);
+    expect(status?.data_limit_mb).toBe(200);
+    expect(status?.limit_source).toBe("group");
+
+    // a failed group read leaves the limit unknown; the status itself still comes back.
+    const failing = async () => {
+        throw new Error("503");
+    };
+    const partial = await get_sim_status(memory_kv(), API_SIM.id, fetch_sim, NOW, failing);
+    expect(partial?.status).toBe("enabled");
+    expect(partial?.data_limit_mb).toBeNull();
 });

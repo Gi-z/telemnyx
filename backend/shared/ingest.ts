@@ -166,3 +166,18 @@ export function parse_device_cfg(raw: string | null): DeviceCfg | null {
         return null;
     }
 }
+
+// cfg goes in the response only while the device hasn't taken it: the newest reading in the
+// batch reports the cfg_ver it runs (omitted = 0). saves ~44 bytes on every other response.
+export function cfg_needed(cfg: DeviceCfg, readings: Reading[]): boolean {
+    if (readings.length === 0) {
+        return true;
+    }
+    let newest = readings[0];
+    for (const r of readings) {
+        if (r.seq > newest.seq) {
+            newest = r;
+        }
+    }
+    return (newest.cfg_ver ?? 0) !== cfg.ver;
+}

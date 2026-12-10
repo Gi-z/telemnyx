@@ -37,7 +37,8 @@ export interface DeviceHealth {
 export interface SimHealth {
     status: string; // from the Telnyx API, or "unknown" when there's no SIM or no answer
     consumed_mb: number | null;
-    data_limit_mb: number | null; // null when only the SIM group has a limit
+    data_limit_mb: number | null; // the SIM's limit, else its group's
+    limit_source: "sim" | "group" | null;
     used_pct: number | null;
     age_s: number | null; // age of the cached status
 }
@@ -137,6 +138,7 @@ export function sim_health(sim: SimStatus | null, now_ms: number): SimHealth {
             status: "unknown",
             consumed_mb: null,
             data_limit_mb: null,
+            limit_source: null,
             used_pct: null,
             age_s: null,
         };
@@ -149,6 +151,7 @@ export function sim_health(sim: SimStatus | null, now_ms: number): SimHealth {
         status: sim.status,
         consumed_mb: sim.consumed_mb,
         data_limit_mb: sim.data_limit_mb,
+        limit_source: sim.limit_source ?? null,
         used_pct,
         age_s: Math.round((now_ms - sim.fetched_at) / 1000),
     };

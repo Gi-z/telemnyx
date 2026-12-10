@@ -1,0 +1,5 @@
+# run A: a reading every 60 s, fresh connection (conn_mode 0).
+name = "A"
+interval_s = 60
+conn_mode = 0
+duration_min = 120

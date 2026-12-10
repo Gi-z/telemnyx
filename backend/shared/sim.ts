@@ -9,7 +9,9 @@ export const SIM_MAX_AGE_MS = 60000;
 export interface SimStatus {
     status: string; // "enabled", "disabled", "data_limit_exceeded", ... or "unknown"
     consumed_mb: number | null; // this billing period
-    data_limit_mb: number | null; // the SIM's own limit; null when only the group has one
+    data_limit_mb: number | null; // the SIM's own limit, else its group's; null if neither
+    limit_source: "sim" | "group" | null;
+    group_id: string | null;
     fetched_at: number; // server ms
 }
 
@@ -38,6 +40,8 @@ export function parse_sim(data: unknown, now_ms: number): SimStatus {
         status: typeof status?.value === "string" ? status.value : "unknown",
         consumed_mb: to_mb(sim.current_billing_period_consumed_data),
         data_limit_mb: to_mb(sim.data_limit),
+        limit_source: to_mb(sim.data_limit) !== null ? "sim" : null,
+        group_id: typeof sim.sim_card_group_id === "string" ? sim.sim_card_group_id : null,
         fetched_at: now_ms,
     };
 }
@@ -60,13 +64,30 @@ export function classify_silence(sim: SimStatus | null): SilenceClass {
     return "device_silent";
 }
 
+// a SIM without its own limit uses its group's (ours: 200 MB on the Default group). a failed
+// group read leaves the limit unknown rather than failing the status.
+async function add_group_limit(sim: SimStatus, fetch_group: (id: string) => Promise<unknown>) {
+    try {
+        const response = (await fetch_group(sim.group_id as string)) as { data?: unknown };
+        const group = (response?.data ?? {}) as { data_limit?: unknown };
+        const limit = to_mb(group.data_limit);
+        if (limit !== null) {
+            sim.data_limit_mb = limit;
+            sim.limit_source = "group";
+        }
+    } catch (e) {
+        console.log(JSON.stringify({ evt: "sim_group_fetch_failed", error: String(e) }));
+    }
+}
+
 // the cached status if fresh enough, else a new one from the API (and cached). null if the API
 // fails and there's no cache: the caller shows "unknown" rather than failing.
 export async function get_sim_status(
     kv: KvStore,
     sim_card_id: string,
     fetch_sim: (id: string) => Promise<unknown>,
-    now_ms: number
+    now_ms: number,
+    fetch_group?: (id: string) => Promise<unknown>
 ): Promise<SimStatus | null> {
     const key = `sim/${sim_card_id}`;
     let cached: SimStatus | null = null;
@@ -85,6 +106,9 @@ export async function get_sim_status(
     try {
         const response = (await fetch_sim(sim_card_id)) as { data?: unknown };
         const fresh = parse_sim(response?.data, now_ms);
+        if (fresh.data_limit_mb === null && fresh.group_id !== null && fetch_group) {
+            await add_group_limit(fresh, fetch_group);
+        }
         await kv.put(key, JSON.stringify(fresh));
         return fresh;
     } catch (e) {

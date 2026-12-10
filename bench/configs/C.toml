@@ -1,0 +1,5 @@
+# run C: a reading every 10 s, keep-alive connection (conn_mode 1).
+name = "C"
+interval_s = 10
+conn_mode = 1
+duration_min = 60

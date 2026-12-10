@@ -1,0 +1,4 @@
+# run 0: board off, hotspot on, iPhone in Low Data Mode. Overnight.
+name = "0"
+baseline = true
+duration_min = 600

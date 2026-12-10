@@ -68,12 +68,15 @@ describe("sim_health", () => {
             status: "enabled",
             consumed_mb: 10,
             data_limit_mb: 200,
+            limit_source: "group" as const,
+            group_id: null,
             fetched_at: NOW - 5000,
         };
         expect(sim_health(sim, NOW)).toEqual({
             status: "enabled",
             consumed_mb: 10,
             data_limit_mb: 200,
+            limit_source: "group",
             used_pct: 5,
             age_s: 5,
         });

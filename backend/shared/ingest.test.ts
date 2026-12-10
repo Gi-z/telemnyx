@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
+    cfg_needed,
     merge_results,
     parse_alert_config,
     parse_batch,
@@ -9,7 +10,7 @@ import {
     parse_device_record,
     type ParsedBatch,
 } from "./ingest";
-import { DEFAULT_ALERT_CONFIG } from "./logic";
+import { DEFAULT_ALERT_CONFIG, type Reading } from "./logic";
 
 const VALID = JSON.parse(
     readFileSync(join(__dirname, "..", "..", "schema", "fixtures", "valid", "basic.json"), "utf8")
@@ -87,4 +88,15 @@ test("parse_device_cfg checks the firmware's ranges", () => {
     expect(parse_device_cfg(JSON.stringify({ ver: 1, interval_s: 4, conn_mode: 1 }))).toBeNull();
     expect(parse_device_cfg(JSON.stringify({ ver: 1, interval_s: 60, conn_mode: 3 }))).toBeNull();
     expect(parse_device_cfg(null)).toBeNull();
+});
+
+test("cfg_needed: only until the newest reading reports the cfg's ver", () => {
+    const cfg = { ver: 2, interval_s: 60, conn_mode: 1 };
+    const r = (seq: number, cfg_ver?: number) => ({ seq, cfg_ver }) as Reading;
+    expect(cfg_needed(cfg, [])).toBe(true);
+    expect(cfg_needed(cfg, [r(5)])).toBe(true); // cfg_ver omitted = 0
+    expect(cfg_needed(cfg, [r(5, 1)])).toBe(true);
+    expect(cfg_needed(cfg, [r(5, 2)])).toBe(false);
+    expect(cfg_needed(cfg, [r(6, 2), r(5, 1)])).toBe(false); // a late old reading doesn't count
+    expect(cfg_needed(cfg, [r(6, 1), r(5, 2)])).toBe(true);
 });

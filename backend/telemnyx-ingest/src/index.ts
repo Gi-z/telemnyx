@@ -8,6 +8,7 @@
 
 import { verify_signature } from "../../shared/auth";
 import {
+    cfg_needed,
     DEVICE_ID,
     KEY_ID,
     MAX_BODY_BYTES,
@@ -108,7 +109,7 @@ async function handle_ingest(req: Request, env: Env): Promise<Response> {
         server_ts: now_ms,
     };
     const cfg = parse_device_cfg(cfg_raw);
-    if (cfg !== null) {
+    if (cfg !== null && cfg_needed(cfg, parsed.valid)) {
         response.cfg = cfg;
     }
 

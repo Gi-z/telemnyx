@@ -63,7 +63,8 @@ async function read_device(
                   env.IOT,
                   record.sim_card_id,
                   (id) => env.TELNYX.simCards.retrieve(id),
-                  now_ms
+                  now_ms,
+                  (id) => env.TELNYX.simCardGroups.retrieve(id)
               )
             : Promise.resolve(null),
     ]);

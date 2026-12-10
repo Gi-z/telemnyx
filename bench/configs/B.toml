@@ -1,0 +1,5 @@
+# run B: a reading every 60 s, keep-alive connection (conn_mode 1).
+name = "B"
+interval_s = 60
+conn_mode = 1
+duration_min = 120

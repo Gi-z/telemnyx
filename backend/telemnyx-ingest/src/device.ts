@@ -87,7 +87,8 @@ export class Device extends StatefulActor<Env> {
                     this.env.IOT,
                     record.sim_card_id,
                     (id) => this.env.TELNYX.simCards.retrieve(id),
-                    now_ms
+                    now_ms,
+                    (id) => this.env.TELNYX.simCardGroups.retrieve(id)
                 );
             }
             const silent_class = classify_silence(sim);
