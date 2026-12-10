@@ -17,7 +17,9 @@ cp tools/opencode-telnyx/telnyx-models.json ~/.config/opencode/telnyx-models.jso
 opencode auth login telnyx      # paste a Telnyx API key at the prompt
 ```
 
-The key is resolved from the stored credential at request time, or from `TELNYX_API_KEY`. It isn't written into provider settings. `~/.config/opencode/opencode.json` must not list the npm plugin: `{ "plugins": [] }`.
+The key is resolved from the stored credential at request time, or from `TELNYX_API_KEY`. It isn't written into provider settings.
+
+OpenCode picks up the plugin from `~/.config/opencode/plugins/telnyx/` by itself. The config lists no plugins at all, the same as the repo's `opencode.json`: `{ "plugins": [] }`. The npm plugin must not be listed there, since it fails to load on v2.
 
 ## Models used in this project
 
