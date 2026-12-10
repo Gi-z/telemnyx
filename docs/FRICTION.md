@@ -9,6 +9,8 @@ Everything that didn't work the first time, with the evidence. Newest first with
 | KV key names | The handoff's `device:{id}`, `config:alerts` | `400`, `"Invalid key format. Allowed characters: a-z A-Z 0-9 - _ / = ."` (code 10015). The KV docs show `/` in keys but don't list the allowed characters. | Keys use `/`: `device/{id}`, `config/alerts`, `config/device/{id}`, `sim/{id}`. 2026-12-09 |
 | Python backend | Owner preferred Python for the backend | Stateful Actors are TypeScript classes only, with no REST fallback; the KV, actor and Telnyx API `env` bindings are TypeScript-only too ([Bindings](https://developers.telnyx.com/docs/edge-compute/runtime/bindings.md), "Bindings from other languages"). | Backend in TypeScript; simulator, benchmark and tools in Python. ARCHITECTURE.md decision 1. 2026-12-09 |
 | Shared actor scaffolding | A flag for a reference-only function | None exists. Scaffold with `--actor`, delete the class, keep the `type` (as the Shared Actors doc says). | `backend/telemnyx-query`. 2026-12-09 |
+| Typing a reference-only actor binding | `telnyx-edge types` types it | It types the binding as a bare `ActorNamespace` and says to hand-roll the stub. | `DeviceStub` in `telemnyx-query/src/index.ts`, kept in step with `device.ts` by hand. 2026-12-09 |
+| SIM data limit | `data_limit` on the SIM | `null` when the limit is set on the SIM group (ours: 200 MB on Default), so `sim_health.used_pct` is null. | Open: read the group's limit too. 2026-12-09 |
 | CLI login lifetime | — | `telnyx-edge auth login` (OAuth) expires after about an hour; deploys after that need a new login. | `auth status`: `Expires: 2026-12-09 18:37:16 MST`. |
 
 ## Firmware (ESP-IDF 5.4.2, ESP32-C6, iPhone hotspot)

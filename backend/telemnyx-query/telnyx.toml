@@ -1,0 +1,22 @@
+name = "telemnyx-query"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+
+# shared actor: telemnyx-ingest ships the Device class; this function only reads it.
+[[actors]]
+binding = "DEVICE"
+type = "Device"
+
+[storage.kv.IOT]
+id = "b73f82e7-e361-45e3-a417-51642cfed710"
+
+[telnyx]
+binding = "TELNYX"
+
+[edge_compute]
+func_id = "e4dfa6fb-8a62-4b5d-8b81-db1ea7cb27df"
+func_name = "telemnyx-query"
+
+# /healthz reports it. ship.sh sets the git SHA for each deploy.
+[env_vars]
+BUILD_SHA = "dev"

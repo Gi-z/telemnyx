@@ -57,6 +57,7 @@ export interface WindowEntry {
     rh_pct: number;
     pressure_hpa: number;
     motion_count: number;
+    received_ms: number; // server time it arrived, for readings/min
 }
 
 export interface Alert {
@@ -154,7 +155,7 @@ function trim_seen(state: DeviceState) {
     }
 }
 
-function add_to_window(state: DeviceState, r: Reading) {
+function add_to_window(state: DeviceState, r: Reading, now_ms: number) {
     const entry: WindowEntry = {
         seq: r.seq,
         boot_id: r.boot_id,
@@ -164,6 +165,7 @@ function add_to_window(state: DeviceState, r: Reading) {
         rh_pct: r.rh_pct,
         pressure_hpa: r.pressure_hpa,
         motion_count: r.motion_count,
+        received_ms: now_ms,
     };
 
     let i = state.window.length;
@@ -207,7 +209,7 @@ export function apply_reading(state: DeviceState, r: Reading, now_ms: number): R
 
     insert_sorted(state.seen, r.seq);
     trim_seen(state);
-    add_to_window(state, r);
+    add_to_window(state, r, now_ms);
 
     if (outcome === "accepted") {
         state.counters.accepted++;
