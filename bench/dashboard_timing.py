@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 
 QUERY_URL = "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com"
 HERE = os.path.dirname(os.path.abspath(__file__))
-TIMEOUT_S = 15  # the page's FETCH_TIMEOUT_MS
+TIMEOUT_S = 30  # the page's FETCH_TIMEOUT_MS
 
 
 def get(base: str, path: str) -> tuple:
