@@ -260,6 +260,14 @@ Board two is silent from the device side, not the SIM — the SIM is fine (enabl
 
 ---
 
+## Overnight, 12-11 02:16 to 08:55 MST
+
+- **esp32c6-01:** one boot (48) from 02:16 to 08:53, seq 6001 to 6404: no new gaps or late readings. At 08:53 it reset, while the owner was moving things near it: a motion-triggered reading (seq 6404, 08:52:59) went out 4 s after the interval one, then the board restarted as boot 49 at seq 6500. It resent 6404 in its first batch, which the backend counted as a duplicate; nothing was lost. The hardware reset cause, read over JTAG from `LP_CLKRST_RESET_CAUSE_REG` (0x600B0410): 0x12, `SYS_SUPER_WDT` (ESP-IDF reports it as `ESP_RST_WDT`). Not a firmware crash: a panic or task-watchdog timeout restarts through the panic handler as `CPU0_SW` (0x0C), and the firmware stores a coredump to flash. Most likely a power or USB disturbance while the board was moved; not confirmed.
+- **esp32c6-02:** one boot (3) since 02:31, no gaps, 2 duplicates (retries).
+- **sim-canary:** 517 POSTs returned 200, and one returned HTTP 500 at 04:35:29 MST (seq 279, "no results"). The canary resent it 4 s later and it was accepted. The cause isn't known: it is older than the 250 lines the platform logs return. All 250 ingest invocations from 07:31 to 08:54 MST returned 200.
+
+---
+
 ## Negative ingest lag: the board's clock is right, the server's receive time isn't (2026-12-11, 02:14 MST)
 
 The dashboard showed esp32c6-01's ingest lag (`received_ms - ts`) at p50 -3.9 s, p99 -1.2 s: arrival before sending, if both clocks were right. The canary, posting from this Mac at the same time, showed +0.3 to +0.4 s.
