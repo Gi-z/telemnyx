@@ -270,6 +270,11 @@ The dashboard showed esp32c6-01's ingest lag (`received_ms - ts`) at p50 -3.9 s,
 - Earlier runs' p50 lag: A +1.3 s, B -1.0, C -3.2, D -1.8; so that offset has moved over the evening, by about 5 s.
 - esp32c6-02's +174 s is separate: JTAG profiling (above) stalled its timer for about 3 minutes in all; it's corrected at its next SNTP sync.
 - Delivery isn't affected: duplicates, late readings and gaps are decided by seq, not time.
+- **Re-checked at 02:31–02:40 MST, after both boards rebooted and re-synced:**
+  - 01's clock read over JTAG again (boot 48; `bench/raw/clock/openocd_2.log`): 0.21 s behind the Mac.
+  - The ingest function's own clock, from the Mac: four duplicate canary POSTs (seq 161 resent; they show as 4 duplicates on `sim-canary`) bracket the reply's `server_ts` against the Mac's send and receive times. The clock is between 0.6 s behind and 0.3 s ahead of the Mac each time.
+  - esp32c6-02, fresh boot 3 and its own SNTP sync: lag -4.38, -4.29, -4.37 s, the same as 01.
+  - So both boards' clocks are right, and the ingest function's clock is right as reached from the Mac's network, yet readings over the SIM are stamped about 4.5 s before they were taken. The remaining explanation is a different Edge host on the SIM's route, with a clock about 4.5 s slow. Test to confirm: put the Mac on the phone's hotspot and repeat the `server_ts` bracket.
 
 ---
 
