@@ -28,6 +28,7 @@ API_BASE = "https://api.telnyx.com/v2"
 HTTP_TIMEOUT = 20  # s
 USER_AGENT = "telemnyx-tools/1"
 SECRET_HEX = re.compile(r"^[0-9a-f]{64}$")
+DEVICE_FIELDS = ("DEVICE_ID", "KEY_ID", "DEVICE_SECRET")  # per board; --device-env overrides
 
 
 def read_env(path: str) -> dict:
@@ -123,6 +124,10 @@ def provision_device(kv: Kv, env: dict, sim_card_id: str):
 
 def main():
     parser = argparse.ArgumentParser(description="Write telemnyx backend records to KV.")
+    parser.add_argument("--device-env", default=None,
+                        help="Take DEVICE_ID, KEY_ID and DEVICE_SECRET from this file instead of"
+                        " .env, for a second board (e.g. board2.env). TELNYX_API_KEY still comes"
+                        " from .env. (Default: .env)")
     sub = parser.add_subparsers(dest="command", required=True)
 
     device = sub.add_parser("device", help="device/{DEVICE_ID}: KEY_ID, DEVICE_SECRET from .env.")
@@ -143,6 +148,14 @@ def main():
     args = parser.parse_args()
 
     env = read_env(ENV_PATH)
+    if args.device_env:
+        # all three come from the board's own file. never fall back to .env's: that's another
+        # board's identity, and writing its key under a new ID would share one secret.
+        device_env = read_env(args.device_env)
+        for name in DEVICE_FIELDS:
+            env.pop(name, None)
+            if device_env.get(name):
+                env[name] = device_env[name]
     kv = Kv(require(env, "TELNYX_API_KEY"), kv_namespace_id())
     device_id = require(env, "DEVICE_ID")
 

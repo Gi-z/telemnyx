@@ -27,7 +27,7 @@
         "name": "device",
         "label": "Device",
         "type": "custom",
-        "query": "esp32c6-01,sim-canary,sim-01,sim-02",
+        "query": "esp32c6-01,esp32c6-02,sim-canary,sim-01,sim-02",
         "current": {
           "text": "esp32c6-01",
           "value": "esp32c6-01"
@@ -37,6 +37,11 @@
             "text": "esp32c6-01",
             "value": "esp32c6-01",
             "selected": true
+          },
+          {
+            "text": "esp32c6-02",
+            "value": "esp32c6-02",
+            "selected": false
           },
           {
             "text": "sim-canary",
