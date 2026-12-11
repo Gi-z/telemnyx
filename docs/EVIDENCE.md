@@ -260,6 +260,15 @@ Board two is silent from the device side, not the SIM — the SIM is fine (enabl
 
 ---
 
+## SIM poller gap, 12-10 23:13 to 12-11 02:06 MST
+
+`bench/sim_poll.py` held its CSV open for the whole run. At 23:13 MST the file was replaced on disk (a git operation rewrote `bench/raw/cadence/sim_samples.csv`), and from then on the poller wrote to the old, unlinked file (`lsof`: inode 305133368, 255,695 B, against 305553221 on disk). Those rows are lost; the file couldn't be reopened by its ID.
+
+- The poller's console log has every change it saw in the gap: one, `62.913580 → 62.914153 MB` (+573 B), first seen at 00:55:20 MST. The restarted poller's first row has `updated_at` 07:55:08Z (00:55:08 MST) for it. So the gap holds only one of the usual small steps, and the A–D traffic still hadn't appeared at 02:06 MST.
+- Fix: the poller now opens the CSV for each row, so a replaced file is picked up at the next sample. Restarted at 02:06 MST.
+
+---
+
 ## CPU profile over USB-JTAG, fresh vs keep-alive (2026-12-11, 01:49–01:56 MST)
 
 On esp32c6-02, with no reflash: OpenOCD (ESP-IDF's `openocd-esp32` v0.12.0-esp32-20250422, `board/esp32c6-builtin.cfg`, bound to 02 by its USB serial) ran `profile <s>`, which halts the core, reads the PC and resumes, about 29 times a second. `tools/pc_profile.py` maps the logged PCs to functions from the app ELF and the C6 ROM ELF. Raw logs: `bench/raw/profile/`.

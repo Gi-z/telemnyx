@@ -89,49 +89,49 @@ def poll(key: str, sim_id: str, every_s: int, out_path: str):
     """
     if os.path.dirname(out_path):
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    new_file = not os.path.exists(out_path)
-
     last_consumed = None
-    with open(out_path, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
-        if new_file:
-            writer.writeheader()
-
-        while True:
-            now = datetime.now(timezone.utc)
-            try:
-                sim = api_get(key, f"/sim_cards/{sim_id}")["data"]
-            except (OSError, KeyError, ValueError) as e:
-                # URLError, timeouts and dropped connections are all OSError. keep polling: a missed sample is a gap in the CSV, not the end of the run.
-                print(f"{now.isoformat(timespec='seconds')} poll failed: {e}", flush=True)
-                if isinstance(e, urllib.error.HTTPError) and e.code == 401:
-                    key = read_api_key(ENV_PATH)  # the key was rotated: pick up the new one
-                time.sleep(every_s)
-                continue
-
-            consumed = sim.get("current_billing_period_consumed_data") or {}
-            amount = consumed.get("amount")
-            changed = last_consumed is not None and amount != last_consumed
-            row = {
-                "utc": now.isoformat(timespec="seconds"),
-                "unix_ms": int(now.timestamp() * 1000),
-                "status": (sim.get("status") or {}).get("value"),
-                "consumed": amount,
-                "unit": consumed.get("unit"),
-                "updated_at": sim.get("updated_at"),
-                "changed": "y" if changed else "n",
-            }
-            writer.writerow(row)
-            f.flush()
-
-            if last_consumed is None or changed:
-                print(
-                    f"{row['utc']} consumed={amount} {row['unit']} status={row['status']}"
-                    f"{' (changed)' if changed else ''}",
-                    flush=True,
-                )
-            last_consumed = amount
+    while True:
+        now = datetime.now(timezone.utc)
+        try:
+            sim = api_get(key, f"/sim_cards/{sim_id}")["data"]
+        except (OSError, KeyError, ValueError) as e:
+            # URLError, timeouts and dropped connections are all OSError. keep polling: a missed
+            # sample is a gap in the CSV, not the end of the run.
+            print(f"{now.isoformat(timespec='seconds')} poll failed: {e}", flush=True)
+            if isinstance(e, urllib.error.HTTPError) and e.code == 401:
+                key = read_api_key(ENV_PATH)  # the key was rotated: pick up the new one
             time.sleep(every_s)
+            continue
+
+        consumed = sim.get("current_billing_period_consumed_data") or {}
+        amount = consumed.get("amount")
+        changed = last_consumed is not None and amount != last_consumed
+        row = {
+            "utc": now.isoformat(timespec="seconds"),
+            "unix_ms": int(now.timestamp() * 1000),
+            "status": (sim.get("status") or {}).get("value"),
+            "consumed": amount,
+            "unit": consumed.get("unit"),
+            "updated_at": sim.get("updated_at"),
+            "changed": "y" if changed else "n",
+        }
+        # open per row, not once: if the file is replaced while polling (a git checkout or
+        # commit tool rewriting it), a long-held handle keeps writing to the old, unlinked file.
+        new_file = not os.path.exists(out_path)
+        with open(out_path, "a", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+            if new_file:
+                writer.writeheader()
+            writer.writerow(row)
+
+        if last_consumed is None or changed:
+            print(
+                f"{row['utc']} consumed={amount} {row['unit']} status={row['status']}"
+                f"{' (changed)' if changed else ''}",
+                flush=True,
+            )
+        last_consumed = amount
+        time.sleep(every_s)
 
 
 def main():
