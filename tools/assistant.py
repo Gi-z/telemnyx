@@ -58,14 +58,6 @@ problem. If a tool fails, say the device backend couldn't be reached."""
 GREETING = "Hi, this is the telemnyx device line. Which device would you like to check?"
 
 
-def fillers(what: str) -> list:
-    # spoken on a call while the query API answers (1.5-4 s), so the caller isn't left in silence
-    return [
-        {"type": "request_start", "content": f"One moment, checking {what}."},
-        {"type": "request_response_delayed", "content": "Still checking.", "timing_ms": 4000},
-    ]
-
-
 def tools(query_url: str) -> list:
     return [
         {
@@ -77,7 +69,6 @@ def tools(query_url: str) -> list:
                 "alert, delivery counters and SIM status.",
                 "url": f"{query_url}/metrics",
                 "method": "GET",
-                "messages": fillers("the devices"),
             },
         },
         {
@@ -89,7 +80,6 @@ def tools(query_url: str) -> list:
                 "and slower than get_fleet.",
                 "url": f"{query_url}/devices/{{device_id}}",
                 "method": "GET",
-                "messages": fillers("its history"),
                 "path_parameters": {
                     "type": "object",
                     "properties": {
@@ -144,9 +134,9 @@ def apply(key: str, query_url: str):
         "greeting": GREETING,
         "tools": tools(query_url),
         "telephony_settings": {"supports_unauthenticated_web_calls": True},
-        # messaging creates the assistant's messaging profile. US replies by SMS also need 10DLC
-        # registration (README §6).
-        "enabled_features": ["telephony", "messaging"],
+        # Not "messaging" or webhook filler messages: with both, a call went silent after the
+        # caller spoke (EVIDENCE). SMS replies also need 10DLC registration.
+        "enabled_features": ["telephony"],
     }
     existing = find(key)
     if existing:

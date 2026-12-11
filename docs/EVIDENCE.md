@@ -253,7 +253,8 @@ Board two is silent from the device side, not the SIM — the SIM is fine (enabl
 
 - The tool's `timeout_ms` was 10,000 at the tool level, so the cut-off after under 4 s isn't explained.
 - The query API takes 1.5–4 s per request, and `/devices/:id` sends about 10 KB (the 60-reading window) to the model.
-- Fixes in `tools/assistant.py`: filler speech when a tool call starts ("One moment, checking the devices.") and again after 4 s; and status questions now use `get_fleet` (`/metrics`, about 2.5 KB), keeping `get_device` for history.
+- Status questions now use `get_fleet` (`/metrics`, about 2.5 KB), keeping `get_device` for history.
+- I also added filler speech to both tools (`request_start` "One moment, checking the devices.", and `request_response_delayed` after 4 s) and turned on `messaging`. The next call (01:04 MST) went silent after the caller spoke. The conversation record holds only the greeting: no user turn and no tool call, and the query API got no request. I reverted both changes rather than guess which one did it; text chat worked again straight away.
 
 **SMS (00:58 and 01:01):** both texts arrived (the messaging detail records show `inbound received`). The second, after the number was put on the assistant's messaging profile, opened an `sms_chat` conversation. The assistant called `get_device` and the query API answered (08:01:43Z, 200, 2.8 s). But no reply text was stored and **no outbound message record exists**, so the reply never left Telnyx. The likely cause is US carrier rules: Telnyx says "US A2P messaging requires 10DLC registration" (developers.telnyx.com/llms.txt), and this number has no 10DLC campaign. Registration takes 1–7 business days, so SMS replies are out for the demo.
 

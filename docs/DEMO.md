@@ -22,7 +22,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 6. **SIM:** `python3 tools/sim_state.py status` → `status=enabled`.
 7. **Device line** (Telnyx AI Assistant, `tools/assistant.py`): the number is in your phone's contacts, not in the repo.
    - `python3 tools/assistant.py chat "Is esp32c6-01 ok?"` gives a current answer.
-   - Phone off silent, speakerphone works, and one test call done. Expect "One moment, checking the devices", then the answer 3–5 s later.
+   - Phone off silent, speakerphone works, and one test call done. Expect a pause of about 3–6 s after you ask; talk over it ("it's asking the query API now").
 8. **Windows open:**
    - (a) Grafana: `tools/grafana/run.sh`, then http://localhost:3000 (refreshes every 10 s; the Device picker switches between the board and the canary)
    - (b) `telnyx-edge logs telemnyx-ingest --tail`
