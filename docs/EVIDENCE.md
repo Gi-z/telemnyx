@@ -242,6 +242,23 @@ Board two is silent from the device side, not the SIM — the SIM is fine (enabl
 
 ---
 
+## The device line by phone and SMS (2026-12-11, 00:57–01:10 MST)
+
+**Phone call (00:57):** the assistant answered, mapped "ESP three two c six zero one" to `esp32c6-01`, and gave the right status. The caller noticed a long pause after saying the device name. The conversation record and the query API's invocation log show why:
+
+```
+[07:57:26.669Z] GET 200 3817.092109ms     first get_device; the assistant recorded "The request timed out."
+[07:57:27.884Z] GET 200 1785.896003ms     the retry, which it answered from
+```
+
+- The tool's `timeout_ms` was 10,000 at the tool level, so the cut-off after under 4 s isn't explained.
+- The query API takes 1.5–4 s per request, and `/devices/:id` sends about 10 KB (the 60-reading window) to the model.
+- Fixes in `tools/assistant.py`: filler speech when a tool call starts ("One moment, checking the devices.") and again after 4 s; and status questions now use `get_fleet` (`/metrics`, about 2.5 KB), keeping `get_device` for history.
+
+**SMS (00:58 and 01:01):** both texts arrived (the messaging detail records show `inbound received`). The second, after the number was put on the assistant's messaging profile, opened an `sms_chat` conversation. The assistant called `get_device` and the query API answered (08:01:43Z, 200, 2.8 s). But no reply text was stored and **no outbound message record exists**, so the reply never left Telnyx. The likely cause is US carrier rules: Telnyx says "US A2P messaging requires 10DLC registration" (developers.telnyx.com/llms.txt), and this number has no 10DLC campaign. Registration takes 1–7 business days, so SMS replies are out for the demo.
+
+---
+
 ## The `@telnyx/opencode` install line (2026-12-09)
 
 The npm page for `@telnyx/opencode` 0.1.6 ([friction-opencode-npm-install-line.png](evidence/friction-opencode-npm-install-line.png))

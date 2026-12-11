@@ -33,8 +33,9 @@ HTTP_TIMEOUT = 60  # s; chat waits for the model and its tool calls
 INSTRUCTIONS = """You answer questions about telemnyx IoT devices: small boards with a temperature,
 humidity and pressure sensor and a motion sensor, reporting over a Telnyx cellular SIM.
 
-Always call a tool before answering; never guess or reuse an old answer. Use get_fleet for "how
-is everything" or when you don't know the device id. Use get_device for one device. Device ids
+Always call a tool before answering; never guess or reuse an old answer. Use get_fleet for any
+question about status, the latest reading, alerts or the SIM, even for one device: it is smaller
+and faster. Use get_device only for history or trends ("has it been warming up?"). Device ids
 are lowercase, like esp32c6-01, esp32c6-02 or sim-canary; a caller saying "board one" or
 "E S P one" means esp32c6-01, and "board two" means esp32c6-02.
 
@@ -57,6 +58,14 @@ problem. If a tool fails, say the device backend couldn't be reached."""
 GREETING = "Hi, this is the telemnyx device line. Which device would you like to check?"
 
 
+def fillers(what: str) -> list:
+    # spoken on a call while the query API answers (1.5-4 s), so the caller isn't left in silence
+    return [
+        {"type": "request_start", "content": f"One moment, checking {what}."},
+        {"type": "request_response_delayed", "content": "Still checking.", "timing_ms": 4000},
+    ]
+
+
 def tools(query_url: str) -> list:
     return [
         {
@@ -68,6 +77,7 @@ def tools(query_url: str) -> list:
                 "alert, delivery counters and SIM status.",
                 "url": f"{query_url}/metrics",
                 "method": "GET",
+                "messages": fillers("the devices"),
             },
         },
         {
@@ -75,10 +85,11 @@ def tools(query_url: str) -> list:
             "timeout_ms": 10000,
             "webhook": {
                 "name": "get_device",
-                "description": "One device's health, latest reading, alert, SIM status and "
-                "its last 60 readings.",
+                "description": "One device's last 60 readings, for history and trends. Larger "
+                "and slower than get_fleet.",
                 "url": f"{query_url}/devices/{{device_id}}",
                 "method": "GET",
+                "messages": fillers("its history"),
                 "path_parameters": {
                     "type": "object",
                     "properties": {

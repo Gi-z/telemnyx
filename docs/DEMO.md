@@ -22,7 +22,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 6. **SIM:** `python3 tools/sim_state.py status` → `status=enabled`.
 7. **Device line** (Telnyx AI Assistant, `tools/assistant.py`): the number is in your phone's contacts, not in the repo.
    - `python3 tools/assistant.py chat "Is esp32c6-01 ok?"` gives a current answer.
-   - Phone off silent, speakerphone works, and one test call and one test text done.
+   - Phone off silent, speakerphone works, and one test call done. Expect "One moment, checking the devices", then the answer 3–5 s later.
 8. **Windows open:**
    - (a) Grafana: `tools/grafana/run.sh`, then http://localhost:3000 (refreshes every 10 s; the Device picker switches between the board and the canary)
    - (b) `telnyx-edge logs telemnyx-ingest --tail`
@@ -41,9 +41,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 | 5b | While the board is `silent`, call the device line on speakerphone: "Why isn't board one reporting?" | It calls `get_device` and says the SIM is the problem (`sim_problem`, SIM disabled), not the board. Then re-enable the SIM: `python3 tools/sim_state.py enable` | 1 min |
 | 6 | `python3 backend/tools/provision.py alerts --temp-high 30` | The next board reading flips the alert with no redeploy (KV config). Put it back to 33 | 1 min |
 
-| 7 | Text the device line: "How is the fleet doing?" | The same assistant answers by SMS from `/metrics`: devices OK, silent, alerting | 30 s |
-
-**If the call or text fails:** `python3 tools/assistant.py chat "Why isn't board one reporting?"` on screen gives the same answer by text.
+**If the call fails:** `python3 tools/assistant.py chat "Why isn't board one reporting?"` on screen gives the same answer by text.
 
 **Fallback if steps 4 or 5 run long:** `python3 simulator/sim.py run --device sim-01 --mode reorder --assert` shows duplicates, out-of-order and gaps handled, with PASS lines.
 
@@ -83,6 +81,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
   - SIM status is already cached in KV for 60 s. At scale, use SIM data-usage notifications instead of polling.
   - See ARCHITECTURE.
 - **Every 5 s instead of 60 s?** 12× the readings. With keep-alive, bytes scale nearly linearly with the reading count, plus whatever the carrier and NAT idle timers add. Cost is in BENCHMARK.md's projection table. On battery, the radio never sleeps, since the Wi-Fi to the hotspot stays associated. A real deployment would batch several readings per POST, which the firmware already supports (up to 20).
+- **"Can I text it?"** Texts reach the assistant and it fetches the data, but its reply never left. US texts from a local number need 10DLC registration, which takes 1–7 business days. See EVIDENCE.
 - **"Your delivery numbers don't match mine" (Reddit):** ask for their raw data and harness config. Rerun ours from `bench/configs/` and compare environments: RAT, signal, interval, connection mode, the SIM counter's delay. Publish both sets of raw data, and change the methodology if theirs exposes a flaw.
 
 ## After

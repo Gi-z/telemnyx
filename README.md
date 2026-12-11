@@ -280,7 +280,7 @@ python3 tools/assistant.py show                       # its id, tools, and the T
 ```
 Yes, esp32c6-01 is OK — it reported 6 seconds ago with a temperature of 32.5 Celsius and no active alert. Humidity is 15 percent.
 ```
-To call it, point a Telnyx number with voice at the TeXML app that `show` prints (the assistant creates it). To text it, put the number on the messaging profile `show` prints. Replies by SMS to US phones also need 10DLC registration (Telnyx: "US A2P messaging requires 10DLC registration"). Costs (telnyx.com/pricing, 2026-12-11): a US local number is $1 up front and $1/month; Voice AI is $0.05/min. Text chat bills only the model's inference.
+To call it, point a Telnyx number with voice at the TeXML app that `show` prints (the assistant creates it). To text it, put the number on the messaging profile `show` prints. Replies by SMS to US phones also need 10DLC registration (Telnyx: "US A2P messaging requires 10DLC registration"). Without it, texts arrive and the assistant fetches the data, but no reply is sent (EVIDENCE). Costs (telnyx.com/pricing, 2026-12-11): a US local number is $1 up front and $1/month; Voice AI is $0.05/min. Text chat bills only the model's inference.
 
 ### Readings queued on the device
 
