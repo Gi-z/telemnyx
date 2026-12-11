@@ -210,7 +210,7 @@ Provision:
     Wrote device/sim-canary: {"sim_card_id": "", "keys": {"k1": "<64 hex chars>"}, "active_kid": "k1"}
     keys.json holds 3 sim device key(s).
 
-Run a mode with the end-to-end check:
+Run a mode with the end-to-end check (the simulator prints UTC: 02:39Z–02:43Z on 12-10 below is 19:39–19:43 MST on 12-09):
 
     $ python3 simulator/sim.py run --device sim-01 --mode dup --assert
     2026-12-10T02:39:30Z sim-01 mode=dup start_seq=11 boot=1 requests=3 assert=on

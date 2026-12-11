@@ -32,7 +32,7 @@ the live backend (summarized in NOTES.md).
 
 Git: 5 commits, all ending with "(OpenCode, Qwen3.8-27B)". **Not pushed.**
 
-## 2. State of the world at handoff time (2026-12-10 ~03:00Z)
+## 2. State of the world at handoff time (2026-12-09 ~20:00 MST)
 
 Backend KV: `device/sim-canary` provisioned; `device/sim-01` and `device/sim-02` removed.
 Actor state (outlives the KV records — this was verified live, not assumed):

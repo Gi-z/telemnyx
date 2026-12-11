@@ -32,7 +32,7 @@ review (2026-12-09) and the live-run summaries (past in after each `run --assert
 
 ## Live-run summaries
 
-## Live-run summaries (2026-12-10 UTC, against the live Telnyx backend)
+## Live-run summaries (2026-12-09 evening MST, against the live Telnyx backend)
 
 All `run --mode … --assert` (handoff Done #2). Devices: sim-01 (modes) and sim-02 (burst,
 kept never-run for a clean lag buffer).
@@ -49,7 +49,7 @@ kept never-run for a clean lag buffer).
 | `too_old` (seq = highest-1025) | 5/5 | rejected +1, reason `too_old`, others +0 |
 | `burst` (5 min @ 60 s, never-run sim-02) | 5/5 | accepted +5; info: lag p95 = 300797 ms (~300 s + uplink RTT) |
 
-Sample output (`run --device sim-01 --mode gap --assert`):
+Sample output (`run --device sim-01 --mode gap --assert`; the simulator prints UTC, so 02:40Z on 12-10 is 19:40 MST on 12-09):
 
     2026-12-10T02:40:05Z sim-01 mode=gap start_seq=51 boot=1 requests=2 assert=on
     2026-12-10T02:40:06Z sim-01 seq 54..54 200 rtt=926 ms accepted=1 late=0 duplicate=0 rejected=0

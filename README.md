@@ -168,6 +168,7 @@ telnyx-edge logs telemnyx-ingest --since 5m
 python3 simulator/sim.py provision --device sim-01
 python3 simulator/sim.py run --device sim-01 --mode dup --assert
 ```
+The simulator prints UTC (02:39Z on 12-10 is 19:39 MST on 12-09):
 ```
 2026-12-10T02:39:31Z sim-01 seq 11..15 200 rtt=921 ms accepted=5 late=0 duplicate=0 rejected=0
 2026-12-10T02:39:32Z sim-01 seq 16..20 200 rtt=1005 ms accepted=5 late=0 duplicate=0 rejected=0

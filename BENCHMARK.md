@@ -67,37 +67,37 @@
 >
 > A small chart of the counter over time would help. Data: `bench/raw/cadence/sim_samples.csv`.
 
-**Facts** (all times UTC, 2026-12-10; poller every 30 s):
+**Facts** (all times MST; poller every 30 s):
 - **Resolution:** 6 decimal places of MB, so 1 byte if MB = 10⁶ B. Telnyx doesn't say whether MB means 10⁶ or 2²⁰ bytes; `analyze.py` assumes 10⁶.
-- **The board posted through the hotspot on the evening of 12-09, but the counter barely moved that evening.** From 01:10 to 02:57 it moved once: +573 B at 01:32. The board's own body bytes in that window were tens of KB.
-- **Board off overnight (run 0, 04:31–14:31):** small steps every 1–2 hours.
+- **The board posted through the hotspot on the evening of 12-09, but the counter barely moved that evening.** From 18:10 to 19:57 it moved once: +573 B at 18:32. The board's own body bytes in that window were tens of KB.
+- **Board off overnight (run 0, 12-09 21:31 to 12-10 07:31):** small steps every 1–2 hours.
 
   | `updated_at` | Change |
   |---|---|
-  | 01:32 | +573 B |
-  | 03:33 | +573 B |
-  | 05:33 / 05:34 / 05:35 | +509 / +656 / +573 B |
-  | 07:37 | +573 B |
-  | 09:39 | +573 B |
-  | 11:41 | +573 B |
-  | 13:43 | +2,245 B |
-  | 15:45 | +573 B |
-  | 17:47 | +573 B |
-  | 19:49 | +573 B |
-  | 21:50 | +573 B |
+  | 12-09 18:32 | +573 B |
+  | 12-09 20:33 | +573 B |
+  | 12-09 22:33 / 22:34 / 22:35 | +509 / +656 / +573 B |
+  | 12-10 00:37 | +573 B |
+  | 12-10 02:39 | +573 B |
+  | 12-10 04:41 | +573 B |
+  | 12-10 06:43 | +2,245 B |
+  | 12-10 08:45 | +573 B |
+  | 12-10 10:47 | +573 B |
+  | 12-10 12:49 | +573 B |
+  | 12-10 14:50 | +573 B |
 
   - The +573 B step repeats almost exactly. `TODO(you)`: one plausible explanation is a periodic session or keep-alive event on the iPhone's data line, but we haven't verified it.
-- **The lump:** at **12:44 (05:44 MST) the counter jumped +2,338,328 B (+2.34 MB) in one update**, while the board had been off since 04:31. That is the previous evening's board traffic arriving roughly 10–12 hours late.
+- **The lump:** at **05:44 on 12-10 the counter jumped +2,338,328 B (+2.34 MB) in one update**, while the board had been off since 21:31 the evening before. That is the previous evening's board traffic arriving roughly 10–12 hours late.
   - For comparison, the iPhone's hotspot counter for "espressif" showed 1.49 MB by then.
   - `TODO(you)`: what you make of 2.34 vs 1.49 MB. Candidates:
     - the iPhone's own traffic in the same period;
     - TLS/TCP overhead the hotspot counter doesn't count;
     - the hotspot counter's rounding or reset point.
 - **The run 0 window contains the lump**, so run 0 can't serve as the idle baseline as-is. The usable baseline is the small steps: about 573 B every ~2 h, roughly 7 KB/day.
-- **A second, much bigger lump that wasn't the board:** at **00:44:09 on 12-11 (17:44 MST on 12-10), +50,230,752 B (+50.2 MB) in one update**, during run A.
+- **A second, much bigger lump that wasn't the board:** at **17:44:09 on 12-10, +50,230,752 B (+50.2 MB) in one update**, during run A.
   - The board's hotspot counter moved only 1.51 → 2.38 MB in the whole of run A.
   - The laptop wasn't on the hotspot.
-  - Before and after, the counter only made its usual +573 B steps (23:52, 01:53).
+  - Before and after, the counter only made its usual +573 B steps (16:52, 18:53).
 - **The iPhone's own count** (Settings → Cellular, 20:29 MST on 12-10):
   - **144 MB** in the current period, all of it roaming, so all over the Telnyx eSIM.
   - **System Services 140 MB.** All apps together came to under 2 MB.
@@ -136,13 +136,13 @@ python3 bench/analyze.py --run A --serial thursday-soak.log --telnyx-tiers   # o
 - The run only starts when a reading arrives carrying the new `cfg_ver`, so the change is confirmed before measuring starts.
 - Output goes to `bench/raw/<run>/`: `meta.json`, `sim_samples.csv`, `device_snapshots.jsonl` and, from `analyze.py`, `device_posts.jsonl` and `results.json`. All raw data is committed.
 
-| Run | Interval | Connection | Planned | Actual start → end (UTC) |
+| Run | Interval | Connection | Planned | Actual start → end (MST) |
 |---|---|---|---|---|
-| 0 | board off | baseline | 10 h | 04:31 → 14:31 (contains the lump, §4) |
-| A | 60 s | 0 (fresh) | 90 min | 12-10 23:45 → 12-11 01:15 (16:45 → 18:15 MST) |
-| B | 60 s | 1 (keep-alive) | 90 min | 12-11 01:32 → 03:02 |
-| C | 10 s | 1 (keep-alive) | 45 min | 12-11 03:28 → 04:13 |
-| D | 10 s | 0 (fresh) | 45 min | 12-11 05:21 → 06:06 (restarted; see below) |
+| 0 | board off | baseline | 10 h | 12-09 21:31 → 12-10 07:31 (contains the lump, §4) |
+| A | 60 s | 0 (fresh) | 90 min | 12-10 16:45 → 18:15 |
+| B | 60 s | 1 (keep-alive) | 90 min | 12-10 18:32 → 20:02 |
+| C | 10 s | 1 (keep-alive) | 45 min | 12-10 20:28 → 21:13 |
+| D | 10 s | 0 (fresh) | 45 min | 12-10 22:21 → 23:06 (restarted; see below) |
 
 - Runs were cut from the planned 2 h / 1 h to fit before the feature freeze.
 - **Bytes per reading = the hotspot counter's change over the run ÷ readings sent** (`analyze.py`). Readings sent includes any the backend rejected, because they still went over the air. iOS rounds the counter to 0.01 MB, so each run's total is ±10 KB (±0.04–0.11 KB per reading). The SIM counter is only a cross-check (§4).
@@ -193,7 +193,7 @@ Derived (no interpretation added):
 - **Fresh at 60 s vs 10 s, per POST:** 8,131 vs 7,782 B. A's higher per-reading figure mostly comes from its retries (1.14 POSTs per reading).
 - **RTT p50:** fresh 3.4–3.7 s, keep-alive 1.7–1.9 s.
 
-Calibration: hotspot total for A–D = 3.65 MB; body total = 253 KB (ratio 14.5). SIM counter for the same window = `TODO(Friday morning)`: it hadn't caught up at 06:12Z (last update 05:54:22Z). It's expected to show about 3.65 MB plus the phone's own traffic; run A's window already holds the phone's 50.2 MB lump (§4).
+Calibration: hotspot total for A–D = 3.65 MB; body total = 253 KB (ratio 14.5). SIM counter for the same window = `TODO(Friday morning)`: it hadn't caught up at 23:12 MST on 12-10 (last update 22:54:22 MST). It's expected to show about 3.65 MB plus the phone's own traffic; run A's window already holds the phone's 50.2 MB lump (§4).
 
 ## 7. Cost per device per month
 

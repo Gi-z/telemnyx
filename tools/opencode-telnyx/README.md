@@ -17,7 +17,7 @@ opencode auth login telnyx      # paste a Telnyx API key at the prompt
 opencode run --model telnyx/Qwen/Qwen3.8-27B "Reply with exactly: OK"
 ```
 
-Checked on 2026-12-09 (04:28Z) with the global copy moved aside. OpenCode's log showed `loading plugin id=/Users/giz/esp/telemnyx/.opencode/plugins/telnyx entrypoint=…/tools/opencode-telnyx/index.ts`, and `Qwen/Qwen3.8-27B` answered `OK.` through the `telnyx` provider. It also works with a global copy installed alongside.
+Checked on 2026-12-08 (21:28 MST) with the global copy moved aside. OpenCode's log showed `loading plugin id=/Users/giz/esp/telemnyx/.opencode/plugins/telnyx entrypoint=…/tools/opencode-telnyx/index.ts`, and `Qwen/Qwen3.8-27B` answered `OK.` through the `telnyx` provider. It also works with a global copy installed alongside.
 
 To use it outside this repo, copy it into the global config:
 

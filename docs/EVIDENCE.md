@@ -5,7 +5,7 @@ except where marked.
 
 ---
 
-## M0 — data path over Telnyx (2026-12-09 UTC)
+## M0 — data path over Telnyx (2026-12-08, 21:39 MST)
 
 Firmware `e42d335`, ESP-IDF 5.4.2, ESP32-C6 → iPhone Personal Hotspot → Telnyx IoT eSIM (LTE).
 The iPhone had Wi-Fi off, so its only uplink was the Telnyx SIM.
@@ -31,7 +31,7 @@ What it shows:
   what `conn_mode` 0 vs 1 in the benchmark measures.
 - **Stack:** the main task's peak use was ~2.5 KB of 10 KB during TLS (mbedTLS buffers are on the heap).
   This sizes `uplink_task` in M1.
-- The "London" wording is inherited. The clock is set to `GMT0`, so the time shown is UTC.
+- The "London" wording is inherited. The board's clock is set to `GMT0`, so the time printed is UTC: 04:39:46 UTC on 12-09 is **21:39:46 MST on 12-08**.
 
 **SIM counter** (iPhone Settings > Cellular, Telnyx eSIM line):
 
@@ -54,15 +54,15 @@ What it shows:
 
 ---
 
-## Per-client hotspot counter: one boot = 14.7 KB (2026-12-09 UTC)
+## Per-client hotspot counter: one boot = 14.7 KB (2026-12-08, 22:00 MST)
 
 iOS lists Personal Hotspot usage **per connected client**; the board appears as `espressif`. Unlike the SIM
 total above, this counter excludes the iPhone's own background traffic.
 
 | | `espressif` client |
 |---|---|
-| before ([m1-hotspot-client-before.png](evidence/m1-hotspot-client-before.png), 9:59) | 45.5 KB |
-| after one boot ([m1-hotspot-client-after.png](evidence/m1-hotspot-client-after.png), 10:00) | 60.2 KB |
+| before ([m1-hotspot-client-before.png](evidence/m1-hotspot-client-before.png), 21:59 MST) | 45.5 KB |
+| after one boot ([m1-hotspot-client-after.png](evidence/m1-hotspot-client-after.png), 22:00 MST) | 60.2 KB |
 | **one boot** | **14.7 KB** |
 
 That boot did DHCP, SNTP, DNS, and two full HTTPS requests (ipinfo GET, httpbin POST), each with its own TLS
@@ -94,7 +94,7 @@ logs only for the duration of `i2c_bus_create()`.
 
 ---
 
-## M3: radio environment at the start of benchmark run 0 (2026-12-10 03:13 UTC)
+## M3: radio environment at the start of benchmark run 0 (2026-12-09, 20:13 MST)
 
 iOS Field Test Mode (20:13 MST, 12-09) and the Personal Hotspot client list (20:12 MST). **The TAC,
 cell ID and phone number are blacked out**; nothing else is edited.
@@ -112,7 +112,7 @@ What it shows:
 
 ---
 
-## M3: the SIM counter, the runs, and the iPhone's own traffic (2026-12-10/11 UTC)
+## M3: the SIM counter, the runs, and the iPhone's own traffic (2026-12-10 MST)
 
 **Telnyx portal, Data usage** ([m3-telnyx-portal-data-usage-2026-12-10.png](evidence/m3-telnyx-portal-data-usage-2026-12-10.png)),
 covering Dec 3–9:
@@ -132,6 +132,8 @@ covering Dec 3–9:
 2026-12-11T01:32:44+00:00 Board applied cfg_ver=4. highest_seq=4319
 2026-12-11T01:54:09+00:00 SIM counter moved: 62.910736 -> 62.911309 MB
 ```
+
+`run.py` prints UTC, as in the screenshot. The same times in MST, all on 12-10: 05:44:09, 16:45:46, 16:45:46, 17:44:44, 18:32:44, 18:54:09.
 
 | Run | Hotspot `espressif` start → end | Field Test at start (RSRP/RSRQ/band) |
 |---|---|---|
@@ -160,8 +162,8 @@ covering Dec 3–9:
 
 What it shows:
 
-- **The SIM counter arrives in lumps, hours late.** With the board off overnight it moved +573 B about every 2 h. Then +2.34 MB arrived at 12:44 UTC, about 10–12 h after the board traffic that caused it.
-- **The +50.2 MB jump at 00:44 UTC on 12-11 was not the board.**
+- **The SIM counter arrives in lumps, hours late.** With the board off overnight it moved +573 B about every 2 h. Then +2.34 MB arrived at 05:44 MST on 12-10, about 10–12 h after the board traffic that caused it.
+- **The +50.2 MB jump at 17:44 MST on 12-10 was not the board.**
   - The board's own hotspot counter moved 0.87 MB in the whole of run A.
   - The laptop wasn't on the hotspot.
   - The phone itself had used 140 MB on System Services, mostly "Messaging Services".
