@@ -65,11 +65,13 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
    - The Actor is one per device. It holds the seq window, alert state, counters and lag; its single-threaded turns make the read-modify-write safe; its alarm is the watchdog.
    - KV holds what changes without a deploy, or is shared: the device registry (key, `sim_card_id`), alert thresholds, per-device remote config, and the SIM-status cache.
 5. **Benchmark** (BENCHMARK.md): the question, the method, the result. The biggest threat to validity: the SIM counter lags about 10–12 h and lands in lumps, so per-run attribution comes from device-side bytes calibrated against the SIM total.
-6. **Hardest bug** (docs/FIRMWARE-GATE.md, soak attempt 2):
-   - Signal: the soak crashed at 121 s with `assert failed: http_on_body esp_http_client.c:315`, and the backtrace went through `esp_http_client_fetch_headers` on a reused connection.
-   - Cause: `esp_http_client_flush_response()` leaves a stale `raw_len`, so the next response on that connection is cached out of sync. httpbin's large echoes triggered it.
-   - Fix: our own drain loop. The 2-hour soak then passed.
-   - Follow-on: the Edge function's chunked replies made the same read path log TLS errors twice per POST (`../logs/backend-first.log`). Fixed by sending a Content-Length.
+6. **Hardest bug: keeping the connection open crashed the board.**
+   - **What happened:** the board reuses one HTTPS connection for every POST, which is where BENCHMARK's 74–81% data saving comes from. In the first 2-hour test it crashed after 2 minutes, inside ESP-IDF's own HTTP client.
+   - **Why:** after each reply, the board threw away the part it didn't need. The ESP-IDF function that does that leaves a byte count behind. The next reply on the same connection was then read out of step, and the client asserted. Large replies made it happen sooner.
+   - **Fix:** we read and discard the rest of each reply ourselves, which keeps the count right. If that fails, the board closes the connection instead of reusing a broken one.
+   - **Result:** the next 2-hour test passed, through 29 Wi-Fi drops (airplane mode and hotspot rejoins), with no repeated or missing readings.
+   - **The lesson:** keep-alive is the biggest saving in the project, and it was also the riskiest. It saves data only if the connection really is reusable.
+   - Details: docs/FIRMWARE-GATE.md, soak attempts 2 and 3 (`assert failed: http_on_body esp_http_client.c:315`; the ESP-IDF call is `esp_http_client_flush_response()`, and our fix is `drain_response()` in `uplink.c`). A smaller follow-on: the Edge function's chunked replies made the same code log TLS errors on every POST, fixed by sending a `Content-Length`.
 7. **OpenCode:**
    - `opencode.json` and `.opencode/plugins/telnyx` (our port: the npm plugin fails on v2, see FRICTION).
    - The simulator was built on Qwen3.8-27B through Telnyx.
