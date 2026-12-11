@@ -91,3 +91,126 @@ was pinned back to its original exact version (still right: versions shouldn't d
 logs the same line. On IDF ≥ 5.3 both versions first ask the new `i2c_master` driver for an existing bus,
 and that lookup logs an error when there isn't one. It's harmless. The firmware now hides `i2c.master`
 logs only for the duration of `i2c_bus_create()`.
+
+---
+
+## M3: radio environment at the start of benchmark run 0 (2026-12-10 03:13 UTC)
+
+iOS Field Test Mode (20:13 MST, 12-09) and the Personal Hotspot client list (20:12 MST). **The TAC,
+cell ID and phone number are blacked out**; nothing else is edited.
+
+| | Value |
+|---|---|
+| Field Test ([m3-field-test-2026-12-09-redacted.png](evidence/m3-field-test-2026-12-09-redacted.png)) | LTE, PLMN 310 410 (AT&T; the screen labels it "TIM"), band B66 at 10 MHz, EARFCN 66986, PCI 324, RSRP −98 dBm, RSRQ −15 dB, SNR 12.4. Other bands: B2 20 MHz, B14 10 MHz, B66 15 MHz |
+| Hotspot client ([m3-hotspot-espressif-2026-12-09.png](evidence/m3-hotspot-espressif-2026-12-09.png)) | `espressif` 1.49 MB, last seen 4 minutes earlier (board just switched off) |
+
+What it shows:
+
+- The radio conditions behind the benchmark. The same values are in `bench/raw/0/environment.json`.
+  Each run's start RSRP/RSRQ/band is in its `meta.json`.
+- The starting point of the per-client hotspot counter that the runs read.
+
+---
+
+## M3: the SIM counter, the runs, and the iPhone's own traffic (2026-12-10/11 UTC)
+
+**Telnyx portal, Data usage** ([m3-telnyx-portal-data-usage-2026-12-10.png](evidence/m3-telnyx-portal-data-usage-2026-12-10.png)),
+covering Dec 3–9:
+
+| Data used | Daily average | Data spend | Busiest day | Network |
+|---|---|---|---|---|
+| 9.48 MB | 1.35 MB | $0.71 | Dec 9, 9.37 MB | AT&T, 100% |
+
+**`bench/run.py` output for runs 0, A, B and the start of C**
+([m3-bench-runs-terminal-2026-12-10.png](evidence/m3-bench-runs-terminal-2026-12-10.png)):
+
+```
+2026-12-10T12:44:09+00:00 SIM counter moved: 10.336546 -> 12.674874 MB      (run 0, board off)
+2026-12-10T23:45:46+00:00 Board applied cfg_ver=3. highest_seq=4207
+2026-12-10T23:45:46+00:00 Run A started. Ends in 90 min.
+2026-12-11T00:44:44+00:00 SIM counter moved: 12.679984 -> 62.910736 MB
+2026-12-11T01:32:44+00:00 Board applied cfg_ver=4. highest_seq=4319
+2026-12-11T01:54:09+00:00 SIM counter moved: 62.910736 -> 62.911309 MB
+```
+
+| Run | Hotspot `espressif` start → end | Field Test at start (RSRP/RSRQ/band) |
+|---|---|---|
+| 0 (board off) | 1.498 MB → 1.49 MB | −98/−14/B66 |
+| A (60 s, new connection per POST) | 1.51 MB → 2.38 MB | −96/−12/B66 |
+| B (60 s, keep-alive) | 2.38 MB → 2.61 MB | −107/−13/B66 |
+| C (10 s, keep-alive) | 2.61 MB → (in `bench/raw/C/meta.json`) | −103/−12/B66 |
+
+**iPhone, Settings → Cellular**, 20:29 and 20:35 MST on 12-10
+([m3-iphone-cellular-usage-2026-12-10.png](evidence/m3-iphone-cellular-usage-2026-12-10.png),
+[m3-iphone-system-services-2026-12-10.png](evidence/m3-iphone-system-services-2026-12-10.png)):
+
+- **Current period:** 144 MB, all of it roaming, so all over the Telnyx eSIM.
+- **System Services:** 140 MB. Every app together comes to under 2 MB: News 1.46 MB, Stocks 145 KB, Weather 55.5 KB and so on.
+- **The System Services breakdown:**
+
+| Service | Used |
+|---|---|
+| Messaging Services | 82.9 MB |
+| Security Services | 25.5 MB |
+| User Education | 8.05 MB |
+| DNS Services | 7.75 MB |
+| General | 3.16 MB |
+| Software Updates | 2.45 MB |
+| Networking, Mapping, AI/ML, Media, Time & Location, Apple Account, Diagnostics, Push | each under 1.6 MB |
+
+What it shows:
+
+- **The SIM counter arrives in lumps, hours late.** With the board off overnight it moved +573 B about every 2 h. Then +2.34 MB arrived at 12:44 UTC, about 10–12 h after the board traffic that caused it.
+- **The +50.2 MB jump at 00:44 UTC on 12-11 was not the board.**
+  - The board's own hotspot counter moved 0.87 MB in the whole of run A.
+  - The laptop wasn't on the hotspot.
+  - The phone itself had used 140 MB on System Services, mostly "Messaging Services".
+  - The phone has no Apple ID and iMessage was never set up, so what Messaging Services is doing is unknown.
+- **So the SIM counter can't separate a device from the phone sharing its SIM.** Each run's real bytes come from the per-client hotspot counter. The SIM group's data limit was raised from 200 MB to 512 MB that evening.
+- **The portal's spend works out to $0.075/MB**, consistent with Tier 1 pay-as-you-go ($0.078/MB) below.
+
+---
+
+## Telnyx IoT data pricing, as published (read 2026-12-10)
+
+From [telnyx.com/pricing/iot-data-plans](https://telnyx.com/pricing/iot-data-plans), "Data Usage in United
+States - Zone 1", pay as you go:
+
+| Tier | Volume | Price |
+|---|---|---|
+| 1 | up to 100 MB | $0.0780 per MB |
+| 2 | 100 MB – 500 MB | $0.0390 per MB |
+| 3 | 500 MB – 2 GB | $0.0195 per MB |
+| 4 | 2 GB – 5 GB | $0.0150 per MB |
+| 5 | 5 GB+ | (not captured) |
+
+This is the source of the cost figures in BENCHMARK.md §7.
+
+---
+
+## The `@telnyx/opencode` install line (2026-12-09)
+
+The npm page for `@telnyx/opencode` 0.1.6 ([friction-opencode-npm-install-line.png](evidence/friction-opencode-npm-install-line.png))
+gives the install command as `opencode plugin @telnyx/opencode`, which is missing the `add` subcommand. The
+working command is `opencode plugin add @telnyx/opencode`. See FRICTION.md.
+
+---
+
+## The board stopped posting while its serial capture was closed (2026-12-10, 21:56 MST)
+
+The last lines of the capture (`thursday-soak.log`, which isn't committed) during benchmark run D (10 s, new
+connection per POST):
+
+```
+I (2984553) uplink: POST done. seq=5008-5008 count=1 mode=0 hs=y rtt_ms=3380 status=200 tx_body=229 rx_body=102
+I (2984554) uplink: Batch result. accepted=1 late=0 duplicate=0 rejected=0 kept=0 alert=y
+I (2987918) telemnyx_pir: PIR motion. motion_count=1 immediate=y
+I (2987971) telemnyx: Reading stored. seq=5009 trigger=motion ts_synced=true temp_c=33.45 rh_pct=14.5 pressure_hpa=838.7 motion_count=1 queue_depth=0
+I (2988910) esp-x509-crt-bundle: Certificate validated
+```
+
+- The backend received seq 5009, then nothing more. At 22:07 the query API showed `highest_seq 5009, last_seen_s 668`.
+- The board's LEDs were still running.
+- The capture file was last written at 21:56, the same moment the readings stopped.
+- **Hypothesis, unconfirmed:** with the console on the USB port, log writes block when no host is reading, so every task that logs stalls. The board was reset at about 22:10 before this could be tested with `idf.py monitor --no-reset`.
+- Run D was restarted from scratch at 22:21. The partial run is kept in `bench/raw/D-aborted/`.
