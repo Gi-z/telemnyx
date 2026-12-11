@@ -1,5 +1,6 @@
 # The telemnyx query API as a Grafana data source (Infinity plugin, JSON over HTTPS).
-# Public, read-only endpoints: no credentials here.
+# Public, read-only endpoints: no credentials here. The dashboard queries the local cache
+# (cache_proxy.py on 127.0.0.1:3001), which reads the public API.
 apiVersion: 1
 datasources:
   - name: telemnyx
@@ -9,4 +10,5 @@ datasources:
     isDefault: true
     jsonData:
       allowedHosts:
+        - http://127.0.0.1:3001
         - https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com

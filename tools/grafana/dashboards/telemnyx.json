@@ -97,7 +97,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -229,7 +229,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -356,7 +356,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -491,7 +491,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -624,7 +624,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -712,7 +712,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -783,7 +783,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -855,7 +855,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -942,7 +942,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -1036,7 +1036,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -1133,7 +1133,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/devices/${device}",
+          "url": "http://127.0.0.1:3001/devices/${device}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -1212,7 +1212,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com/metrics",
+          "url": "http://127.0.0.1:3001/metrics",
           "url_options": {
             "method": "GET",
             "data": ""

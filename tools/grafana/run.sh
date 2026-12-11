@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs a local Grafana with the telemnyx dashboard: http://localhost:3000 (no login needed to view;
+# Runs a local Grafana and its read cache (cache_proxy.py) with the telemnyx dashboard: http://localhost:3000 (no login needed to view;
 # admin/admin to edit). Needs Grafana (brew install grafana). Installs the Infinity plugin on the
 # first run. Everything Grafana writes goes to tools/grafana/.data/, which is git-ignored.
 set -euo pipefail
@@ -15,8 +15,13 @@ if [ ! -d "$DATA/plugins/yesoreyeram-infinity-datasource" ]; then
         plugins install yesoreyeram-infinity-datasource "$INFINITY_VERSION"
 fi
 
+# the local read cache the dashboard queries (see cache_proxy.py); stopped with Grafana.
+python3 "$HERE/cache_proxy.py" > "$DATA/cache_proxy.log" 2>&1 &
+CACHE_PID=$!
+trap 'kill "$CACHE_PID" 2>/dev/null' EXIT INT TERM
+
 export TELEMNYX_GRAFANA="$HERE"
-exec "$GRAFANA_BIN" server --homepath "$GRAFANA_HOME" \
+"$GRAFANA_BIN" server --homepath "$GRAFANA_HOME" \
     cfg:default.paths.data="$DATA" \
     cfg:default.paths.logs="$DATA/logs" \
     cfg:default.paths.plugins="$DATA/plugins" \
