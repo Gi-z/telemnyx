@@ -239,6 +239,51 @@ Measured bytes per reading from §6, priced with the tiers above **assuming they
 - At a flat Tier 1 price ($0.078/MB) the 60 s keep-alive device would be $8.16/month; the tiers only start to matter above 100 MB/month.
 - Demo config is 60 s keep-alive (`cfg_ver` 8).
 
+### Platform cost, burn rate, and 10,000 devices
+
+**Facts** (prices and measurements in EVIDENCE.md, "Telnyx Edge Compute pricing and our usage"; month = 30 days):
+
+**What one device costs the backend:** one POST per reading, and each POST is one function request, 3 KV reads (device record, `config/alerts`, `config/device/{id}`) and one actor call. At 60 s that's 43,200 requests and 129,600 KV reads a month: about 1.2% of the free requests and 1.3% of the free KV reads.
+
+**Our burn rate now (12-11):**
+- **Compute: $0.** Everything is inside the free allowances:
+  - esp32c6-01 at 60 s: 1,440 requests a day.
+  - esp32c6-02 and the `sim-canary` add 1,440 a day each while running (both off at the time of writing).
+  - The Grafana dashboard is the biggest user while it's open: the local cache refreshes 2 URLs every 5 s, 34,560 requests a day. Each `/metrics` refresh also does a KV list and a KV read per device. It stops within 2 minutes of closing the dashboard.
+- **Data: the only real cost.**
+  - The board at 60 s with keep-alive: 3.49 MB a day (run B), $0.27 a day at Tier 1.
+  - The SIM counter shows 62.9 MB this period, most of it the iPhone's own traffic (§4): about $4.91 at Tier 1 if billed per SIM.
+  - The portal showed $0.71 spent for Dec 3–9. The balance is $46.62; no new charges had posted by 00:30 MST on 12-11.
+
+**10,000 devices at 60 s, keep-alive** (the brief's Q&A question):
+
+| Item | Volume per month | Cost per month |
+|---|---|---|
+| Function requests | 432 M | $89.96 |
+| KV reads (3 per POST) | 1,296 M | $450.10 |
+| Function CPU time | unknown per request | $30–$120 if 5–20 ms of CPU per request (an assumption). Upper bound $5,582 if CPU were the whole 923 ms wall time (it isn't: most of that is waiting). |
+| KV storage, writes | about 2 MB of device records; writes only from tools | $0 (free tier) |
+| Stateful Actors | 10,000 actors, about 20 KB each | no published price |
+| **Cellular data** | 104.6 MB × 10,000 = 1,045,900 MB (about 1.05 TB) | **$79,800** if tiers are per SIM ($7.98 each). **At most $15,711** if tiers are account-wide: $97.65 for the first 5 GB, then at most $0.015/MB (Tier 5's price wasn't captured, so this is an upper bound). |
+
+- **Data is 96–99% of the bill at this scale.** Compute without CPU is about $540 a month, and KV reads are most of it.
+- **The cheapest backend fix:** cache `config/alerts` and `config/device/{id}` in function memory for a few seconds. That cuts KV reads from 3 to about 1 per POST, saving about $300 a month (ARCHITECTURE.md, "At 10,000 devices").
+- **Reconnect bursts** don't change the totals; they move the same requests closer together (batches of up to 20 readings per POST make them fewer, if anything).
+
+**5 s instead of 60 s, 10,000 devices** (the other Q&A question; 5 s bytes per reading taken from run C at 10 s):
+
+| Item | 60 s | 5 s | Change |
+|---|---|---|---|
+| Function requests | 432 M, $89.96 | 5,184 M, $1,087.88 | ×12 |
+| KV reads | 1,296 M, $450.10 | 15,552 M, $5,439.70 | ×12 |
+| CPU at 5–20 ms per request | $30–$120 | $362–$1,451 | ×12 |
+| Data per device | 104.6 MB | 778.5 MB | ×7.4 (keep-alive costs less per reading at short intervals: 1,502 vs 2,421 B) |
+| Data, per-SIM tiers | $79,800 | $288,300 | ×3.6 (more of it falls in cheaper tiers) |
+| Data, account-wide tiers | ≤ $15,711 | ≤ $116,802 | ×7.4 |
+| SIM group limit (512 MB) | lasts 147 days | lasts 20 days | |
+
+- **Battery: not measured.** The boards are USB-powered and stay on Wi-Fi between readings, so there's no battery number to scale. What we can say: at 5 s the board sends 12 times as many POSTs, and each keep-alive POST keeps the link active for its round trip (p50 1.7 s, run C). That's about a third of the time at 5 s, against about 3% at 60 s.
+
 ## 8. Threats to validity
 
 > **Write:** each item in a sentence or two. For each, say what you did about it, or why you couldn't. Being honest scores better than looking clean.

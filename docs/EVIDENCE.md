@@ -190,6 +190,34 @@ This is the source of the cost figures in BENCHMARK.md §7.
 
 ---
 
+## Telnyx Edge Compute pricing and our usage (read 2026-12-11, 00:30 MST)
+
+**Published prices** (pay-as-you-go, monthly free allowance first):
+
+| Meter | Free each month | Then | Source |
+|---|---|---|---|
+| Function requests | 3.6 M | $0.21 per million | [platform/pricing](https://developers.telnyx.com/docs/edge-compute/platform/pricing.md) |
+| Function CPU time | 36 M ms | $0.014 per million ms | same |
+| KV reads | 10 M | $0.35 per million | [kv/pricing](https://developers.telnyx.com/docs/edge-compute/kv/pricing.md) |
+| KV writes, deletes, lists | 1 M each | $3.50 per million | same |
+| KV storage | 1 GB | $0.35 per GB-month | same |
+
+- "These are the only two meters — there is no charge for deploying, for the number of functions you keep, or for idle functions." KV: "Egress is free."
+- **Stateful Actors: no published price.** Neither the pricing pages nor the [Stateful Actors overview](https://developers.telnyx.com/docs/edge-compute/stateful-actors.md) give one. An earlier note in this project said "$0 during the beta, billed per actor-hour at GA"; it couldn't be confirmed on 2026-12-11.
+- `https://telnyx.com/pricing/edge-compute` returns 404, and the main pricing page has no Edge Compute section.
+- Limits ([platform/limits](https://developers.telnyx.com/docs/edge-compute/platform/limits.md)): request timeout 30 s by default (max 60 s), 128 MB memory per container (max 256 MB), 10 MB request and response bodies, 1,000 API requests per minute, 100 functions per organization. KV: keys up to 256 characters, values up to 1 MiB.
+
+**Our account:** `GET /v2/balance` at 00:30 MST on 12-11 returned a balance of **$46.62**, pending $0.00. That's the same as earlier on 12-10, so no Edge Compute or new data charges had posted. Data charges arrive late (§ "The SIM counter…" above), so this doesn't prove nothing is pending.
+
+**Measured request time** (`telnyx-edge logs <function> --type invocations`, the last 250 requests to each, 12-10 evening). This is wall time, which includes waiting on KV and the actor; Telnyx bills CPU time, which isn't shown anywhere we found:
+
+| Function | p50 | p95 | p99 |
+|---|---|---|---|
+| `telemnyx-ingest` (POST) | 923 ms | 1,056 ms | 1,189 ms |
+| `telemnyx-query` (GET) | 1,514 ms | 3,084 ms | 3,898 ms |
+
+---
+
 ## The `@telnyx/opencode` install line (2026-12-09)
 
 The npm page for `@telnyx/opencode` 0.1.6 ([friction-opencode-npm-install-line.png](evidence/friction-opencode-npm-install-line.png))
