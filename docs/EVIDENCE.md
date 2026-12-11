@@ -260,6 +260,19 @@ Board two is silent from the device side, not the SIM — the SIM is fine (enabl
 
 ---
 
+## Negative ingest lag: the board's clock is right, the server's receive time isn't (2026-12-11, 02:14 MST)
+
+The dashboard showed esp32c6-01's ingest lag (`received_ms - ts`) at p50 -3.9 s, p99 -1.2 s: arrival before sending, if both clocks were right. The canary, posting from this Mac at the same time, showed +0.3 to +0.4 s.
+
+- **Board clock read over JTAG** (`bench/raw/clock/`): OpenOCD halted 01, latched and read system timer unit 0 (esp_timer's counter, 16 ticks/us), and resumed, with the Mac's clock read before and after the halt (`ms`, 22 ms apart). The board's wall clock is `ts - uptime_ms` of its last reading (boot time, by its own clock) plus that counter. Result: **0.13 s behind the Mac** (-147 to -125 ms). The Mac is within 2 ms of time.apple.com, pool.ntp.org, time.google.com and time.cloudflare.com. Slightly behind is what SNTP without delay compensation gives (`SNTP_COMP_ROUNDTRIP 0` in IDF 5.4.2): the clock is set to the server's send time, so it's late by the one-way delay.
+- **So the server stamps the board's POSTs about 4.2 s early.** It isn't the board: 01's lag held at -3.9 to -4.4 s from 01:09 to 02:13, across a reboot at about 02:01 (new SNTP sync, new TLS connection).
+- **The canary's route is different:** the Mac is on its own network (10.57.30.x), not the phone's hotspot, so its POSTs don't travel the SIM's path. Most likely the Edge host that the SIM's traffic reaches has a clock about 4 s slow. Not confirmed: that host can't be seen from here.
+- Earlier runs' p50 lag: A +1.3 s, B -1.0, C -3.2, D -1.8; so that offset has moved over the evening, by about 5 s.
+- esp32c6-02's +174 s is separate: JTAG profiling (above) stalled its timer for about 3 minutes in all; it's corrected at its next SNTP sync.
+- Delivery isn't affected: duplicates, late readings and gaps are decided by seq, not time.
+
+---
+
 ## SIM poller gap, 12-10 23:13 to 12-11 02:06 MST
 
 `bench/sim_poll.py` held its CSV open for the whole run. At 23:13 MST the file was replaced on disk (a git operation rewrote `bench/raw/cadence/sim_samples.csv`), and from then on the poller wrote to the old, unlinked file (`lsof`: inode 305133368, 255,695 B, against 305553221 on disk). Those rows are lost; the file couldn't be reopened by its ID.
