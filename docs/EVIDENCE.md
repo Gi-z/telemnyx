@@ -212,5 +212,5 @@ I (2988910) esp-x509-crt-bundle: Certificate validated
 - The backend received seq 5009, then nothing more. At 22:07 the query API showed `highest_seq 5009, last_seen_s 668`.
 - The board's LEDs were still running.
 - The capture file was last written at 21:56, the same moment the readings stopped.
-- **Hypothesis, unconfirmed:** with the console on the USB port, log writes block when no host is reading, so every task that logs stalls. The board was reset at about 22:10 before this could be tested with `idf.py monitor --no-reset`.
+- **First guess, now ruled out:** with the console on the USB port, log writes might block when no host is reading, stalling every task that logs. The board was reset at about 22:10 before this could be tested with `idf.py monitor --no-reset`. But the capture of the restarted run D (`firmware/thursday-soak2.log`) stopped at 23:06, and the board kept posting without it: it applied cfg_ver 8 at about 23:08 and kept sending. So a closed capture doesn't stall the board. **The cause of the 21:56 stop is unknown.**
 - Run D was restarted from scratch at 22:21. The partial run is kept in `bench/raw/D-aborted/`.
