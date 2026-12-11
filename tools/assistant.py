@@ -133,6 +133,9 @@ def apply(key: str, query_url: str):
         "greeting": GREETING,
         "tools": tools(query_url),
         "telephony_settings": {"supports_unauthenticated_web_calls": True},
+        # messaging creates the assistant's messaging profile. US replies by SMS also need 10DLC
+        # registration (README §6).
+        "enabled_features": ["telephony", "messaging"],
     }
     existing = find(key)
     if existing:
@@ -154,6 +157,8 @@ def show(key: str):
     print(f"model: {a.get('model')}")
     print(f"tools: {[t.get('webhook', {}).get('name') for t in a.get('tools', [])]}")
     print(f"TeXML app for a phone number: {telephony.get('default_texml_app_id')}")
+    messaging = a.get("messaging_settings") or {}
+    print(f"messaging profile for a number: {messaging.get('default_messaging_profile_id')}")
 
 
 def chat(key: str, question: str):

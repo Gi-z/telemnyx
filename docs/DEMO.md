@@ -20,7 +20,10 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
    - For a quicker watchdog in step 5: `python3 backend/tools/provision.py alerts --silent-after 90`. Put it back to 180 after the demo.
 5. **Simulator devices:** `python3 simulator/sim.py provision --device sim-01 --device sim-02`.
 6. **SIM:** `python3 tools/sim_state.py status` → `status=enabled`.
-7. **Windows open:**
+7. **Device line** (Telnyx AI Assistant, `tools/assistant.py`): the number is in your phone's contacts, not in the repo.
+   - `python3 tools/assistant.py chat "Is esp32c6-01 ok?"` gives a current answer.
+   - Phone off silent, speakerphone works, and one test call and one test text done.
+8. **Windows open:**
    - (a) Grafana: `tools/grafana/run.sh`, then http://localhost:3000 (refreshes every 10 s; the Device picker switches between the board and the canary)
    - (b) `telnyx-edge logs telemnyx-ingest --tail`
    - (c) serial monitor
@@ -34,8 +37,13 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 | 2 | Pinch or warm the BME280 for 3 readings (about 3 min; talk through the schema meanwhile) | Before: `curl -s $Q/devices/esp32c6-01 \| jq .device_health.alert`. Then: log `alert_transition … temp_c > 33 for 3 readings`, **LED4 turns red from the server's reply**, and `alert.active: true` with `since` after | 3 min, overlaps |
 | 3 | Wave at the PIR | Serial `PIR motion … immediate=y`, an immediate reading (`trigger=motion`), `motion_count` up | 30 s |
 | 4 | iPhone airplane mode for about 90 s, then off | LED2 blinks and LED3 goes solid (queue growing, `queue_depth` up in serial). After reconnect, one burst POST (`count=2+`), `Batch result. accepted=N`, lag p95 jumps, nothing lost (`gaps` stays 0) | 2.5 min |
-| 5 | `python3 tools/sim_state.py disable` | The board goes quiet: LED2 solid (Wi-Fi up) but LED5 slow-blinks (no data). After `silent_after_s`, the log shows `watchdog … class: sim_problem`, and `/devices/esp32c6-01` is `silent`/`sim_problem` with `sim_health.status: disabled`, while **`sim-canary` stays `ok`**. So ingest is fine and the SIM is the problem. Then `python3 tools/sim_state.py enable` | 3 min |
+| 5 | `python3 tools/sim_state.py disable` | The board goes quiet: LED2 solid (Wi-Fi up) but LED5 slow-blinks (no data). After `silent_after_s`, the log shows `watchdog … class: sim_problem`, and `/devices/esp32c6-01` is `silent`/`sim_problem` with `sim_health.status: disabled`, while **`sim-canary` stays `ok`**. So ingest is fine and the SIM is the problem. Leave the SIM off for 5b | 3 min |
+| 5b | While the board is `silent`, call the device line on speakerphone: "Why isn't board one reporting?" | It calls `get_device` and says the SIM is the problem (`sim_problem`, SIM disabled), not the board. Then re-enable the SIM: `python3 tools/sim_state.py enable` | 1 min |
 | 6 | `python3 backend/tools/provision.py alerts --temp-high 30` | The next board reading flips the alert with no redeploy (KV config). Put it back to 33 | 1 min |
+
+| 7 | Text the device line: "How is the fleet doing?" | The same assistant answers by SMS from `/metrics`: devices OK, silent, alerting | 30 s |
+
+**If the call or text fails:** `python3 tools/assistant.py chat "Why isn't board one reporting?"` on screen gives the same answer by text.
 
 **Fallback if steps 4 or 5 run long:** `python3 simulator/sim.py run --device sim-01 --mode reorder --assert` shows duplicates, out-of-order and gaps handled, with PASS lines.
 
