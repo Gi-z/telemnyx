@@ -259,6 +259,18 @@ Schema: [`schema/telemetry.v1.schema.json`](schema/telemetry.v1.schema.json) (JS
 
 A device can look silent while the SIM is fine, so the SIM gets checked before the firmware gets blamed. The watchdog does exactly that, and `/devices/:id` shows `device_health` and `sim_health` side by side.
 
+### Readings queued on the device
+
+The board stores every reading in a flash queue first, and deletes it only once the server has given a result for it. During an outage the queue grows, by one reading per interval. The backend can only learn about the queue from readings that arrive, so where you look depends on when.
+
+| Where | During the outage | After it reconnects |
+|---|---|---|
+| **LED3** | Solid Telnyx green: readings are waiting. Normally it's dark, with a white flash for each POST sent. | White flashes as the queue drains in batches of up to 20, then dark |
+| **Serial log** | Each `Reading stored.` line ends with `queue_depth=N`. The board also logs `Queue depth above/below N` when the queue crosses 20, 100, 500, 1,000 or 1,500. | `Queue flush started. queue_depth=N`, then one `POST done.` per batch |
+| **Backend** (`/devices/:id`, Grafana) | It can't see the queue. `last_seen_s` climbs, and the status goes `overdue`, then `silent`. If the board is alive, that's when it's queuing. | Every reading carries `queue_depth`: how many readings were already waiting when it was taken, not counting itself. Normally 0. The readings in a burst show it climbing, and the newest one shows the peak. Grafana's "Queued on device" panel shows the newest reading's value, so it shows that peak until the next normal reading brings it back to 0. Lag p95/p99 jump at the same time, because those readings waited on the device. |
+
+The queue holds 2,000 readings (`STORE_CAPACITY`), about 33 hours at 60 s intervals. Once it's full, each new reading pushes out the oldest one. From then on, every reading carries a `dropped` field: how many readings have been dropped since boot.
+
 ## 7. Repo map
 
 | Path | What |
