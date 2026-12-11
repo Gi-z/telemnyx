@@ -254,7 +254,7 @@ Schema: [`schema/telemetry.v1.schema.json`](schema/telemetry.v1.schema.json) (JS
   - It reads the public `/devices/:id` and `/metrics` endpoints through a local read cache (`tools/grafana/cache_proxy.py`, port 3001), with no database.
   - It shows the selected device's status, alert, latest reading, liveness, the last 60 readings as charts, delivery counters, lag, SIM status and data used, plus a fleet table.
   - History is only what the actor keeps (the last 60 readings).
-  - **Without Grafana:** the same board as one HTML file, `tools/dashboard/index.html`, with no libraries. The read cache serves it at http://127.0.0.1:3001/ (`run.sh` starts the cache, or run `python3 tools/grafana/cache_proxy.py` alone). `#sim-canary` in the URL picks the device; `?temp_high=34` moves the alert line.
+  - **Without Grafana:** the same board as one HTML file, `tools/dashboard/index.html`, with no libraries and nothing to install: open it in a browser. It reads the query API directly, which allows any origin (`Access-Control-Allow-Origin: *`; the data is public anyway). The read cache also serves it at http://127.0.0.1:3001/, reading the cache instead. `#sim-canary` in the URL picks the device; `?temp_high=34` moves the alert line.
 - **Canary:** `sim-canary` posts from the laptop's own internet every 60 s. It tells "ingest is broken" apart from "the device or SIM is down".
 
 **Within a minute, which one is it?**

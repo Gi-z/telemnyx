@@ -41,8 +41,10 @@ function log(fields: Record<string, unknown>) {
     console.log(JSON.stringify(fields));
 }
 
+// Any origin may read: the data is already public, and this lets tools/dashboard/index.html be
+// opened as a file. GET with no custom headers needs no preflight, so no OPTIONS handler.
 function json(status: number, body: unknown): Response {
-    return Response.json(body, { status });
+    return Response.json(body, { status, headers: { "Access-Control-Allow-Origin": "*" } });
 }
 
 // one device: actor state and SIM status, read in parallel. record: the KV device/{id} value.

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
     telemnyx dashboard: the Grafana board as one HTML file, no libraries.
-    Served by tools/grafana/cache_proxy.py at http://127.0.0.1:3001/ (same origin as the data,
-    so no CORS). Reads GET /devices/<id> and GET /metrics every 10 s.
+    Open it as a file: it reads the public query API directly (the API allows any origin).
+    Served by tools/grafana/cache_proxy.py at http://127.0.0.1:3001/, it reads the cache instead.
+    Either way: GET /devices/<id> and GET /metrics every 10 s.
     ?temp_high=34 moves the temperature alert line (default 33, as in config/alerts).
     Colours: one series blue and the status set from the dataviz reference palette.
 -->
@@ -261,7 +262,11 @@ const REFRESH_MS = 10000;
 const FETCH_TIMEOUT_MS = 15000;
 const CHART_HEIGHT = 190;
 const SVG_NS = "http://www.w3.org/2000/svg";
-const TEMP_HIGH_C = Number(new URLSearchParams(location.search).get("temp_high")) || 33;
+const QUERY_URL = "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com";
+const PARAMS = new URLSearchParams(location.search);
+const TEMP_HIGH_C = Number(PARAMS.get("temp_high")) || 33;
+// opened as a file: the query API itself. Served over http (the cache proxy): same origin.
+const API_BASE = PARAMS.get("api") || (location.protocol === "file:" ? QUERY_URL : "");
 
 const STATUS = {
     ok: { tone: "good", text: "OK" },
@@ -290,6 +295,7 @@ const hm_format = new Intl.DateTimeFormat(undefined, {
 
 let selected = decodeURIComponent(location.hash.slice(1)) || "esp32c6-01";
 let last_ok_ms = 0;
+let in_flight = false;
 let fleet = null;
 let device = null;
 
@@ -821,17 +827,22 @@ async function get_json(path) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     try {
-        const res = await fetch(path, { signal: controller.signal, cache: "no-store" });
+        const res = await fetch(API_BASE + path, { signal: controller.signal, cache: "no-store" });
         if (!res.ok) {
             throw new Error(`${path}: HTTP ${res.status}`);
         }
-        return { body: await res.json(), age_s: Number(res.headers.get("X-Cache-Age")) || 0 };
+        const age = res.headers.get("X-Cache-Age");  // only the cache proxy sends it
+        return { body: await res.json(), age_s: age == null ? null : Number(age) };
     } finally {
         clearTimeout(timer);
     }
 }
 
 async function refresh() {
+    if (in_flight) {
+        return;  // straight from the query API a refresh can take a few seconds
+    }
+    in_flight = true;
     const fresh = document.getElementById("fresh");
     const panels = document.getElementById("panels");
     try {
@@ -846,16 +857,19 @@ async function refresh() {
         last_ok_ms = Date.now();
         panels.classList.remove("stale");
         fresh.className = "fresh";
-        fresh.textContent = `Updated ${time_format.format(last_ok_ms)} · data `
-            + `${fmt(Math.max(f.age_s, d.age_s))} s old · every ${REFRESH_MS / 1000} s`;
+        const cached = f.age_s == null ? "" : ` · cache ${fmt(Math.max(f.age_s, d.age_s))} s old`;
+        fresh.textContent = `Updated ${time_format.format(last_ok_ms)}${cached}`
+            + ` · every ${REFRESH_MS / 1000} s`;
     } catch (e) {
         // keep the last render, dimmed, and say how old it is
         panels.classList.toggle("stale", last_ok_ms > 0);
         fresh.className = "fresh err";
         fresh.textContent = last_ok_ms
-            ? `Can't reach the query cache. Showing data from ${time_format.format(last_ok_ms)}.`
-            : "Can't reach the query cache (tools/grafana/cache_proxy.py).";
+            ? `Can't reach the query API. Showing data from ${time_format.format(last_ok_ms)}.`
+            : `Can't reach the query API (${API_BASE || location.origin}).`;
         console.error(e);
+    } finally {
+        in_flight = false;
     }
 }
 
