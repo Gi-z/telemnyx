@@ -68,9 +68,9 @@ Table 2: SIM counter updates with the board off.
 | 12-10 12:49 | +573B |
 | 12-10 14:50 | +573B |
 
-The 573B step repeats almost exactly every two hours. This is likely a periodic session or keep-alive event on the iPhone's data connection, though we have not verified it. <!-- check -->
+The 573B step repeats almost exactly every two hours. This is likely a periodic session or keep-alive event on the iPhone's data connection, though we have not verified it.
 
-At **05:44 on 12-10 the counter jumped by 2,338,328B (2.34MB) in a single update**, while the board had been off since 21:31 the previous evening. This is consistent with the previous evening's board traffic arriving around 10–12 hours late. For comparison, the iPhone's hotspot counter for "espressif" showed 1.49MB by then. The difference of around 0.85MB likely includes the iPhone's own traffic over the same period, and may also reflect overhead the hotspot counter does not count, or differences in when each counter was reset; we cannot separate these. <!-- check --> As run 0's window contains this lump, run 0 cannot serve as the idle baseline as intended. The usable baseline is instead the small steps: around 573B every two hours, or approximately 7KB a day.
+At **05:44 on 12-10 the counter jumped by 2,338,328B (2.34MB) in a single update**, while the board had been off since 21:31 the previous evening. This is consistent with the previous evening's board traffic arriving around 10–12 hours late. For comparison, the iPhone's hotspot counter for "espressif" showed 1.49MB by then. The difference of around 0.85MB likely includes the iPhone's own traffic over the same period, and may also reflect overhead the hotspot counter does not count, or differences in when each counter was reset. As run 0's window contains this lump, run 0 cannot serve as the idle baseline as intended. The usable baseline is instead the small steps: around 573B every two hours, or approximately 7KB a day.
 
 A second, much larger lump was not the board. At **17:44:09 on 12-10, during run A, the counter jumped by 50,230,752B (50.2MB)**. The board's hotspot counter moved only from 1.51 to 2.38MB over the whole of run A, and the laptop was not on the hotspot. Before and after, the counter made only its usual 573B steps (16:52 and 18:53).
 
@@ -161,9 +161,9 @@ Table 6: Bytes on the air, from the hotspot counter for "espressif" (±10KB per 
 
 Keep-alive significantly reduced the cost of each reading at both intervals. At 60s, a reading cost 2,421B with keep-alive against 9,255B with a fresh connection, a reduction of 74%. At 10s the reduction was 81%, from 7,810B to 1,502B. The difference per POST was largely consistent across intervals, at 5,876B and 6,269B respectively, which is in line with the cost of a TCP connection and full TLS handshake on every request. As the request and response bodies came to around 330B per reading in every run, the body accounts for under 5% of the bytes sent with a fresh connection, and 15–22% with keep-alive.
 
-Keep-alive held the connection open at 60s. The handshake share for run B was 0.029, so only 3 in every 100 POSTs required a new handshake, indicating that idle connections were rarely closed by the server or the carrier's NAT over a 60s gap. Latency also favoured keep-alive, with a median round trip of 1.7–1.9s against 3.4–3.7s for a fresh connection. The tail is less clear-cut: run B's p99 of 9.0s is close to run A's 10.7s, which likely reflects the occasional reconnection after a failed POST rather than the steady state. <!-- check -->
+Keep-alive held the connection open at 60s. The handshake share for run B was 0.029, so only 3 in every 100 POSTs required a new handshake, indicating that idle connections were rarely closed by the server or the carrier's NAT over a 60s gap. Latency also favoured keep-alive, with a median round trip of 1.7–1.9s against 3.4–3.7s for a fresh connection. The tail is less clear-cut: run B's p99 of 9.0s is close to run A's 10.7s, which is likely to reflect the occasional reconnection after a failed POST rather than the steady state.
 
-Keep-alive at 60s cost 919B more per reading than at 10s (2,421B against 1,502B). This is likely traffic that flows while the connection is idle, such as TCP keep-alives and the occasional reconnection, spread across fewer readings at the longer interval; we did not capture packets to confirm this. <!-- check --> Run A's figure is inflated by retries: 15 of 107 POSTs failed and were retried, giving 1.14 POSTs per reading. Per POST, runs A and D are comparable at 8.1KB and 7.8KB, so the interval itself has little effect on the cost of a fresh connection.
+Keep-alive at 60s cost 919B more per reading than at 10s (2,421B against 1,502B). This is likely traffic that flows while the connection is idle, such as TCP keep-alives and the occasional reconnection, spread across fewer readings at the longer interval. We were unable to capture packets to confirm this due to limitations of the eSIM/iPhone setup. Run A's figure is inflated by retries: 15 of 107 POSTs failed and were retried, giving 1.14 POSTs per reading. Per POST, runs A and D are comparable at 8.1KB and 7.8KB, so the interval itself has little effect on the cost of a fresh connection.
 
 The three byte sources differ by large factors. Across runs A–D the hotspot counter recorded 3.65MB against 253KB of body bytes, a ratio of 14.5, ranging from 4.6 with keep-alive at 10s to 23.4 with a fresh connection at 10s. Body bytes are therefore a poor estimate of cost on their own, and the gap widens with every handshake. The SIM counter could not be compared for the same window, as it had not reflected the runs by the time of writing (§4). It would in any case include the phone's own traffic, such as the 50.2MB lump in run A's window.
 
@@ -177,11 +177,11 @@ The three byte sources differ by large factors. Across runs A–D the hotspot co
 
 ### Time through the pipeline
 
-After cost, the next question a developer asks is how long a reading takes to be seen. We broke the median time from a reading being taken to it appearing on the dashboard into its stages, at a 60s interval. Figure 1 and Table 7 show the result. The round-trip times are the board's own, from runs A and B (Table 5). The ingest function's time is from the platform's invocation records for the boards' POSTs on 12-11 (n=154). The delay from storing a reading to sending it is from the board's serial log (n=282), and the dashboard's fetch time is from eight timed refreshes. The data is in `bench/raw/pipeline/`, and `python3 bench/pipeline_figure.py` regenerates the figure and the table.
+After cost, the next question a developer asks is how long a reading takes to be seen. We broke the median time from a reading being taken to it appearing on the dashboard into its stages, at a 60s interval. Figure 1 and Table 7 show the result. The round-trip times are the board's own, from runs A and B (Table 5). The ingest function's time is from the platform's invocation records for the boards' POSTs on 12-11 (n=154). The delay from storing a reading to sending it is from the board's serial log (n=282), and the dashboard's fetch time is from 20 timed refreshes with the demo's 5 devices (`bench/dashboard_timing.py`). The data is in `bench/raw/pipeline/`, and `python3 bench/pipeline_figure.py` regenerates the figure and the table.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/pipeline-latency-dark.svg">
-  <img alt="Median time per stage from a reading being taken to it showing on the dashboard: keep-alive 9.0s in total, fresh connection 10.8s" src="docs/figures/pipeline-latency-light.svg">
+  <img alt="Median time per stage from a reading being taken to it showing on the dashboard: keep-alive 9.6s in total, fresh connection 11.4s" src="docs/figures/pipeline-latency-light.svg">
 </picture>
 
 Figure 1: Median time per stage, from a reading being taken to it showing on the dashboard, at 60s.
@@ -194,10 +194,10 @@ Table 7: Median time per stage, at 60s.
 | Board to Edge: Wi-Fi, LTE, internet | 0.47s | 2.26s |
 | Ingest function: KV, HMAC, actor | 0.94s | 0.94s |
 | Dashboard: wait for its next refresh (average) | 5.00s | 5.00s |
-| Dashboard: fetch from the query API | 2.55s | 2.55s |
-| **Total, to the dashboard** | **9.0s** | **10.8s** |
+| Dashboard: fetch from the query API | 3.17s | 3.17s |
+| **Total, to the dashboard** | **9.6s** | **11.4s** |
 
-A reading is stored in its device's actor, and so can be read through the query API, around 1.4s after it is taken with keep-alive, and 3.2s with a fresh connection. The handshake accounts for the whole difference, as the ingest function takes the same time in both modes. Most of the 9.0s to the dashboard is spent in the dashboard itself: half of its 10s refresh interval on average, and 2.55s to fetch, which is dominated by the query API's KV and actor reads (FRICTION).
+A reading is stored in its device's actor, and so can be read through the query API, around 1.4s after it is taken with keep-alive, and 3.2s with a fresh connection. The handshake accounts for the whole difference, as the ingest function takes the same time in both modes. Most of the 9.6s to the dashboard is spent in the dashboard itself: half of its 10s refresh interval on average, and 3.17s to fetch, which is dominated by the query API's KV and actor reads (FRICTION).
 
 The board measures only the full round trip, so the split into two network legs assumes they are equal; with a fresh connection, the reply leg is taken to be the same as with keep-alive, and the rest is the connection, the handshake and the request. <!-- check --> The ingest lag provides a cross-check. Its median for esp32c6-01 is −4.18s, against an ingest clock that runs 4.66–6.03s slow on the SIM's route (EVIDENCE), so the true time from a reading to the ingest function is between 0.5s and 1.9s. This is consistent with 0.47s on the network plus part of the function's 0.94s. The round-trip times (12-10) and the function times (12-11) come from different days, and the function times are from one region, us-east-2, which serves all of the SIM's traffic.
 
@@ -247,7 +247,7 @@ Table 10: Function requests per month (12-11).
 | Function | Who calls it | Requests per month | Share of the free 3.6M |
 |---|---|---|---|
 | `telemnyx-ingest` | esp32c6-01 at 60s; esp32c6-02 and `sim-canary` the same while running | 43,200 per device, up to 129,600 | up to 3.6% |
-| `telemnyx-query` | Almost all from the dashboard: `/metrics` plus one request per device every 10s while it is open (4 with 3 devices) | 34,560 a day; around 1.04M if left open all month | around 29% per open dashboard |
+| `telemnyx-query` | Almost all from the dashboard: `/metrics` plus one request per device every 10s while it is open (4 with 3 devices, 6 with the demo's 5) | 34,560 a day with 3 devices, around 1.04M a month if left open; 51,840 and 1.56M with 5 | around 29% with 3 devices, 43% with 5, per open dashboard |
 
 CPU time is not reported anywhere. Requests take 0.9–1.5s of wall time, but most of this is spent waiting on KV and the actor; even at a pessimistic 20ms of CPU each, 1.2M requests would use around 24M ms, within the free 36M. Each ingest POST makes 3 KV reads, and each `/metrics` refresh makes a KV list plus one read per device; with a dashboard open all month that comes to around 259,000 lists (a quarter of the free 1M) and a few million reads (under the free 10M). Actor storage is around 20KB per device, or approximately 0.1MB for 5 actors. It has no published price, and even at KV's storage rate it would round to $0. The account balance was unchanged at $46.62 on 12-11, confirming nothing had been charged for compute.
 

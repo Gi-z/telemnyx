@@ -1,12 +1,35 @@
 {
     "board_store_to_send_ms": {
         "source": "owner's serial log of esp32c6-01 (thursday-soak2, fresh connections at 10 s): 'Reading stored' to 'POST done' minus rtt_ms, single-reading POSTs",
-        "n": 282, "p50": 11, "p95": 14
+        "n": 282,
+        "p50": 11,
+        "p95": 14
     },
     "dashboard_refresh_s": {
-        "source": "GET /metrics and GET /devices/esp32c6-01 in parallel from the laptop, as tools/dashboard/index.html does; 2026-12-11 02:55 MST",
-        "samples": [2.45, 2.46, 2.51, 2.53, 2.57, 2.58, 3.33, 3.87],
-        "p50": 2.55
+        "source": "bench/dashboard_timing.py: GET /metrics and the selected device's GET /devices/<id> in parallel, as tools/dashboard/index.html does, until both are back (its first draw); 20 refreshes 10 s apart from the laptop, 2026-12-11 09:31 MST, 5 devices (esp32c6-01, esp32c6-02, sim-canary, sim-01, sim-02); raw: raw/dashboard/timing-20261211T1634Z.json",
+        "samples": [
+            3.641,
+            2.674,
+            3.03,
+            4.271,
+            2.669,
+            3.515,
+            3.39,
+            2.826,
+            2.893,
+            4.371,
+            2.684,
+            3.172,
+            3.429,
+            2.454,
+            3.079,
+            6.146,
+            2.857,
+            2.977,
+            3.662,
+            4.011
+        ],
+        "p50": 3.172
     },
     "dashboard_poll_interval_s": 10
 }

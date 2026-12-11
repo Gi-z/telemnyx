@@ -1,0 +1,305 @@
+{
+ "utc": "2026-12-11T16:34:18+00:00",
+ "args": {
+  "refreshes": 20,
+  "every": 10.0,
+  "device": "esp32c6-01",
+  "query_url": "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com"
+ },
+ "summary": {
+  "first_draw_s": {
+   "p50": 3.172,
+   "p95": 6.146,
+   "max": 6.146,
+   "n": 20
+  },
+  "all_devices_s": {
+   "p50": 5.683,
+   "p95": 8.467,
+   "max": 8.467,
+   "n": 20
+  }
+ },
+ "refreshes": [
+  {
+   "first_draw_s": 3.641,
+   "all_devices_s": 7.048,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 3.641,
+    "/devices/esp32c6-01": 2.169,
+    "/devices/esp32c6-02": 3.407,
+    "/devices/sim-01": 1.145,
+    "/devices/sim-02": 1.159,
+    "/devices/sim-canary": 1.296
+   }
+  },
+  {
+   "first_draw_s": 2.674,
+   "all_devices_s": 4.383,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 2.673,
+    "/devices/esp32c6-01": 1.587,
+    "/devices/esp32c6-02": 1.708,
+    "/devices/sim-01": 1.06,
+    "/devices/sim-02": 1.036,
+    "/devices/sim-canary": 1.137
+   }
+  },
+  {
+   "first_draw_s": 3.03,
+   "all_devices_s": 7.382,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 3.029,
+    "/devices/esp32c6-01": 1.574,
+    "/devices/esp32c6-02": 4.351,
+    "/devices/sim-01": 2.181,
+    "/devices/sim-02": 2.138,
+    "/devices/sim-canary": 2.213
+   }
+  },
+  {
+   "first_draw_s": 4.271,
+   "all_devices_s": 6.493,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 4.27,
+    "/devices/esp32c6-01": 3.188,
+    "/devices/esp32c6-02": 2.222,
+    "/devices/sim-01": 1.336,
+    "/devices/sim-02": 1.333,
+    "/devices/sim-canary": 1.334
+   }
+  },
+  {
+   "first_draw_s": 2.669,
+   "all_devices_s": 4.665,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 2.668,
+    "/devices/esp32c6-01": 1.798,
+    "/devices/esp32c6-02": 1.995,
+    "/devices/sim-01": 1.324,
+    "/devices/sim-02": 1.205,
+    "/devices/sim-canary": 1.323
+   }
+  },
+  {
+   "first_draw_s": 3.515,
+   "all_devices_s": 6.303,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 3.514,
+    "/devices/esp32c6-01": 2.223,
+    "/devices/esp32c6-02": 2.787,
+    "/devices/sim-01": 1.576,
+    "/devices/sim-02": 1.717,
+    "/devices/sim-canary": 1.75
+   }
+  },
+  {
+   "first_draw_s": 3.39,
+   "all_devices_s": 5.517,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 3.39,
+    "/devices/esp32c6-01": 2.101,
+    "/devices/esp32c6-02": 2.126,
+    "/devices/sim-01": 1.264,
+    "/devices/sim-02": 1.34,
+    "/devices/sim-canary": 1.087
+   }
+  },
+  {
+   "first_draw_s": 2.826,
+   "all_devices_s": 4.547,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 2.825,
+    "/devices/esp32c6-01": 1.805,
+    "/devices/esp32c6-02": 1.72,
+    "/devices/sim-01": 1.067,
+    "/devices/sim-02": 1.026,
+    "/devices/sim-canary": 1.073
+   }
+  },
+  {
+   "first_draw_s": 2.893,
+   "all_devices_s": 7.015,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 2.893,
+    "/devices/esp32c6-01": 2.008,
+    "/devices/esp32c6-02": 4.121,
+    "/devices/sim-01": 1.673,
+    "/devices/sim-02": 1.633,
+    "/devices/sim-canary": 1.674
+   }
+  },
+  {
+   "first_draw_s": 4.371,
+   "all_devices_s": 6.754,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 4.367,
+    "/devices/esp32c6-01": 2.962,
+    "/devices/esp32c6-02": 2.382,
+    "/devices/sim-01": 1.558,
+    "/devices/sim-02": 1.524,
+    "/devices/sim-canary": 1.57
+   }
+  },
+  {
+   "first_draw_s": 2.684,
+   "all_devices_s": 4.324,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 2.684,
+    "/devices/esp32c6-01": 1.866,
+    "/devices/esp32c6-02": 1.64,
+    "/devices/sim-01": 0.96,
+    "/devices/sim-02": 0.96,
+    "/devices/sim-canary": 1.046
+   }
+  },
+  {
+   "first_draw_s": 3.172,
+   "all_devices_s": 5.933,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 3.172,
+    "/devices/esp32c6-01": 1.698,
+    "/devices/esp32c6-02": 2.76,
+    "/devices/sim-01": 1.564,
+    "/devices/sim-02": 1.448,
+    "/devices/sim-canary": 1.564
+   }
+  },
+  {
+   "first_draw_s": 3.429,
+   "all_devices_s": 5.371,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 3.428,
+    "/devices/esp32c6-01": 2.235,
+    "/devices/esp32c6-02": 1.942,
+    "/devices/sim-01": 1.372,
+    "/devices/sim-02": 1.33,
+    "/devices/sim-canary": 1.371
+   }
+  },
+  {
+   "first_draw_s": 2.454,
+   "all_devices_s": 4.736,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 2.454,
+    "/devices/esp32c6-01": 1.669,
+    "/devices/esp32c6-02": 2.281,
+    "/devices/sim-01": 1.361,
+    "/devices/sim-02": 1.324,
+    "/devices/sim-canary": 1.36
+   }
+  },
+  {
+   "first_draw_s": 3.079,
+   "all_devices_s": 6.871,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 3.078,
+    "/devices/esp32c6-01": 2.559,
+    "/devices/esp32c6-02": 3.792,
+    "/devices/sim-01": 2.175,
+    "/devices/sim-02": 2.152,
+    "/devices/sim-canary": 2.207
+   }
+  },
+  {
+   "first_draw_s": 6.146,
+   "all_devices_s": 8.467,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 6.145,
+    "/devices/esp32c6-01": 4.711,
+    "/devices/esp32c6-02": 2.321,
+    "/devices/sim-01": 1.364,
+    "/devices/sim-02": 1.361,
+    "/devices/sim-canary": 1.414
+   }
+  },
+  {
+   "first_draw_s": 2.857,
+   "all_devices_s": 4.743,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 2.857,
+    "/devices/esp32c6-01": 1.91,
+    "/devices/esp32c6-02": 1.886,
+    "/devices/sim-01": 0.989,
+    "/devices/sim-02": 1.148,
+    "/devices/sim-canary": 1.199
+   }
+  },
+  {
+   "first_draw_s": 2.977,
+   "all_devices_s": 5.634,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 2.977,
+    "/devices/esp32c6-01": 1.618,
+    "/devices/esp32c6-02": 2.656,
+    "/devices/sim-01": 1.572,
+    "/devices/sim-02": 1.389,
+    "/devices/sim-canary": 1.512
+   }
+  },
+  {
+   "first_draw_s": 3.662,
+   "all_devices_s": 5.538,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 3.662,
+    "/devices/esp32c6-01": 2.676,
+    "/devices/esp32c6-02": 1.876,
+    "/devices/sim-01": 1.106,
+    "/devices/sim-02": 1.114,
+    "/devices/sim-canary": 1.016
+   }
+  },
+  {
+   "first_draw_s": 4.011,
+   "all_devices_s": 5.683,
+   "requests": 6,
+   "failed": 0,
+   "per_request_s": {
+    "/metrics": 4.011,
+    "/devices/esp32c6-01": 3.193,
+    "/devices/esp32c6-02": 1.671,
+    "/devices/sim-01": 1.002,
+    "/devices/sim-02": 0.96,
+    "/devices/sim-canary": 1.01
+   }
+  }
+ ]
+}

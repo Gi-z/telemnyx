@@ -28,16 +28,16 @@
 <rect x="154.6" y="76" width="43.0" height="28" rx="4.0" fill="#e76624"/>
 <rect x="199.5" y="76" width="238.0" height="28" rx="4.0" fill="#00a888"/>
 <text x="205.5" y="94.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">5.0 s</text>
-<rect x="439.5" y="76" width="120.4" height="28" rx="4.0" fill="#d28e05"/>
-<text x="445.5" y="94.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">2.5 s</text>
-<text x="567.9" y="94.0" fill="#efefef" font-size="12" font-weight="600" text-anchor="start">9.0 s</text>
+<rect x="439.5" y="76" width="150.3" height="28" rx="4.0" fill="#d28e05"/>
+<text x="445.5" y="94.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">3.2 s</text>
+<text x="597.8" y="94.0" fill="#efefef" font-size="12" font-weight="600" text-anchor="start">9.6 s</text>
 <text x="120.0" y="144.0" fill="#efefef" font-size="12" font-weight="600" text-anchor="end">Fresh connection</text>
 <rect x="132.0" y="126" width="106.4" height="28" rx="4.0" fill="#338ced"/>
 <text x="138.0" y="144.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">2.3 s</text>
 <rect x="240.4" y="126" width="43.0" height="28" rx="4.0" fill="#e76624"/>
 <rect x="285.3" y="126" width="238.0" height="28" rx="4.0" fill="#00a888"/>
 <text x="291.3" y="144.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">5.0 s</text>
-<rect x="525.3" y="126" width="120.4" height="28" rx="4.0" fill="#d28e05"/>
-<text x="531.3" y="144.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">2.5 s</text>
-<text x="653.7" y="144.0" fill="#efefef" font-size="12" font-weight="600" text-anchor="start">10.8 s</text>
+<rect x="525.3" y="126" width="150.3" height="28" rx="4.0" fill="#d28e05"/>
+<text x="531.3" y="144.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">3.2 s</text>
+<text x="683.6" y="144.0" fill="#efefef" font-size="12" font-weight="600" text-anchor="start">11.4 s</text>
 </svg>
