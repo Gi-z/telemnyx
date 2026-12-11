@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
     telemnyx dashboard: the Grafana board as one HTML file, no libraries.
-    Open it as a file: it reads the public query API directly (the API allows any origin).
+    Open it as a file or from any local server: it reads the public query API directly (the API
+    allows any origin).
     Served by tools/grafana/cache_proxy.py at http://127.0.0.1:3001/, it reads the cache instead.
     Either way: GET /devices/<id> and GET /metrics every 10 s.
     ?temp_high=34 moves the temperature alert line (default 33, as in config/alerts).
@@ -265,8 +266,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const QUERY_URL = "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com";
 const PARAMS = new URLSearchParams(location.search);
 const TEMP_HIGH_C = Number(PARAMS.get("temp_high")) || 33;
-// opened as a file: the query API itself. Served over http (the cache proxy): same origin.
-const API_BASE = PARAMS.get("api") || (location.protocol === "file:" ? QUERY_URL : "");
+// The query API itself, wherever the page is opened (a file, an IDE preview), unless the cache
+// proxy serves it (port 3001): then the cache, same origin. ?api=URL overrides both.
+const FROM_CACHE = location.protocol.startsWith("http") && location.port === "3001";
+const API_BASE = PARAMS.get("api") || (FROM_CACHE ? "" : QUERY_URL);
 
 const STATUS = {
     ok: { tone: "good", text: "OK" },
