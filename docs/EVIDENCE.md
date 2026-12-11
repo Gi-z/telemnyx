@@ -260,6 +260,22 @@ Board two is silent from the device side, not the SIM — the SIM is fine (enabl
 
 ---
 
+## Keep-alive on the wire: sim-b (2026-12-11, about 10:40 MST)
+
+A 3.5-minute capture on the laptop's Wi-Fi of the ingest traffic (`tcpdump`, headers only), with sim-b's open sockets listed every 2 s (`lsof`). sim-b posts every 60 s with keep-alive; the canary posts every 60 s on a fresh connection. Decoded capture and port log: `bench/raw/keepalive/`.
+
+| | sim-b (keep-alive) | canary (fresh) |
+|---|---|---|
+| Connections opened (SYN) | 0: one socket, local port 61472, for the whole capture | 1 per POST (4) |
+| FIN or RST | 0 | 1 FIN and 1 RST per POST |
+| Packets per POST | 5 | 27 |
+| TLS payload per POST | 515 B up, 353 B down (868 B) | 1.2–1.8 KB up, 5.9 KB down (7.0–7.7 KB) |
+| Time per POST | 1.5–3.8 s | 2.0–3.4 s |
+
+Between POSTs the connection carried one exchange with no payload (an ACK each way, 37 s after a POST). A fresh connection carries about 8.5 times the TLS payload of a reused one, mostly the server's certificate chain, which agrees with §5 of BENCHMARK (keep-alive removes 74% of the bytes at 60 s), from a different client on a different network.
+
+---
+
 ## Telnyx KV errors before the demo (2026-12-11, from about 10:20 MST)
 
 The dashboard showed "Can't reach the query API" on about one refresh in four. `/metrics` returned HTTP 500 after 15.2 s, while `/healthz` (0.16 s) and `/devices/esp32c6-01` (4.7 s) answered. The query function's logs (`telnyx-edge logs telemnyx-query`) gave the cause:
