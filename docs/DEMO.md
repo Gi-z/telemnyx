@@ -77,7 +77,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
    - Functions are stateless HTTP: ingest, and the query path.
    - The Actor is one per device. It holds the seq window, alert state, counters and lag; its single-threaded turns make the read-modify-write safe; its alarm is the watchdog.
    - KV holds what changes without a deploy, or is shared: the device registry (key, `sim_card_id`), alert thresholds, per-device remote config, and the SIM-status cache.
-6. **Benchmark** (BENCHMARK.md): the question, the method, the result. The biggest threat to validity: the SIM counter lags about 10–12 h and lands in lumps, so per-run attribution comes from device-side bytes calibrated against the SIM total.
+6. **Benchmark** (BENCHMARK.md): the question, the method, the result. The biggest threat to validity: the SIM counter lags about 10–12 h and lands in lumps, so each run was measured with the phone's hotspot counter, and device-side bytes give the per-POST distributions. The SIM counter still hadn't shown the runs hours later, so it isn't used.
 7. **Hardest bug: keeping the connection open crashed the board.**
    - **What happened:** the board reuses one HTTPS connection for every POST, which is where BENCHMARK's 74–81% data saving comes from. In a 2-hour test it crashed after 2 minutes, inside ESP-IDF's own HTTP client.
    - **Why:** after each reply, the board threw away the part it didn't need. The ESP-IDF function that does that leaves a byte count behind. The next reply on the same connection was then read out of step, and the client asserted. Large replies made it happen sooner.

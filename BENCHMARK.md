@@ -40,7 +40,7 @@ The key metric in this benchmark is the number of bytes on the air per reading s
 
 Counting at the application layer on the device was a deliberate choice for this setup. The board's link is Wi-Fi to the phone, so a counter on the board can only ever observe the Wi-Fi side, never the cellular link that is billed. The wire-level measurements therefore come from outside the board: the hotspot counter for each run, and the SIM total for everything. IP-level byte counters on the board, through lwIP's interface statistics, would be the next step for per-POST wire bytes; they were not attempted, as ESP-IDF does not expose them as a simple setting.
 
-We initially intended the SIM counter to be the primary measure. Its behaviour (§4) made that impossible for individual runs, so **the hotspot counter became the primary measure per run**, with device-side bytes used for per-POST distributions and the SIM total retained as a cross-check across all runs.
+We initially intended the SIM counter to be the primary measure. Its behaviour (§4) made that impossible for individual runs, so **the hotspot counter became the primary measure per run**, with device-side bytes used for per-POST distributions and the SIM total intended as a cross-check across all runs. It had not caught up with the runs by the time of writing, so that cross-check was not made.
 
 Two further metrics were recorded. **Delivery** is taken from the backend's per-device counters (`/devices/{id}`) at the start and end of each run, as delivered / (delivered + new gaps). **Round-trip time (RTT)** is measured on the device, from the start of a POST to the parsed response, and reported as p50/p95/p99 per run.
 
@@ -88,9 +88,9 @@ Table 3: iOS System Services data use.
 | Software Updates | 2.45MB |
 | 8 others | each under 1.6MB |
 
-Messaging Services is the largest share, and its cause is unknown. The phone has no Apple ID and iMessage was never set up, so it is not iCloud message sync. Which service produced the 50MB lump during run A is also unknown, as iOS reports totals per service rather than timestamps. `TODO(you)`: anything you switched off in Settings → Apps → Messages (iMessage, RCS, MMS), and whether usage kept growing afterwards.
+Messaging Services is the largest share, and its cause is unknown. The phone has no Apple ID and iMessage was never set up, so it is not iCloud message sync. Which service produced the 50MB lump during run A is also unknown, as iOS reports totals per service rather than timestamps.
 
-Telnyx's counter showed 62.9MB against the phone's 144MB. Either more of the phone's traffic is still in transit through the lag, or the two periods begin on different days. `TODO(after the runs)`: the counter's value on Friday morning, and when the A–D traffic appeared in it. As a precaution, the SIM group's data limit was raised from 200MB to 512MB on 2026-12-10, so that iOS downloads could not cut the SIM off before the demo.
+Telnyx's counter showed 62.9MB against the phone's 144MB. Either more of the phone's traffic was still in transit through the lag, or the two periods begin on different days. The counter had still not reflected the A–D runs by 02:47 MST on 12-11, around 3.5h after run D ended: its last change was a 573B step at 00:55 MST (`bench/raw/cadence/sim_samples.csv`). We therefore stopped waiting for it, and the results below rest on the hotspot and device-side counts. As a precaution, the SIM group's data limit was raised from 200MB to 512MB on 2026-12-10, so that iOS downloads could not cut the SIM off before the demo.
 
 The consequence for the method is that each run's bytes must come from a source that sees only the board, in real time. Section 5 describes how the runs were measured as a result.
 
@@ -165,7 +165,7 @@ Keep-alive held the connection open at 60s. The handshake share for run B was 0.
 
 Keep-alive at 60s cost 919B more per reading than at 10s (2,421B against 1,502B). This is likely traffic that flows while the connection is idle, such as TCP keep-alives and the occasional reconnection, spread across fewer readings at the longer interval; we did not capture packets to confirm this. <!-- check --> Run A's figure is inflated by retries: 15 of 107 POSTs failed and were retried, giving 1.14 POSTs per reading. Per POST, runs A and D are comparable at 8.1KB and 7.8KB, so the interval itself has little effect on the cost of a fresh connection.
 
-The three byte sources differ by large factors. Across runs A–D the hotspot counter recorded 3.65MB against 253KB of body bytes, a ratio of 14.5, ranging from 4.6 with keep-alive at 10s to 23.4 with a fresh connection at 10s. Body bytes are therefore a poor estimate of cost on their own, and the gap widens with every handshake. The SIM counter for the same window is `TODO(Friday morning)`: it had not caught up by 23:12 MST on 12-10 (last update 22:54:22 MST). It is expected to show around 3.65MB plus the phone's own traffic, and run A's window already contains the phone's 50.2MB lump (§4).
+The three byte sources differ by large factors. Across runs A–D the hotspot counter recorded 3.65MB against 253KB of body bytes, a ratio of 14.5, ranging from 4.6 with keep-alive at 10s to 23.4 with a fresh connection at 10s. Body bytes are therefore a poor estimate of cost on their own, and the gap widens with every handshake. The SIM counter could not be compared for the same window, as it had not reflected the runs by the time of writing (§4). It would in any case include the phone's own traffic, such as the 50.2MB lump in run A's window.
 
 ### Key observations
 
@@ -187,9 +187,9 @@ Table 7: Telnyx US IoT data pricing.
 | 2 | 100–500MB | $0.0390 |
 | 3 | 500MB–2GB | $0.0195 |
 | 4 | 2–5GB | $0.0150 |
-| 5 | 5GB+ | `TODO(you)` |
+| 5 | 5GB+ | not captured |
 
-The Tier 1 price agrees with the bill. The Telnyx portal's Data usage view for Dec 3–9 shows 9.48MB used and $0.71 spent, or $0.075/MB; the small difference is probably due to usage reports that lag. Telnyx does not state whether the tiers count per SIM or across the account. `TODO(you)`: confirm with Telnyx. One device stays within Tier 1 either way, but at 10,000 devices the fleet's combined volume falls in Tier 5 if tiers are account-wide.
+The Tier 1 price agrees with the bill. The Telnyx portal's Data usage view for Dec 3–9 shows 9.48MB used and $0.71 spent, or $0.075/MB; the small difference is probably due to usage reports that lag. Telnyx does not state whether the tiers count per SIM or across the account. One device stays within Tier 1 either way, but at 10,000 devices the fleet's combined volume falls in Tier 5 if tiers are account-wide.
 
 Monthly volume is calculated as MB/month = bytes per reading × (86,400 / interval) × 30 / 10⁶, and cost as MB/month × price per MB. Before measurement, the body bytes alone (228 + 100 = 328B per reading) suggested around 14MB a month at 60s, or approximately $1.10 at Tier 1. The measured figure for keep-alive at 60s is 7.4 times that. Table 8 prices the measured bytes per reading from §6, **assuming the tiers apply per SIM per month** (unconfirmed); `analyze.py --telnyx-tiers` prints the same figures.
 
@@ -262,7 +262,7 @@ The processing cost of each connection strategy was measured instead, by samplin
 
 ## 8. Threats to validity
 
-- **The SIM counter's delay and lumps** (§4). The counter cannot attribute bytes to individual runs. We therefore measured each run with the hotspot counter and kept the SIM total as a cross-check for the whole A–D block.
+- **The SIM counter's delay and lumps** (§4). The counter cannot attribute bytes to individual runs. We therefore measured each run with the hotspot counter. The SIM total was meant as a cross-check for the whole A–D block, but it had not reflected the runs 3.5h after they ended, so the hotspot counter is unchecked against Telnyx's own count.
 - **The iPhone's own traffic shares the SIM, and it was the largest user by far.** We minimised it with a fresh phone, no apps, cellular data disabled per app, and Low Data Mode plus Low Power Mode. Even so, iOS System Services used around 140MB, including one 50MB lump during run A (§4), and the SIM counter cannot separate this from the device's traffic. This is why each run's bytes come from the hotspot's per-client counter for "espressif", which counts only the board. A real deployment would use a modem rather than a phone, and would not face this problem.
 - **Device-side bytes are body only.** Headers, TLS, TCP/IP, DNS, NTP and the boot-time `ipinfo.io` lookup are not counted, so device-side bytes are used only for per-POST distributions, never for cost.
 - **The hotspot counter's resolution** is around two significant figures, read by hand. We report the resulting ±10KB per run alongside every bytes-per-reading figure.
