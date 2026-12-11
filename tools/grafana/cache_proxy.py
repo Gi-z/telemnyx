@@ -9,11 +9,13 @@
 #
 #   python3 tools/grafana/cache_proxy.py [--port 3001] [--refresh 5]
 #
-# Only GET /devices/<id>, /metrics and /healthz are forwarded. Listens on 127.0.0.1 only.
+# Only GET /devices/<id>, /metrics and /healthz are forwarded. GET / serves the HTML dashboard
+# (tools/dashboard/index.html), which reads the same cache. Listens on 127.0.0.1 only.
 # Standard library only.
 
 import argparse
 import json
+import os
 import re
 import threading
 import time
@@ -26,6 +28,8 @@ ALLOWED_PATH = re.compile(r"^/(devices/[a-z0-9-]{1,32}|metrics|healthz)$")
 HTTP_TIMEOUT = 20  # s
 IDLE_S = 120  # stop refreshing a URL nobody has asked for in this long
 USER_AGENT = "telemnyx-grafana-cache/1"
+HERE = os.path.dirname(os.path.abspath(__file__))
+DASHBOARD = os.path.join(HERE, "..", "dashboard", "index.html")
 
 
 class Entry:
@@ -91,6 +95,9 @@ class Server(ThreadingHTTPServer):
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path in ("/", "/index.html"):
+            self.send_dashboard()
+            return
         if not ALLOWED_PATH.match(path):
             self.send_error(404)
             return
@@ -108,6 +115,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Cache-Age", f"{time.time() - entry.fetched_at:.1f}")
         self.end_headers()
         self.wfile.write(entry.body)
+
+    def send_dashboard(self):
+        with open(DASHBOARD, "rb") as f:  # read each time, so edits show on reload
+            body = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
 
     def log_message(self, format, *args):
         pass  # one line per upstream fetch is enough

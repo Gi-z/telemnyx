@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<!--
+    telemnyx dashboard: the Grafana board as one HTML file, no libraries.
+    Served by tools/grafana/cache_proxy.py at http://127.0.0.1:3001/ (same origin as the data,
+    so no CORS). Reads GET /devices/<id> and GET /metrics every 10 s.
+    ?temp_high=34 moves the temperature alert line (default 33, as in config/alerts).
+    Colours: one series blue and the status set from the dataviz reference palette.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>telemnyx</title>
+<style>
+:root {
+    color-scheme: light;
+    --plane: #f9f9f9;
+    --surface: #ffffff;
+    --ink: #191919;
+    --ink-2: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11, 11, 11, 0.10);
+    --hover: rgba(11, 11, 11, 0.04);
+    --series: #257de0;
+    --track: #cce3fd;
+    --good: #0aac23;
+    --warning: #fbb315;
+    --critical: #dc3c3d;
+    --neutral: #8a8a8a;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --plane: #0b0b0b;
+        --surface: #191919;
+        --ink: #efefef;
+        --ink-2: #9c9c9c;
+        --grid: #303030;
+        --axis: #474747;
+        --border: rgba(255, 255, 255, 0.10);
+        --hover: rgba(255, 255, 255, 0.05);
+        --series: #338ced;
+        --track: #0e3d7e;
+        --neutral: #7a7a7a;
+    }
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--plane);
+    color: var(--ink);
+    font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
+
+header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+header h1 { margin: 0; font-size: 15px; font-weight: 600; }
+header .sub { color: var(--ink-2); }
+header .fresh { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+header .fresh.err { color: var(--ink); }
+header .fresh.err::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--critical);
+    margin-right: 6px;
+    vertical-align: 1px;
+}
+
+.filters { display: flex; align-items: center; gap: 10px; margin: 16px 0 14px; flex-wrap: wrap; }
+.filters .label { color: var(--ink-2); }
+.seg {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--surface);
+}
+.seg button {
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button:hover { background: var(--hover); }
+.seg button[aria-pressed="true"] {
+    background: var(--hover);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--ink);
+}
+.icon { width: 13px; height: 13px; flex: none; }
+
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    min-width: 0;
+    position: relative;
+}
+.card h2 { margin: 0 0 10px; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.card h2 .note { font-weight: 400; }
+.c3 { grid-column: span 3; }
+.c4 { grid-column: span 4; }
+.c5 { grid-column: span 5; }
+.c6 { grid-column: span 6; }
+.c12 { grid-column: span 12; }
+@media (max-width: 1000px) { .c3, .c4, .c5 { grid-column: span 6; } }
+@media (max-width: 640px) { .c3, .c4, .c5, .c6 { grid-column: span 12; } }
+.stale .card { opacity: 0.55; }
+
+.status { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; }
+.status .icon { width: 18px; height: 18px; }
+.detail { color: var(--ink-2); margin-top: 6px; }
+.hero { font-size: 48px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+.hero .unit { font-size: 20px; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 10px 0 0; }
+.kv.top { margin-top: 0; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 22px; flex-wrap: wrap; }
+.stat .v { font-size: 20px; font-weight: 600; }
+.stat .k { color: var(--ink-2); }
+.stat .r { color: var(--ink-2); font-size: 12px; }
+
+.meter {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--track);
+    overflow: hidden;
+    margin: 12px 0 8px;
+}
+.meter > div { height: 100%; border-radius: 4px; background: var(--series); }
+
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart svg:focus { outline: none; }
+.chart svg:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
+.chart text {
+    font: 11px system-ui, -apple-system, "Segoe UI", sans-serif;
+    fill: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+.chart text.end { fill: var(--ink); font-weight: 600; }
+.tip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 9px;
+    white-space: nowrap;
+    display: none;
+    z-index: 2;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.tip .tv { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.tip .tv::before {
+    content: "";
+    width: 10px;
+    height: 2px;
+    background: var(--series);
+    border-radius: 1px;
+}
+.tip .tt { color: var(--ink-2); font-size: 12px; }
+
+details { margin-top: 10px; }
+summary { color: var(--ink-2); cursor: pointer; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--ink-2);
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--grid);
+    white-space: nowrap;
+}
+td { padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th.n, td.n { text-align: right; }
+tbody tr:last-child td { border-bottom: 0; }
+.fleet tbody tr { cursor: pointer; }
+.fleet tbody tr:hover { background: var(--hover); }
+.fleet tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
+.cell-status { display: inline-flex; align-items: center; gap: 6px; }
+.scroll { overflow-x: auto; }
+footer { color: var(--ink-2); margin-top: 16px; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>telemnyx</h1>
+        <span class="sub">Device and fleet telemetry from the query API</span>
+        <span class="fresh" id="fresh" role="status">Loading…</span>
+    </header>
+
+    <div class="filters">
+        <span class="label" id="device-label">Device</span>
+        <div class="seg" id="devices" role="group" aria-labelledby="device-label"></div>
+    </div>
+
+    <div class="grid" id="panels">
+        <section class="card c3"><h2>Device status</h2><div id="p-status"></div></section>
+        <section class="card c3"><h2>Alert</h2><div id="p-alert"></div></section>
+        <section class="card c3"><h2>Latest reading</h2><div id="p-latest"></div></section>
+        <section class="card c3"><h2>Liveness</h2><div id="p-live"></div></section>
+
+        <section class="card c6">
+            <h2>Temperature <span class="note">· last 60 readings</span></h2>
+            <div class="chart" id="ch-temp"></div>
+        </section>
+        <section class="card c3"><h2>Humidity</h2><div class="chart" id="ch-rh"></div></section>
+        <section class="card c3">
+            <h2>Motion events per reading</h2>
+            <div class="chart" id="ch-motion"></div>
+        </section>
+
+        <section class="card c5">
+            <h2>Delivery <span class="note">· since first seen</span></h2>
+            <div id="p-delivery"></div>
+        </section>
+        <section class="card c4">
+            <h2>Ingest lag <span class="note">· server receive − device timestamp</span></h2>
+            <div id="p-lag"></div>
+        </section>
+        <section class="card c3"><h2>SIM</h2><div id="p-sim"></div></section>
+
+        <section class="card c12">
+            <h2>Readings <span class="note">· the readings in the charts, newest first</span></h2>
+            <details>
+                <summary>Show as a table</summary>
+                <div class="scroll" id="p-readings"></div>
+            </details>
+        </section>
+
+        <section class="card c12">
+            <h2>Fleet <span class="note">· GET /metrics</span></h2>
+            <div class="scroll" id="p-fleet"></div>
+        </section>
+    </div>
+
+    <footer id="foot"></footer>
+</main>
+
+<script>
+"use strict";
+
+const REFRESH_MS = 10000;
+const FETCH_TIMEOUT_MS = 15000;
+const CHART_HEIGHT = 190;
+const SVG_NS = "http://www.w3.org/2000/svg";
+const TEMP_HIGH_C = Number(new URLSearchParams(location.search).get("temp_high")) || 33;
+
+const STATUS = {
+    ok: { tone: "good", text: "OK" },
+    overdue: { tone: "warning", text: "Overdue" },
+    silent: { tone: "critical", text: "Silent" },
+    never_seen: { tone: "neutral", text: "Never seen" },
+};
+const SILENT_DETAIL = {
+    device_silent: "The device stopped sending; its SIM is fine.",
+    sim_problem: "The SIM is the problem (disabled or out of data).",
+};
+const CAUSE = { device_silent: "Device stopped", sim_problem: "SIM problem" };
+const SIM_STATUS = {
+    enabled: { tone: "good", text: "Enabled" },
+    disabled: { tone: "critical", text: "Disabled" },
+    unknown: { tone: "neutral", text: "No SIM" },
+};
+
+const number_formats = {};
+const time_format = new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+});
+const hm_format = new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit", minute: "2-digit", hour12: false,
+});
+
+let selected = decodeURIComponent(location.hash.slice(1)) || "esp32c6-01";
+let last_ok_ms = 0;
+let fleet = null;
+let device = null;
+
+// ---------- helpers ----------
+
+// Builds an element. Text children become text nodes, so API strings are never parsed as HTML.
+function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+        if (key === "class") {
+            node.className = value;
+        } else {
+            node.setAttribute(key, value);
+        }
+    }
+    for (const child of children) {
+        if (child == null || child === false) {
+            continue;
+        }
+        node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+}
+
+function svg_el(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+        node.setAttribute(key, value);
+    }
+    return node;
+}
+
+function svg_text(attrs, text) {
+    const node = svg_el("text", attrs);
+    node.textContent = text;
+    return node;
+}
+
+function fill(id, ...children) {
+    document.getElementById(id).replaceChildren(...children.filter((c) => c != null));
+}
+
+function fmt(value, decimals = 0) {
+    if (value == null || Number.isNaN(value)) {
+        return "–";
+    }
+    if (!number_formats[decimals]) {
+        number_formats[decimals] = new Intl.NumberFormat(undefined, {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+        });
+    }
+    return number_formats[decimals].format(value);
+}
+
+function ago(seconds) {
+    if (seconds == null) {
+        return "–";
+    }
+    const total = Math.round(seconds);
+    if (total < 60) {
+        return `${total} s`;
+    }
+    if (total < 3600) {
+        return `${Math.floor(total / 60)} min ${total % 60} s`;
+    }
+    const minutes = Math.round(total / 60);
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+function signed_seconds(ms) {
+    if (ms == null) {
+        return "–";
+    }
+    const sign = ms > 0 ? "+" : ms < 0 ? "−" : "";
+    return `${sign}${fmt(Math.abs(ms) / 1000, 1)} s`;
+}
+
+// A shape per tone, so status never rests on colour alone.
+function icon(tone) {
+    const node = svg_el("svg", { viewBox: "0 0 16 16", class: "icon", "aria-hidden": "true" });
+    node.style.color = `var(--${tone})`;
+    const stroke = {
+        fill: "none",
+        "stroke-width": "1.6",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+    };
+    if (tone === "good") {
+        node.append(svg_el("circle", { cx: 8, cy: 8, r: 7, fill: "currentColor" }));
+        node.append(svg_el("path", {
+            d: "M4.8 8.2l2.1 2.1 4.3-4.5", ...stroke, stroke: "#ffffff",
+        }));
+    } else if (tone === "warning") {
+        node.append(svg_el("path", { d: "M8 1.5l6.8 12.2H1.2z", fill: "currentColor" }));
+        node.append(svg_el("path", { d: "M8 6v3.6M8 11.6v.1", ...stroke, stroke: "#0b0b0b" }));
+    } else if (tone === "critical") {
+        node.append(svg_el("rect", {
+            x: 1, y: 1, width: 14, height: 14, rx: 3, fill: "currentColor",
+        }));
+        node.append(svg_el("path", {
+            d: "M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2", ...stroke, stroke: "#ffffff",
+        }));
+    } else {
+        node.append(svg_el("circle", { cx: 8, cy: 8, r: 6.2, ...stroke, stroke: "currentColor" }));
+    }
+    return node;
+}
+
+function lookup(map, key) {
+    return map[key] || { tone: "neutral", text: key == null ? "–" : String(key) };
+}
+
+function badge(map, key) {
+    const entry = lookup(map, key);
+    return el("div", { class: "status" }, icon(entry.tone), entry.text);
+}
+
+// ---------- charts ----------
+
+function nice_step(span, count) {
+    const raw = span / count;
+    const magnitude = 10 ** Math.floor(Math.log10(raw));
+    const e = raw / magnitude;
+    return (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * magnitude;
+}
+
+function time_ticks(t0, t1) {
+    const span_min = (t1 - t0) / 60000;
+    const step_min = [1, 2, 5, 10, 15, 30, 60, 120].find((m) => span_min / m <= 5) || 240;
+    const step_ms = step_min * 60000;
+    const ticks = [];
+    for (let t = Math.ceil(t0 / step_ms) * step_ms; t <= t1; t += step_ms) {
+        ticks.push(t);
+    }
+    return ticks;
+}
+
+// The y range: the data, the threshold if it's near, at least min_span tall, on round ticks.
+function y_domain(points, opts) {
+    let lo = Math.min(...points.map((p) => p.v));
+    let hi = Math.max(...points.map((p) => p.v));
+    const threshold_on = opts.threshold != null && opts.threshold - hi <= 3;
+    if (threshold_on) {
+        lo = Math.min(lo, opts.threshold);
+        hi = Math.max(hi, opts.threshold);
+    }
+    if (opts.kind === "columns") {
+        lo = 0;
+        hi = Math.max(hi, opts.min_span);
+    } else if (hi - lo < opts.min_span) {
+        const mid = (hi + lo) / 2;
+        lo = mid - opts.min_span / 2;
+        hi = mid + opts.min_span / 2;
+    }
+    const step = nice_step(hi - lo, 4);
+    return {
+        lo: Math.floor(lo / step) * step,
+        hi: Math.ceil(hi / step) * step,
+        step: step,
+        threshold_on: threshold_on,
+    };
+}
+
+function column_path(x0, width, top, base) {
+    const r = Math.min(width / 2, 4, base - top);
+    return `M${x0},${base}V${top + r}Q${x0},${top} ${x0 + r},${top}`
+        + `H${x0 + width - r}Q${x0 + width},${top} ${x0 + width},${top + r}V${base}Z`;
+}
+
+// points: [{t, v, row}]. opts: {kind: "line" | "columns", unit, decimals, min_span, threshold,
+// label}. Hover or arrow keys show one reading; the readings table lists them all.
+function draw_chart(id, points, opts) {
+    const host = document.getElementById(id);
+    const width = Math.max(host.clientWidth, 200);
+    const height = CHART_HEIGHT;
+    const m = { l: 38, r: opts.kind === "line" ? 50 : 10, t: 10, b: 22 };
+    const pw = width - m.l - m.r;
+    const ph = height - m.t - m.b;
+    const base = m.t + ph;
+    const root = svg_el("svg", {
+        width: width, height: height, viewBox: `0 0 ${width} ${height}`,
+        role: "img", tabindex: "0",
+    });
+    root.setAttribute("aria-label", `${opts.label}: ${points.length} readings. `
+        + "Arrow keys read values; the readings table lists them all.");
+    const tip = el("div", { class: "tip" });
+
+    if (!points.length) {
+        root.append(svg_text({ x: m.l, y: height / 2 }, "No readings yet"));
+        host.replaceChildren(root);
+        return;
+    }
+
+    const t0 = points[0].t;
+    const t1 = Math.max(points[points.length - 1].t, t0 + 60000);
+    const d = y_domain(points, opts);
+    const x = (t) => m.l + ((t - t0) / (t1 - t0)) * pw;
+    const y = (v) => m.t + (1 - (v - d.lo) / (d.hi - d.lo)) * ph;
+
+    const tick_decimals = d.step < 1 ? Math.ceil(-Math.log10(d.step)) : 0;
+    for (let v = d.lo; v <= d.hi + d.step / 2; v += d.step) {
+        root.append(svg_el("line", {
+            x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v),
+            stroke: "var(--grid)", "stroke-width": 1, "shape-rendering": "crispEdges",
+        }));
+        const tick = fmt(v, tick_decimals);
+        root.append(svg_text({ x: m.l - 6, y: y(v) + 3.5, "text-anchor": "end" }, tick));
+    }
+    root.append(svg_el("line", {
+        x1: m.l, x2: m.l + pw, y1: base, y2: base,
+        stroke: "var(--axis)", "stroke-width": 1, "shape-rendering": "crispEdges",
+    }));
+    for (const t of time_ticks(t0, t1)) {
+        const tick = hm_format.format(t);
+        root.append(svg_text({ x: x(t), y: height - 6, "text-anchor": "middle" }, tick));
+    }
+
+    if (d.threshold_on) {
+        const ty = y(opts.threshold);
+        root.append(svg_el("line", {
+            x1: m.l, x2: m.l + pw, y1: ty, y2: ty,
+            stroke: "var(--critical)", "stroke-width": 1, "stroke-dasharray": "4 3",
+        }));
+        const label = `Alert above ${fmt(opts.threshold, 1)} ${opts.unit}`;
+        root.append(svg_text({ x: m.l + 4, y: ty - 4 }, label));
+    }
+
+    if (opts.kind === "columns") {
+        const gaps = points.slice(1).map((p, i) => x(p.t) - x(points[i].t)).filter((g) => g > 0);
+        const slot = gaps.length ? Math.min(...gaps) : pw;
+        const bar = Math.max(2, Math.min(24, slot - 2));
+        for (const p of points) {
+            if (p.v > 0) {
+                root.append(svg_el("path", {
+                    d: column_path(x(p.t) - bar / 2, bar, y(p.v), base), fill: "var(--series)",
+                }));
+            }
+        }
+    } else {
+        // break the line where readings stopped for more than 3x the usual interval
+        const gaps = points.slice(1).map((p, i) => p.t - points[i].t).sort((a, b) => a - b);
+        const usual = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 60000;
+        let path = "";
+        points.forEach((p, i) => {
+            const jump = i === 0 || p.t - points[i - 1].t > usual * 3;
+            path += `${jump ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`;
+        });
+        root.append(svg_el("path", {
+            d: path, fill: "none", stroke: "var(--series)", "stroke-width": 2,
+            "stroke-linejoin": "round", "stroke-linecap": "round",
+        }));
+        const last = points[points.length - 1];
+        root.append(svg_el("circle", {
+            cx: x(last.t), cy: y(last.v), r: 4,
+            fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2,
+        }));
+        const end_label = `${fmt(last.v, opts.decimals)}${opts.unit === "%" ? "%" : ""}`;
+        root.append(svg_text({ x: x(last.t) + 8, y: y(last.v) + 4, class: "end" }, end_label));
+    }
+
+    const cross = svg_el("line", {
+        y1: m.t, y2: base, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden",
+    });
+    const dot = svg_el("circle", {
+        r: 4, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2,
+        visibility: "hidden",
+    });
+    root.append(cross, dot);
+    let index = points.length - 1;
+
+    function show(i) {
+        index = Math.max(0, Math.min(points.length - 1, i));
+        const p = points[index];
+        const px = x(p.t);
+        cross.setAttribute("x1", px);
+        cross.setAttribute("x2", px);
+        cross.setAttribute("visibility", "visible");
+        dot.setAttribute("cx", px);
+        dot.setAttribute("cy", y(p.v));
+        dot.setAttribute("visibility", opts.kind === "line" ? "visible" : "hidden");
+        tip.replaceChildren(
+            el("div", { class: "tv" }, `${fmt(p.v, opts.decimals)} ${opts.unit}`.trim()),
+            el("div", { class: "tt" }, `${time_format.format(p.t)} · seq ${p.row.seq}`),
+        );
+        tip.style.display = "block";
+        const tip_width = tip.offsetWidth;
+        tip.style.left = `${Math.min(Math.max(px - tip_width / 2, 0), width - tip_width)}px`;
+        tip.style.top = `${Math.max(y(p.v) - 54, 0)}px`;
+    }
+
+    function hide() {
+        cross.setAttribute("visibility", "hidden");
+        dot.setAttribute("visibility", "hidden");
+        tip.style.display = "none";
+    }
+
+    root.addEventListener("pointermove", (e) => {
+        const box = root.getBoundingClientRect();
+        const t = t0 + ((e.clientX - box.left - m.l) / pw) * (t1 - t0);
+        let best = 0;
+        points.forEach((p, i) => {
+            if (Math.abs(p.t - t) < Math.abs(points[best].t - t)) {
+                best = i;
+            }
+        });
+        show(best);
+    });
+    root.addEventListener("pointerleave", hide);
+    root.addEventListener("focus", () => show(index));
+    root.addEventListener("blur", hide);
+    root.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            show(index + (e.key === "ArrowLeft" ? -1 : 1));
+            e.preventDefault();
+        }
+    });
+
+    host.replaceChildren(root, tip);
+}
+
+// ---------- panels ----------
+
+function render_status(health) {
+    const detail = health.status === "silent"
+        ? SILENT_DETAIL[health.silent_class] || health.silent_class || ""
+        : "Readings are arriving.";
+    fill("p-status", badge(STATUS, health.status), el("div", { class: "detail" }, detail));
+}
+
+function render_alert(alert) {
+    let since = null;
+    if (alert.since) {
+        const age_s = (Date.now() - alert.since) / 1000;
+        const text = `Since ${hm_format.format(alert.since)} (${ago(age_s)} ago)`;
+        since = el("div", { class: "detail" }, text);
+    }
+    fill("p-alert",
+        el("div", { class: "status" },
+            icon(alert.active ? "critical" : "good"), alert.active ? "Alert" : "Normal"),
+        el("div", { class: "detail" }, alert.reason || "No alert state yet."),
+        since,
+    );
+}
+
+function render_latest(reading) {
+    const taken = reading.ts ? `Taken at ${time_format.format(reading.ts)}` : null;
+    fill("p-latest",
+        el("div", { class: "hero" }, fmt(reading.temp_c, 1), el("span", { class: "unit" }, "°C")),
+        taken ? el("div", { class: "detail" }, taken) : null,
+        el("dl", { class: "kv" },
+            el("dt", {}, "Humidity"), el("dd", {}, `${fmt(reading.rh_pct, 1)} %`),
+            el("dt", {}, "Pressure"), el("dd", {}, `${fmt(reading.pressure_hpa, 1)} hPa`),
+            el("dt", {}, "Motion"), el("dd", {}, fmt(reading.motion_count)),
+        ),
+    );
+}
+
+function render_liveness(health, reading) {
+    const seen = health.last_seen_s == null ? "–" : `${ago(health.last_seen_s)} ago`;
+    const rssi = reading.wifi_rssi_dbm == null ? "–" : `${reading.wifi_rssi_dbm} dBm`;
+    fill("p-live",
+        el("dl", { class: "kv top" },
+            el("dt", {}, "Last seen"), el("dd", {}, seen),
+            el("dt", {}, "Readings / min"), el("dd", {}, fmt(health.readings_per_min, 1)),
+            el("dt", {}, "Queued on device"), el("dd", {}, fmt(reading.queue_depth)),
+            el("dt", {}, "Wi-Fi RSSI"), el("dd", {}, rssi),
+            el("dt", {}, "Boot · highest seq"),
+            el("dd", {}, `${fmt(health.boot_id)} · ${fmt(health.highest_seq)}`),
+        ),
+    );
+}
+
+function stat(label, value, rate) {
+    return el("div", { class: "stat" },
+        el("div", { class: "v" }, value),
+        el("div", { class: "k" }, label),
+        rate != null ? el("div", { class: "r" }, `${fmt(rate * 100, 2)} %`) : null,
+    );
+}
+
+function render_delivery(health) {
+    const c = health.counters || {};
+    fill("p-delivery", el("div", { class: "row" },
+        stat("Accepted", fmt(c.accepted)),
+        stat("Duplicate", fmt(c.duplicate), health.duplicate_rate),
+        stat("Late", fmt(c.late), health.late_rate),
+        stat("Gaps", fmt(c.gaps)),
+        stat("Rejected", fmt(c.rejected), health.rejected_rate),
+    ));
+}
+
+function render_lag(lag) {
+    fill("p-lag",
+        el("div", { class: "row" },
+            stat("p50", signed_seconds(lag.p50)),
+            stat("p95", signed_seconds(lag.p95)),
+            stat("p99", signed_seconds(lag.p99)),
+        ),
+        el("div", { class: "detail" }, `${fmt(lag.samples)} samples. `
+            + "Below zero means the device clock runs ahead of the server's."),
+    );
+}
+
+function render_sim(sim) {
+    const used = sim.used_pct;
+    if (used == null) {
+        fill("p-sim", badge(SIM_STATUS, sim.status),
+            el("div", { class: "detail" }, "Simulated device: no SIM."));
+        return;
+    }
+    const tone = used >= 90 ? "critical" : used >= 75 ? "warning" : "series";
+    const meter = el("div", {
+        class: "meter", role: "meter", "aria-label": "SIM data used",
+        "aria-valuenow": used, "aria-valuemin": 0, "aria-valuemax": 100,
+    }, el("div", { style: `width:${Math.min(used, 100)}%;background:var(--${tone})` }));
+    const limit = sim.limit_source ? `, ${sim.limit_source} limit` : "";
+    fill("p-sim", badge(SIM_STATUS, sim.status), meter, el("div", { class: "detail" },
+        `${fmt(sim.consumed_mb, 1)} of ${fmt(sim.data_limit_mb)} MB (${fmt(used, 1)} %)${limit}`));
+}
+
+function render_readings(rows) {
+    const columns = ["Time", "Seq", "Temp °C", "Humidity %", "Pressure hPa", "Motion", "Lag s"];
+    const head = el("tr", {}, ...columns.map((t, i) => el("th", { class: i ? "n" : "" }, t)));
+    const body = rows.slice().reverse().map((w) => el("tr", {},
+        el("td", {}, time_format.format(w.ts)),
+        el("td", { class: "n" }, w.seq),
+        el("td", { class: "n" }, fmt(w.temp_c, 2)),
+        el("td", { class: "n" }, fmt(w.rh_pct, 1)),
+        el("td", { class: "n" }, fmt(w.pressure_hpa, 1)),
+        el("td", { class: "n" }, fmt(w.motion_count)),
+        el("td", { class: "n" }, w.received_ms ? fmt((w.received_ms - w.ts) / 1000, 1) : "–"),
+    ));
+    fill("p-readings", el("table", {}, el("thead", {}, head), el("tbody", {}, ...body)));
+}
+
+function render_device(d) {
+    const health = d.device_health || {};
+    const reading = health.last_reading || {};
+    render_status(health);
+    render_alert(health.alert || {});
+    render_latest(reading);
+    render_liveness(health, reading);
+    render_delivery(health);
+    render_lag(health.lag_ms || {});
+    render_sim(d.sim_health || {});
+
+    const rows = (d.window || []).filter((w) => w.ts_synced);
+    const series = (key) => rows.filter((w) => w[key] != null)
+        .map((w) => ({ t: w.ts, v: w[key], row: w }));
+    draw_chart("ch-temp", series("temp_c"), {
+        kind: "line", unit: "°C", decimals: 1, min_span: 1, threshold: TEMP_HIGH_C,
+        label: "Temperature",
+    });
+    draw_chart("ch-rh", series("rh_pct"), {
+        kind: "line", unit: "%", decimals: 1, min_span: 4, label: "Humidity",
+    });
+    draw_chart("ch-motion", series("motion_count"), {
+        kind: "columns", unit: "", decimals: 0, min_span: 4, label: "Motion events per reading",
+    });
+    render_readings(rows);
+}
+
+const FLEET_COLUMNS = [
+    ["Device", (h, s, id) => id],
+    ["Status", null],
+    ["Cause", (h) => CAUSE[h.silent_class] || h.silent_class || ""],
+    ["Last seen", (h) => (h.last_seen_s == null ? "–" : `${ago(h.last_seen_s)} ago`), "n"],
+    ["Per min", (h) => fmt(h.readings_per_min, 1), "n"],
+    ["Alert", (h) => (h.alert && h.alert.active ? "Alert" : "–")],
+    ["Temp °C", (h) => fmt(h.last_reading && h.last_reading.temp_c, 1), "n"],
+    ["Accepted", (h) => fmt(h.counters && h.counters.accepted), "n"],
+    ["Dup", (h) => fmt(h.counters && h.counters.duplicate), "n"],
+    ["Late", (h) => fmt(h.counters && h.counters.late), "n"],
+    ["Gaps", (h) => fmt(h.counters && h.counters.gaps), "n"],
+    ["Rejected", (h) => fmt(h.counters && h.counters.rejected), "n"],
+    ["Lag p95", (h) => signed_seconds(h.lag_ms && h.lag_ms.p95), "n"],
+    ["SIM", (h, s) => lookup(SIM_STATUS, s.status).text],
+];
+
+function status_cell(status) {
+    const entry = lookup(STATUS, status);
+    return el("span", { class: "cell-status" }, icon(entry.tone), entry.text);
+}
+
+function render_fleet(f) {
+    const devices = f.devices || {};
+    const ids = Object.keys(devices).sort();
+    const picker_ids = ids.includes(selected) ? ids : ids.concat([selected]);
+
+    fill("devices", ...picker_ids.map((id) => {
+        const status = devices[id] && devices[id].device_health.status;
+        const button = el("button", { type: "button", "aria-pressed": String(id === selected) },
+            icon(lookup(STATUS, status).tone), id);
+        button.addEventListener("click", () => select(id));
+        return button;
+    }));
+
+    const head = el("tr", {}, ...FLEET_COLUMNS.map(([t, , n]) => el("th", { class: n || "" }, t)));
+    const body = ids.map((id) => {
+        const health = devices[id].device_health || {};
+        const sim = devices[id].sim_health || {};
+        const cells = FLEET_COLUMNS.map(([, get, n]) =>
+            el("td", { class: n || "" }, get ? get(health, sim, id) : status_cell(health.status)));
+        const tr = el("tr", { "aria-selected": String(id === selected), tabindex: "0" }, ...cells);
+        tr.addEventListener("click", () => select(id));
+        tr.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                select(id);
+            }
+        });
+        return tr;
+    });
+
+    const t = f.fleet || {};
+    const summary = `${t.devices ?? 0} devices: ${t.ok ?? 0} OK, ${t.overdue ?? 0} overdue, `
+        + `${t.silent ?? 0} silent, ${t.alerting ?? 0} alerting. `
+        + `${fmt(t.readings_per_min, 1)} readings/min across the fleet; `
+        + `the watchdog marks a device silent after ${f.silent_after_s ?? "–"} s.`;
+    fill("p-fleet",
+        el("table", { class: "fleet" }, el("thead", {}, head), el("tbody", {}, ...body)),
+        el("div", { class: "detail" }, summary),
+    );
+}
+
+// ---------- data ----------
+
+async function get_json(path) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+        const res = await fetch(path, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) {
+            throw new Error(`${path}: HTTP ${res.status}`);
+        }
+        return { body: await res.json(), age_s: Number(res.headers.get("X-Cache-Age")) || 0 };
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function refresh() {
+    const fresh = document.getElementById("fresh");
+    const panels = document.getElementById("panels");
+    try {
+        const [f, d] = await Promise.all([
+            get_json("/metrics"),
+            get_json(`/devices/${encodeURIComponent(selected)}`),
+        ]);
+        fleet = f.body;
+        device = d.body;
+        render_fleet(fleet);
+        render_device(device);
+        last_ok_ms = Date.now();
+        panels.classList.remove("stale");
+        fresh.className = "fresh";
+        fresh.textContent = `Updated ${time_format.format(last_ok_ms)} · data `
+            + `${fmt(Math.max(f.age_s, d.age_s))} s old · every ${REFRESH_MS / 1000} s`;
+    } catch (e) {
+        // keep the last render, dimmed, and say how old it is
+        panels.classList.toggle("stale", last_ok_ms > 0);
+        fresh.className = "fresh err";
+        fresh.textContent = last_ok_ms
+            ? `Can't reach the query cache. Showing data from ${time_format.format(last_ok_ms)}.`
+            : "Can't reach the query cache (tools/grafana/cache_proxy.py).";
+        console.error(e);
+    }
+}
+
+function select(id) {
+    if (id === selected) {
+        return;
+    }
+    selected = id;
+    history.replaceState(null, "", `#${encodeURIComponent(id)}`);
+    if (fleet) {
+        render_fleet(fleet);
+    }
+    refresh();
+}
+
+document.getElementById("foot").textContent = `Temperature alert line at ${TEMP_HIGH_C} °C `
+    + "(add ?temp_high=N to change it). Times are local. "
+    + "Charts show readings with a synced clock.";
+
+let resize_timer;
+window.addEventListener("resize", () => {
+    clearTimeout(resize_timer);
+    resize_timer = setTimeout(() => device && render_device(device), 150);
+});
+window.addEventListener("hashchange", () => select(decodeURIComponent(location.hash.slice(1))));
+
+refresh();
+setInterval(refresh, REFRESH_MS);
+</script>
+</body>
+</html>
