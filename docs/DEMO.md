@@ -72,7 +72,15 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
    - **Result:** the next 2-hour test passed, through 29 Wi-Fi drops (airplane mode and hotspot rejoins), with no repeated or missing readings.
    - **The lesson:** keep-alive is the biggest saving in the project, and it was also the riskiest. It saves data only if the connection really is reusable.
    - Details: docs/FIRMWARE-GATE.md, soak attempts 2 and 3 (`assert failed: http_on_body esp_http_client.c:315`; the ESP-IDF call is `esp_http_client_flush_response()`, and our fix is `drain_response()` in `uplink.c`). A smaller follow-on: the Edge function's chunked replies made the same code log TLS errors on every POST, fixed by sending a `Content-Length`.
-7. **OpenCode:**
+7. **Clock skew, a short one if there's time: the dashboard said readings arrived before they were sent.**
+   - **The signal:** ingest lag (server receive time − the board's timestamp) sat at about −4 s on both boards, while the canary, posting from the laptop, read +0.4 s. Point at the Ingest lag panel: the histogram sits below zero.
+   - **First guess, wrong:** the boards' clocks are fast. I said so, then measured instead.
+   - **Board clock:** read over JTAG (pause the CPU for ~20 ms, read the hardware timer, compare with the laptop's NTP-synced clock): 0.13–0.21 s *behind*, before and after a reboot.
+   - **Server clock, two routes:** every ingest reply carries `server_ts`. Bracketing it between the send and receive times: from the laptop's own internet, within 0.6 s. With the laptop on the iPhone hotspot, through the Telnyx SIM: **4.5–6.1 s slow**, every time, at a different address (153.116.17.2 vs 66.93.176.101).
+   - **Result:** the Edge host that serves SIM traffic runs about 5 s slow. The boards' −4.3 s is that offset plus about 0.5 s of real delivery time.
+   - **Why it doesn't break anything:** duplicates, late readings and gaps go by `seq`, never by time. Only the lag metric moves.
+   - **The lesson:** device time and server time are two clocks; measure both before blaming either. Details: EVIDENCE, "Negative ingest lag".
+8. **OpenCode:**
    - `opencode.json` and `.opencode/plugins/telnyx` (our port: the npm plugin fails on v2, see FRICTION).
    - The simulator was built on Qwen3.8-27B through Telnyx.
    - Live: `opencode run --model telnyx/Qwen/Qwen3.8-27B "Say hello in one sentence."`
@@ -85,6 +93,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
   - SIM status is already cached in KV for 60 s. At scale, use SIM data-usage notifications instead of polling.
   - See ARCHITECTURE.
 - **Every 5 s instead of 60 s?** 12× the readings. With keep-alive, bytes scale nearly linearly with the reading count, plus whatever the carrier and NAT idle timers add. Cost is in BENCHMARK.md's projection table. On battery, the radio never sleeps, since the Wi-Fi to the hotspot stays associated. A real deployment would batch several readings per POST, which the firmware already supports (up to 20).
+- **"Why is ingest lag negative?"** The server's clock, not the board's: the Edge host on the SIM's route runs about 5 s slow (walkthrough 7). The board's clock was checked over JTAG to within 0.2 s. A question we're raising with Telnyx.
 - **"Can I text it?"** Texts reach the assistant and it fetches the data, but its reply never left. US texts from a local number need 10DLC registration, which takes 1–7 business days. See EVIDENCE.
 - **"Your delivery numbers don't match mine" (Reddit):** ask for their raw data and harness config. Rerun ours from `bench/configs/` and compare environments: RAT, signal, interval, connection mode, the SIM counter's delay. Publish both sets of raw data, and change the methodology if theirs exposes a flaw.
 
