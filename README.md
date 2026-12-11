@@ -241,6 +241,10 @@ Schema: [`schema/telemetry.v1.schema.json`](schema/telemetry.v1.schema.json) (JS
   - seconds since last seen, alert state;
   - SIM status and data used vs limit.
 - **Watchdog:** each batch pushes the device's actor alarm back by `silent_after_s` (180 s, set in KV). If the alarm fires, the actor reads the SIM's status through the Telnyx API and marks the device `silent` with a cause: `device_silent` or `sim_problem`.
+- **Dashboard:** `tools/grafana/run.sh` starts a local Grafana at http://localhost:3000 (needs `brew install grafana`; the first run installs the Infinity plugin, pinned).
+  - It reads the public `/devices/:id` and `/metrics` endpoints directly, with no database.
+  - It shows the selected device's status, alert, latest reading, liveness, the last 60 readings as charts, delivery counters, lag, SIM status and data used, plus a fleet table.
+  - History is only what the actor keeps (the last 60 readings).
 - **Canary:** `sim-canary` posts from the laptop's own internet every 60 s. It tells "ingest is broken" apart from "the device or SIM is down".
 
 **Within a minute, which one is it?**

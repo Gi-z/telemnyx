@@ -21,7 +21,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 5. **Simulator devices:** `python3 simulator/sim.py provision --device sim-01 --device sim-02`.
 6. **SIM:** `python3 tools/sim_state.py status` → `status=enabled`.
 7. **Windows open:**
-   - (a) `watch -n5 "curl -s $Q/metrics | jq '.fleet, .devices[\"esp32c6-01\"].device_health.status'"`
+   - (a) Grafana: `tools/grafana/run.sh`, then http://localhost:3000 (refreshes every 10 s; the Device picker switches between the board and the canary)
    - (b) `telnyx-edge logs telemnyx-ingest --tail`
    - (c) serial monitor
    - (d) a shell

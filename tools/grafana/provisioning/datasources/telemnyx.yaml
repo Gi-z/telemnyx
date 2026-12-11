@@ -1,0 +1,12 @@
+# The telemnyx query API as a Grafana data source (Infinity plugin, JSON over HTTPS).
+# Public, read-only endpoints: no credentials here.
+apiVersion: 1
+datasources:
+  - name: telemnyx
+    uid: telemnyx-query
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    isDefault: true
+    jsonData:
+      allowedHosts:
+        - https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
