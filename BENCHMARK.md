@@ -258,6 +258,8 @@ Table 11: 5s against 60s reporting, 10,000 devices.
 
 Compute scales with the number of requests, ×12, while data scales by only ×7.4, as keep-alive spreads its idle overhead over more readings at shorter intervals. Battery life was **not measured**: the boards are USB-powered and stay on Wi-Fi between readings, so there is no battery figure to scale. At 5s the board sends 12 times as many POSTs, and each keep-alive POST keeps the link active for its round trip (p50 1.7s, run C). That is around a third of the time at 5s, against around 3% at 60s.
 
+The processing cost of each connection strategy was measured instead, by sampling the CPU's program counter over the ESP32-C6's built-in USB-JTAG on a second board running the same firmware (`tools/pc_profile.py`, raw samples in `bench/raw/profile/`). At a 10s interval and the same reading rate, the CPU was busy 10.7% of the time with a fresh connection against 2.7% with keep-alive, around four times the processing per reading. With a fresh connection, 69% of the busy time was spent in the TLS handshake's big-number arithmetic (`mbedtls_mpi_core_mla` and the hardware MPI accelerator); with keep-alive, TLS accounted for 0.03% of all samples. CPU time is not battery life, as the radio is likely to dominate the power draw, but it indicates that keep-alive saves processing as well as data. <!-- check -->
+
 ## 8. Threats to validity
 
 - **The SIM counter's delay and lumps** (§4). The counter cannot attribute bytes to individual runs. We therefore measured each run with the hotspot counter and kept the SIM total as a cross-check for the whole A–D block.

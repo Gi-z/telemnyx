@@ -260,6 +260,26 @@ Board two is silent from the device side, not the SIM — the SIM is fine (enabl
 
 ---
 
+## CPU profile over USB-JTAG, fresh vs keep-alive (2026-12-11, 01:49–01:56 MST)
+
+On esp32c6-02, with no reflash: OpenOCD (ESP-IDF's `openocd-esp32` v0.12.0-esp32-20250422, `board/esp32c6-builtin.cfg`, bound to 02 by its USB serial) ran `profile <s>`, which halts the core, reads the PC and resumes, about 29 times a second. `tools/pc_profile.py` maps the logged PCs to functions from the app ELF and the C6 ROM ELF. Raw logs: `bench/raw/profile/`.
+
+- **Firmware match first:** `mdw 0x420c0020 60` on the board read the app descriptor `fbc60e4-dirty`, built Dec 10 2026 23:40:44, IDF v5.4.2: the same as `firmware/build/telemnyx.elf`. (Board 01 runs `cb18295-dirty`, whose ELF isn't on disk, so it wasn't profiled; it's also the demo board.)
+- **Config** through KV `config/device/esp32c6-02`, as in the benchmark: 10 s keep-alive (ver 1, 3), 10 s fresh (ver 2); put back to 60 s keep-alive (ver 4) afterwards.
+
+| Run | Window | Samples | Readings | CPU busy | TLS and crypto |
+|---|---|---|---|---|---|
+| keep-alive | 60 s | 1,743 | 3 | 2.5% | 0.06% of all |
+| fresh | 120 s | 3,475 | 5 | **10.7%** | **7.34% of all, 68.5% of busy** |
+| keep-alive | 120 s | 3,487 | 5 | 2.7% | 0.03% of all |
+
+- Fresh, top busy functions: `mbedtls_mpi_core_mla` 96, `mpi_hal_wait_op_complete` 31, `mbedtls_mpi_cmp_mpi` 16, `mbedtls_mpi_core_sub` 15, `mbedtls_mpi_core_bitlen` 14, `mpi_hal_read_result_hw_op` 12: the handshake's big-number arithmetic, partly in software and partly on the MPI accelerator.
+- Keep-alive's busy time is housekeeping: flash polling, timers, the watchdog, the LED driver (RMT), the tick hook, Wi-Fi.
+- **Sampling slows the board's clock:** each halt stalls the system timer, so 02 sent about 5 readings per 120 s at a 10 s interval, instead of 12. Which code runs doesn't change, so the shares hold, and both 120 s runs had the same number of readings, so busy share compares per reading. Absolute CPU time per POST isn't measured.
+- OpenOCD's own `gmon.out` was unusable (a broken address range, and gprof can't find ESP-IDF's code sections), hence the PC-log route.
+
+---
+
 ## The `@telnyx/opencode` install line (2026-12-09)
 
 The npm page for `@telnyx/opencode` 0.1.6 ([friction-opencode-npm-install-line.png](evidence/friction-opencode-npm-install-line.png))
