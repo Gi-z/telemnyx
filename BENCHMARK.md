@@ -114,7 +114,8 @@
     | Software Updates | 2.45 MB |
     | 8 others | each under 1.6 MB |
 
-  - Messaging Services is the likely source of the 50 MB lump. A plausible but unconfirmed cause is Messages in iCloud syncing history onto a freshly set-up phone. `TODO(you)`: whether you confirmed it, and what you switched off.
+  - Messaging Services is the largest share. Its cause is **unknown**: the phone has no Apple ID and iMessage was never set up, so it isn't iCloud message sync. Which of these services made the 50 MB lump during run A also isn't known, because iOS gives totals per service, not timestamps.
+  - `TODO(you)`: anything you switched off in Settings → Apps → Messages (iMessage, RCS, MMS), and whether usage kept growing afterwards.
 - **Telnyx's counter showed 62.9 MB against the phone's 144 MB.** Either more of the phone's traffic is still on its way through the lag, or the two periods start on different days. `TODO(after the runs)`: the counter's value on Friday morning.
 - **Consequence:** the SIM group's data limit was raised from 200 MB to 512 MB on 2026-12-10, so iOS downloads couldn't cut the SIM off before the demo.
 - `TODO(after the runs)`: when tonight's A–D traffic shows up in the counter, and how big that lump is.
