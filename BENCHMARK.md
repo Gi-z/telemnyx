@@ -130,7 +130,7 @@
 **Facts:**
 ```sh
 for r in A B C D; do python3 bench/run.py --config bench/configs/$r.toml || break; done
-python3 bench/analyze.py --run A --serial thursday-soak.log --price-per-mb <USD>   # once per run
+python3 bench/analyze.py --run A --serial thursday-soak.log --telnyx-tiers   # once per run; D: --serial firmware/thursday-soak2.log
 ```
 - `run.py` writes `{ver, interval_s, conn_mode}` to KV `config/device/esp32c6-01`. The board gets it in its next POST response, applies it and saves it.
 - The run only starts when a reading arrives carrying the new `cfg_ver`, so the change is confirmed before measuring starts.
@@ -139,12 +139,18 @@ python3 bench/analyze.py --run A --serial thursday-soak.log --price-per-mb <USD>
 | Run | Interval | Connection | Planned | Actual start → end (UTC) |
 |---|---|---|---|---|
 | 0 | board off | baseline | 10 h | 04:31 → 14:31 (contains the lump, §4) |
-| A | 60 s | 0 (fresh) | 90 min | `TODO` |
-| B | 60 s | 1 (keep-alive) | 90 min | `TODO` |
-| C | 10 s | 1 (keep-alive) | 45 min | `TODO` |
-| D | 10 s | 0 (fresh) | 45 min | `TODO` |
+| A | 60 s | 0 (fresh) | 90 min | 12-10 23:45 → 12-11 01:15 (16:45 → 18:15 MST) |
+| B | 60 s | 1 (keep-alive) | 90 min | 12-11 01:32 → 03:02 |
+| C | 10 s | 1 (keep-alive) | 45 min | 12-11 03:28 → 04:13 |
+| D | 10 s | 0 (fresh) | 45 min | 12-11 05:21 → 06:06 (restarted; see below) |
 
 - Runs were cut from the planned 2 h / 1 h to fit before the feature freeze.
+- **Bytes per reading = the hotspot counter's change over the run ÷ readings sent** (`analyze.py`). Readings sent includes any the backend rejected, because they still went over the air. iOS rounds the counter to 0.01 MB, so each run's total is ±10 KB (±0.04–0.11 KB per reading). The SIM counter is only a cross-check (§4).
+- **What happened during the runs** (all from the serial logs and the backend's counters):
+  - **A: the backend rejected 47 of 94 readings**, seqs 4229–4278, 17:08–17:53 MST. The board got HTTP 200 for each and dropped them from its queue, so they're lost. Only interval readings were rejected; motion readings and a retried batch in the same window were accepted. The reason was in each response, but the board doesn't log it, and the backend's per-reading log lines had aged out of `telnyx-edge logs` (newest 250 lines only) by the time this was noticed. **Cause unknown.** No rejections in B, C or D (about 640 readings).
+  - **A: 15 of 107 POSTs failed** (network errors) and were retried, so A made 1.14 POSTs per reading against D's 1.00. That explains most of A's higher bytes per reading than D's at the same connection mode: per POST they're about 8.1 and 7.8 KB.
+  - **C: the board reset at about 21:06 MST** when the owner moved the laptop it was plugged into (USB power; possibly a grounding problem on the table). One interval reading was missed, and the new boot added one Wi-Fi join, NTP sync and TLS handshake, a few KB of C's 410 KB. Seq jumped 4666 → 4700, as every new boot does (it resumes at the saved seq ceiling), so C's seq range is wider than its 273 readings.
+  - **D: the first attempt was abandoned** after the board stopped posting at 21:56 MST (EVIDENCE.md, "the 21:56 board stall"). Its partial data is in `bench/raw/D-aborted/` and isn't used. D was rerun from 22:21 MST.
 - A third mode, TLS session resumption (`conn_mode 2`), was planned but **not built for lack of time**. Firmware time went to the soak crash (see FIRMWARE-GATE) and to remote config, which these runs depend on.
   - It's the next experiment: a new TCP connection per POST, but without most of the full handshake, and with no idle connection to keep alive.
   - It would run with the same harness: one more config file in `bench/configs/`, compared against A and D.
