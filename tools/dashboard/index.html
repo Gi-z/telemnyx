@@ -300,7 +300,9 @@ let selected = decodeURIComponent(location.hash.slice(1)) || "esp32c6-01";
 let last_ok_ms = 0;
 let in_flight = false;
 let fleet = null;
-let device = null;
+// device id -> its latest /devices/<id> body. Every refresh fetches all devices, so switching
+// draws at once from here and the next refresh brings it up to date.
+const device_cache = new Map();
 
 // ---------- helpers ----------
 
@@ -841,43 +843,57 @@ async function get_json(path) {
     }
 }
 
+async function fetch_device(id) {
+    const d = await get_json(`/devices/${encodeURIComponent(id)}`);
+    device_cache.set(id, d.body);
+    return d;
+}
+
+function show_error(e) {
+    // keep the last render, dimmed, and say how old it is
+    const fresh = document.getElementById("fresh");
+    document.getElementById("panels").classList.toggle("stale", last_ok_ms > 0);
+    fresh.className = "fresh err";
+    fresh.textContent = last_ok_ms
+        ? `Can't reach the query API. Showing data from ${time_format.format(last_ok_ms)}.`
+        : `Can't reach the query API (${API_BASE || location.origin}).`;
+    console.error(e);
+}
+
+// The fleet and the selected device first, drawn as soon as they arrive; then every other
+// device in the background, for the cache.
 async function refresh() {
     if (in_flight) {
-        return;  // straight from the query API a refresh can take a few seconds
+        return;  // straight from the query API a refresh takes a few seconds
     }
     in_flight = true;
     const fresh = document.getElementById("fresh");
-    const panels = document.getElementById("panels");
     try {
-        const [f, d] = await Promise.all([
-            get_json("/metrics"),
-            get_json(`/devices/${encodeURIComponent(selected)}`),
-        ]);
+        const shown = selected;
+        const [f, d] = await Promise.all([get_json("/metrics"), fetch_device(shown)]);
         fleet = f.body;
-        device = d.body;
         render_fleet(fleet);
-        render_device(device);
+        if (selected === shown) {
+            render_device(d.body);
+        }
         last_ok_ms = Date.now();
-        panels.classList.remove("stale");
+        document.getElementById("panels").classList.remove("stale");
         fresh.className = "fresh";
         const cached = f.age_s == null ? "" : ` · cache ${fmt(Math.max(f.age_s, d.age_s))} s old`;
         fresh.textContent = `Updated ${time_format.format(last_ok_ms)}${cached}`
             + ` · every ${REFRESH_MS / 1000} s`;
+
+        const others = Object.keys(fleet.devices || {}).filter((id) => id !== shown);
+        await Promise.allSettled(others.map(fetch_device));
     } catch (e) {
-        // keep the last render, dimmed, and say how old it is
-        panels.classList.toggle("stale", last_ok_ms > 0);
-        fresh.className = "fresh err";
-        fresh.textContent = last_ok_ms
-            ? `Can't reach the query API. Showing data from ${time_format.format(last_ok_ms)}.`
-            : `Can't reach the query API (${API_BASE || location.origin}).`;
-        console.error(e);
+        show_error(e);
     } finally {
         in_flight = false;
     }
 }
 
 function select(id) {
-    if (id === selected) {
+    if (!id || id === selected) {
         return;
     }
     selected = id;
@@ -885,7 +901,22 @@ function select(id) {
     if (fleet) {
         render_fleet(fleet);
     }
-    refresh();
+    const panels = document.getElementById("panels");
+    if (device_cache.has(id)) {
+        render_device(device_cache.get(id));
+        return;
+    }
+    // not fetched yet (a device that joined since the last refresh): dim until it arrives
+    panels.classList.add("stale");
+    fetch_device(id).then(
+        (d) => {
+            if (selected === id) {
+                render_device(d.body);
+                panels.classList.remove("stale");
+            }
+        },
+        show_error,
+    );
 }
 
 document.getElementById("foot").textContent = `Temperature alert line at ${TEMP_HIGH_C} °C `
@@ -895,7 +926,11 @@ document.getElementById("foot").textContent = `Temperature alert line at ${TEMP_
 let resize_timer;
 window.addEventListener("resize", () => {
     clearTimeout(resize_timer);
-    resize_timer = setTimeout(() => device && render_device(device), 150);
+    resize_timer = setTimeout(() => {
+        if (device_cache.has(selected)) {
+            render_device(device_cache.get(selected));
+        }
+    }, 150);
 });
 window.addEventListener("hashchange", () => select(decodeURIComponent(location.hash.slice(1))));
 
