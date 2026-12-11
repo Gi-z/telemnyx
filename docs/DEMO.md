@@ -66,7 +66,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
    - KV holds what changes without a deploy, or is shared: the device registry (key, `sim_card_id`), alert thresholds, per-device remote config, and the SIM-status cache.
 5. **Benchmark** (BENCHMARK.md): the question, the method, the result. The biggest threat to validity: the SIM counter lags about 10–12 h and lands in lumps, so per-run attribution comes from device-side bytes calibrated against the SIM total.
 6. **Hardest bug: keeping the connection open crashed the board.**
-   - **What happened:** the board reuses one HTTPS connection for every POST, which is where BENCHMARK's 74–81% data saving comes from. In the first 2-hour test it crashed after 2 minutes, inside ESP-IDF's own HTTP client.
+   - **What happened:** the board reuses one HTTPS connection for every POST, which is where BENCHMARK's 74–81% data saving comes from. In a 2-hour test it crashed after 2 minutes, inside ESP-IDF's own HTTP client.
    - **Why:** after each reply, the board threw away the part it didn't need. The ESP-IDF function that does that leaves a byte count behind. The next reply on the same connection was then read out of step, and the client asserted. Large replies made it happen sooner.
    - **Fix:** we read and discard the rest of each reply ourselves, which keeps the count right. If that fails, the board closes the connection instead of reusing a broken one.
    - **Result:** the next 2-hour test passed, through 29 Wi-Fi drops (airplane mode and hotspot rejoins), with no repeated or missing readings.
