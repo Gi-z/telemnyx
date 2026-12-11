@@ -246,10 +246,17 @@ Measured bytes per reading from §6, priced with the tiers above **assuming they
 **What one device costs the backend:** one POST per reading, and each POST is one function request, 3 KV reads (device record, `config/alerts`, `config/device/{id}`) and one actor call. At 60 s that's 43,200 requests and 129,600 KV reads a month: about 1.2% of the free requests and 1.3% of the free KV reads.
 
 **Our burn rate now (12-11):**
-- **Compute: $0.** Everything is inside the free allowances:
-  - esp32c6-01 at 60 s: 1,440 requests a day.
-  - esp32c6-02 and the `sim-canary` add 1,440 a day each while running (both off at the time of writing).
-  - The Grafana dashboard is the biggest user while it's open: the local cache refreshes 2 URLs every 5 s, 34,560 requests a day. Each `/metrics` refresh also does a KV list and a KV read per device. It stops within 2 minutes of closing the dashboard.
+- **Compute: $0.** Everything is inside the free allowances (3.6 M requests and 36 M CPU-ms a month for functions; 10 M KV reads, 1 M lists):
+
+  | Function | Who calls it | Requests per month | Share of the free 3.6 M |
+  |---|---|---|---|
+  | `telemnyx-ingest` | esp32c6-01 at 60 s; esp32c6-02 and `sim-canary` the same while running | 43,200 per device, up to 129,600 | up to 3.6% |
+  | `telemnyx-query` | Almost all Grafana: the local cache refreshes 2 URLs every 5 s while the dashboard is open, and stops within 2 minutes of closing it | 34,560 a day; about 1.04 M if left open all month | about 29% at most |
+
+  - **CPU time** isn't reported anywhere. Requests take 0.9–1.5 s of wall time, but most of that is waiting on KV and the actor. Even at a pessimistic 20 ms of CPU each, 1.2 M requests would use about 24 M ms, inside the free 36 M.
+  - **KV:** each ingest POST does 3 reads; each Grafana `/metrics` refresh does a KV list plus a read per device. If the dashboard stayed open all month that's about 518,000 lists (half the free 1 M) and a few million reads (under the free 10 M).
+  - **Actor storage:** about 20 KB per device, 5 actors, about 0.1 MB. No published price; even at KV's storage rate it would round to $0.
+  - The account balance was unchanged at $46.62 on 12-11, so nothing had been charged for compute.
 - **Data: the only real cost.**
   - The board at 60 s with keep-alive: 3.49 MB a day (run B), $0.27 a day at Tier 1.
   - The SIM counter shows 62.9 MB this period, most of it the iPhone's own traffic (§4): about $4.91 at Tier 1 if billed per SIM.
