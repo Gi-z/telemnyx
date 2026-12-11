@@ -175,11 +175,37 @@ The three byte sources differ by large factors. Across runs A–D the hotspot co
 - The JSON body is 4–22% of what is actually sent; the transport dominates.
 - The SIM counter cannot attribute bytes to short runs; the hotspot counter can.
 
+### Time through the pipeline
+
+After cost, the next question a developer asks is how long a reading takes to be seen. We broke the median time from a reading being taken to it appearing on the dashboard into its stages, at a 60s interval. Figure 1 and Table 7 show the result. The round-trip times are the board's own, from runs A and B (Table 5). The ingest function's time is from the platform's invocation records for the boards' POSTs on 12-11 (n=154). The delay from storing a reading to sending it is from the board's serial log (n=282), and the dashboard's fetch time is from eight timed refreshes. The data is in `bench/raw/pipeline/`, and `python3 bench/pipeline_figure.py` regenerates the figure and the table.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/pipeline-latency-dark.svg">
+  <img alt="Median time per stage from a reading being taken to it showing on the dashboard: keep-alive 9.0s in total, fresh connection 10.8s" src="docs/figures/pipeline-latency-light.svg">
+</picture>
+
+Figure 1: Median time per stage, from a reading being taken to it showing on the dashboard, at 60s.
+
+Table 7: Median time per stage, at 60s.
+
+| Stage | Keep-alive | Fresh connection |
+|---|---|---|
+| Board: reading stored to POST started | 0.01s | 0.01s |
+| Board to Edge: Wi-Fi, LTE, internet | 0.47s | 2.26s |
+| Ingest function: KV, HMAC, actor | 0.94s | 0.94s |
+| Dashboard: wait for its next refresh (average) | 5.00s | 5.00s |
+| Dashboard: fetch from the query API | 2.55s | 2.55s |
+| **Total, to the dashboard** | **9.0s** | **10.8s** |
+
+A reading is stored in its device's actor, and so can be read through the query API, around 1.4s after it is taken with keep-alive, and 3.2s with a fresh connection. The handshake accounts for the whole difference, as the ingest function takes the same time in both modes. Most of the 9.0s to the dashboard is spent in the dashboard itself: half of its 10s refresh interval on average, and 2.55s to fetch, which is dominated by the query API's KV and actor reads (FRICTION).
+
+The board measures only the full round trip, so the split into two network legs assumes they are equal; with a fresh connection, the reply leg is taken to be the same as with keep-alive, and the rest is the connection, the handshake and the request. <!-- check --> The ingest lag provides a cross-check. Its median for esp32c6-01 is −4.18s, against an ingest clock that runs 4.66–6.03s slow on the SIM's route (EVIDENCE), so the true time from a reading to the ingest function is between 0.5s and 1.9s. This is consistent with 0.47s on the network plus part of the function's 0.94s. The round-trip times (12-10) and the function times (12-11) come from different days, and the function times are from one region, us-east-2, which serves all of the SIM's traffic.
+
 ## 7. Cost per device per month
 
-Prices were taken from [telnyx.com/pricing/iot-data-plans](https://telnyx.com/pricing/iot-data-plans) on 2026-12-10. Data is pay-as-you-go for the United States (Zone 1), tiered by volume as shown in Table 7.
+Prices were taken from [telnyx.com/pricing/iot-data-plans](https://telnyx.com/pricing/iot-data-plans) on 2026-12-10. Data is pay-as-you-go for the United States (Zone 1), tiered by volume as shown in Table 8.
 
-Table 7: Telnyx US IoT data pricing.
+Table 8: Telnyx US IoT data pricing.
 
 | Tier | Volume | Price per MB |
 |---|---|---|
@@ -191,9 +217,9 @@ Table 7: Telnyx US IoT data pricing.
 
 The Tier 1 price agrees with the bill. The Telnyx portal's Data usage view for Dec 3–9 shows 9.48MB used and $0.71 spent, or $0.075/MB; the small difference is probably due to usage reports that lag. Telnyx does not state whether the tiers count per SIM or across the account. One device stays within Tier 1 either way, but at 10,000 devices the fleet's combined volume falls in Tier 5 if tiers are account-wide.
 
-Monthly volume is calculated as MB/month = bytes per reading × (86,400 / interval) × 30 / 10⁶, and cost as MB/month × price per MB. Before measurement, the body bytes alone (228 + 100 = 328B per reading) suggested around 14MB a month at 60s, or approximately $1.10 at Tier 1. The measured figure for keep-alive at 60s is 7.4 times that. Table 8 prices the measured bytes per reading from §6, **assuming the tiers apply per SIM per month** (unconfirmed); `analyze.py --telnyx-tiers` prints the same figures.
+Monthly volume is calculated as MB/month = bytes per reading × (86,400 / interval) × 30 / 10⁶, and cost as MB/month × price per MB. Before measurement, the body bytes alone (228 + 100 = 328B per reading) suggested around 14MB a month at 60s, or approximately $1.10 at Tier 1. The measured figure for keep-alive at 60s is 7.4 times that. Table 9 prices the measured bytes per reading from §6, **assuming the tiers apply per SIM per month** (unconfirmed); `analyze.py --telnyx-tiers` prints the same figures.
 
-Table 8: Projected data use and cost per device.
+Table 9: Projected data use and cost per device.
 
 | Interval | Mode | Bytes per reading (from) | MB/day | MB/month | $/device/month | Days to the 512MB group limit |
 |---|---|---|---|---|---|---|
@@ -214,9 +240,9 @@ Data is not the only cost: every POST also uses Edge Compute. Prices and measure
 
 Each POST is one function request, 3 KV reads (the device record, `config/alerts` and `config/device/{id}`) and one actor call. At 60s that amounts to 43,200 requests and 129,600 KV reads a month for one device, around 1.2% of the free requests and 1.3% of the free KV reads.
 
-Our current compute cost is **$0**. Everything falls within the free allowances: 3.6M requests and 36M CPU-ms a month for functions, and 10M KV reads and 1M lists. Table 9 shows the request volume per function.
+Our current compute cost is **$0**. Everything falls within the free allowances: 3.6M requests and 36M CPU-ms a month for functions, and 10M KV reads and 1M lists. Table 10 shows the request volume per function.
 
-Table 9: Function requests per month (12-11).
+Table 10: Function requests per month (12-11).
 
 | Function | Who calls it | Requests per month | Share of the free 3.6M |
 |---|---|---|---|
@@ -227,9 +253,9 @@ CPU time is not reported anywhere. Requests take 0.9–1.5s of wall time, but mo
 
 **Data is the only real cost.** The board at 60s with keep-alive uses 3.49MB a day (run B), $0.27 a day at Tier 1. The SIM counter shows 62.9MB this period, most of it the iPhone's own traffic (§4), around $4.91 at Tier 1 if billed per SIM. The portal showed $0.71 spent for Dec 3–9, and no new charges had posted by 00:30 MST on 12-11.
 
-Table 10 scales the 60s keep-alive configuration to 10,000 devices, as asked in the brief's Q&A.
+Table 11 scales the 60s keep-alive configuration to 10,000 devices, as asked in the brief's Q&A.
 
-Table 10: 10,000 devices at 60s with keep-alive.
+Table 11: 10,000 devices at 60s with keep-alive.
 
 | Item | Volume per month | Cost per month |
 |---|---|---|
@@ -242,9 +268,9 @@ Table 10: 10,000 devices at 60s with keep-alive.
 
 At this scale **data is 96–99% of the bill**. Compute without CPU comes to around $540 a month, and KV reads are most of it. The cheapest backend saving is to cache `config/alerts` and `config/device/{id}` in function memory for a few seconds, reducing KV reads from 3 to around 1 per POST and saving approximately $300 a month (ARCHITECTURE.md, "At 10,000 devices"). Reconnection bursts do not change these totals; they move the same requests closer together, and batches of up to 20 readings per POST make them fewer, if anything.
 
-Table 11 compares reporting every 5s with every 60s, the brief's other Q&A question. The 5s bytes per reading are taken from run C at 10s.
+Table 12 compares reporting every 5s with every 60s, the brief's other Q&A question. The 5s bytes per reading are taken from run C at 10s.
 
-Table 11: 5s against 60s reporting, 10,000 devices.
+Table 12: 5s against 60s reporting, 10,000 devices.
 
 | Item | 60s | 5s | Change |
 |---|---|---|---|

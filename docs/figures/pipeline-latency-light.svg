@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="192" viewBox="0 0 760 192" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Median time from a reading being taken to it showing on the dashboard, by stage, keep-alive and fresh connection">
+<rect width="760" height="192" fill="#ffffff"/>
+<rect x="8.0" y="9" width="10.0" height="10" rx="4.0" fill="#257de0"/>
+<text x="24.0" y="18.0" fill="#666666" font-size="12" font-weight="400" text-anchor="start">Board to Edge: Wi-Fi, LTE, internet</text>
+<rect x="388.0" y="9" width="10.0" height="10" rx="4.0" fill="#f47230"/>
+<text x="404.0" y="18.0" fill="#666666" font-size="12" font-weight="400" text-anchor="start">Ingest function: KV, HMAC, actor</text>
+<rect x="8.0" y="31" width="10.0" height="10" rx="4.0" fill="#00b894"/>
+<text x="24.0" y="40.0" fill="#666666" font-size="12" font-weight="400" text-anchor="start">Dashboard: wait for its next refresh (average)</text>
+<rect x="388.0" y="31" width="10.0" height="10" rx="4.0" fill="#f2a600"/>
+<text x="404.0" y="40.0" fill="#666666" font-size="12" font-weight="400" text-anchor="start">Dashboard: fetch from the query API</text>
+<line x1="132.0" x2="132.0" y1="68" y2="154" stroke="#e7e7e7" stroke-width="1"/>
+<text x="132.0" y="170.0" fill="#666666" font-size="11" font-weight="400" text-anchor="middle">0 s</text>
+<line x1="228.0" x2="228.0" y1="68" y2="154" stroke="#e7e7e7" stroke-width="1"/>
+<text x="228.0" y="170.0" fill="#666666" font-size="11" font-weight="400" text-anchor="middle">2 s</text>
+<line x1="324.0" x2="324.0" y1="68" y2="154" stroke="#e7e7e7" stroke-width="1"/>
+<text x="324.0" y="170.0" fill="#666666" font-size="11" font-weight="400" text-anchor="middle">4 s</text>
+<line x1="420.0" x2="420.0" y1="68" y2="154" stroke="#e7e7e7" stroke-width="1"/>
+<text x="420.0" y="170.0" fill="#666666" font-size="11" font-weight="400" text-anchor="middle">6 s</text>
+<line x1="516.0" x2="516.0" y1="68" y2="154" stroke="#e7e7e7" stroke-width="1"/>
+<text x="516.0" y="170.0" fill="#666666" font-size="11" font-weight="400" text-anchor="middle">8 s</text>
+<line x1="612.0" x2="612.0" y1="68" y2="154" stroke="#e7e7e7" stroke-width="1"/>
+<text x="612.0" y="170.0" fill="#666666" font-size="11" font-weight="400" text-anchor="middle">10 s</text>
+<line x1="708.0" x2="708.0" y1="68" y2="154" stroke="#e7e7e7" stroke-width="1"/>
+<text x="708.0" y="170.0" fill="#666666" font-size="11" font-weight="400" text-anchor="middle">12 s</text>
+<line x1="132" x2="708" y1="154" y2="154" stroke="#c2c2c2" stroke-width="1"/>
+<text x="120.0" y="94.0" fill="#191919" font-size="12" font-weight="600" text-anchor="end">Keep-alive</text>
+<rect x="132.0" y="76" width="20.6" height="28" rx="4.0" fill="#257de0"/>
+<rect x="154.6" y="76" width="43.0" height="28" rx="4.0" fill="#f47230"/>
+<rect x="199.5" y="76" width="238.0" height="28" rx="4.0" fill="#00b894"/>
+<text x="205.5" y="94.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">5.0 s</text>
+<rect x="439.5" y="76" width="120.4" height="28" rx="4.0" fill="#f2a600"/>
+<text x="445.5" y="94.0" fill="#0b0b0b" font-size="12" font-weight="600" text-anchor="start">2.5 s</text>
+<text x="567.9" y="94.0" fill="#191919" font-size="12" font-weight="600" text-anchor="start">9.0 s</text>
+<text x="120.0" y="144.0" fill="#191919" font-size="12" font-weight="600" text-anchor="end">Fresh connection</text>
+<rect x="132.0" y="126" width="106.4" height="28" rx="4.0" fill="#257de0"/>
+<text x="138.0" y="144.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">2.3 s</text>
+<rect x="240.4" y="126" width="43.0" height="28" rx="4.0" fill="#f47230"/>
+<rect x="285.3" y="126" width="238.0" height="28" rx="4.0" fill="#00b894"/>
+<text x="291.3" y="144.0" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start">5.0 s</text>
+<rect x="525.3" y="126" width="120.4" height="28" rx="4.0" fill="#f2a600"/>
+<text x="531.3" y="144.0" fill="#0b0b0b" font-size="12" font-weight="600" text-anchor="start">2.5 s</text>
+<text x="653.7" y="144.0" fill="#191919" font-size="12" font-weight="600" text-anchor="start">10.8 s</text>
+</svg>

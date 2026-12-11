@@ -1,0 +1,1508 @@
+{
+  "meta": {
+    "has_more": true,
+    "partial": false
+  },
+  "data": [
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:17:00.8Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":88,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":767,\"lag_ms\":318,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:17:48.927Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5791,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":860,\"lag_ms\":-4145,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:18:01.956Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":89,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":908,\"lag_ms\":552,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:18:49.011Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5792,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":968,\"lag_ms\":-4085,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:19:04.325Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":90,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":2129,\"lag_ms\":1686,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:19:48.845Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5793,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":855,\"lag_ms\":-4232,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:20:05.991Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":91,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1501,\"lag_ms\":1064,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:20:14.266Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5794,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":920,\"lag_ms\":-4166,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:20:48.726Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5795,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":912,\"lag_ms\":-4346,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:21:07.213Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":92,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1024,\"lag_ms\":612,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:21:49Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5796,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":924,\"lag_ms\":-4086,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:22:08.268Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":93,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":822,\"lag_ms\":456,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:22:49.003Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5797,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":919,\"lag_ms\":-4082,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:23:09.185Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":94,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":764,\"lag_ms\":317,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:23:11.079Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5798,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":985,\"lag_ms\":-3933,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:23:48.797Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5799,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":981,\"lag_ms\":-4356,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:24:10.376Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":95,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":914,\"lag_ms\":422,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:24:49.01Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5800,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":915,\"lag_ms\":-4143,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:25:11.333Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":96,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":692,\"lag_ms\":246,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:25:49.377Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5801,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1262,\"lag_ms\":-3790,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:26:12.347Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":97,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":744,\"lag_ms\":338,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:26:49.034Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5802,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":935,\"lag_ms\":-4116,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:27:13.59Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":98,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":957,\"lag_ms\":498,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:27:48.985Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5803,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":985,\"lag_ms\":-4179,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:28:14.528Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":99,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":757,\"lag_ms\":336,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:28:29.439Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5804,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":970,\"lag_ms\":-3993,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:28:48.961Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5805,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":840,\"lag_ms\":-4138,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:29:15.578Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":100,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":805,\"lag_ms\":449,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:29:49.02Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5806,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":903,\"lag_ms\":-4081,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:30:16.487Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":101,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":749,\"lag_ms\":304,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:30:49.037Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5807,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":915,\"lag_ms\":-4074,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:31:01.337Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5808,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":995,\"lag_ms\":-3942,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:31:17.51Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":102,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":817,\"lag_ms\":375,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:31:49.162Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5809,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1043,\"lag_ms\":-4009,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:32:18.659Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":103,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":924,\"lag_ms\":531,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:32:48.951Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5810,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":904,\"lag_ms\":-4160,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:33:19.537Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":104,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":675,\"lag_ms\":253,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:33:48.961Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5811,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":907,\"lag_ms\":-4157,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:34:20.435Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":105,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":738,\"lag_ms\":283,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:34:49.007Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5812,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":933,\"lag_ms\":-4137,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:35:21.464Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":106,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":805,\"lag_ms\":428,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:35:50.815Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5813,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":898,\"lag_ms\":-2301,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:36:22.441Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":107,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":811,\"lag_ms\":372,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:36:49.864Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5814,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1663,\"lag_ms\":-3255,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:37:23.485Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":108,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":817,\"lag_ms\":413,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:37:49.145Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5815,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":958,\"lag_ms\":-3980,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:38:24.438Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":109,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":738,\"lag_ms\":345,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:38:49.003Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5816,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":929,\"lag_ms\":-4195,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:39:23.797Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5817,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1096,\"lag_ms\":-4185,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:39:25.384Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":110,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":733,\"lag_ms\":295,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:39:48.971Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5818,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":897,\"lag_ms\":-4155,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:40:26.341Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":111,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":750,\"lag_ms\":292,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:40:48.965Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5819,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":848,\"lag_ms\":-4178,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:41:27.413Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":112,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":810,\"lag_ms\":461,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:41:48.987Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5820,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":844,\"lag_ms\":-4155,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:42:28.297Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":113,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":736,\"lag_ms\":278,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:42:48.991Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5821,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":890,\"lag_ms\":-4147,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:42:57.788Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5822,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":977,\"lag_ms\":-3580,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:43:29.212Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":114,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":741,\"lag_ms\":303,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:43:49.026Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5823,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":915,\"lag_ms\":-4123,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:44:30.16Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":115,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":746,\"lag_ms\":330,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:44:49.223Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5824,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1100,\"lag_ms\":-3985,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:45:31.29Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":116,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":834,\"lag_ms\":523,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:45:49.169Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5825,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1045,\"lag_ms\":-4048,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:46:32.524Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":117,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":955,\"lag_ms\":537,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:46:48.826Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5826,\"boot_id\":46,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1010,\"lag_ms\":-4403,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:47:33.525Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":118,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":827,\"lag_ms\":389,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:47:44.834Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":100,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":2,\"latency_ms\":974,\"lag_ms\":null,\"ts_synced\":false}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:47:44.836Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":101,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":2,\"latency_ms\":974,\"lag_ms\":null,\"ts_synced\":false}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:48:34.581Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":119,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":777,\"lag_ms\":383,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:48:35.596Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":102,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":951,\"lag_ms\":-4086,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:48:45.608Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":103,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":926,\"lag_ms\":-4015,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:48:55.579Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":104,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":918,\"lag_ms\":-4077,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:49:09.553Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":105,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":936,\"lag_ms\":-68,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:49:34.22Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":106,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":923,\"lag_ms\":14595,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:49:35.525Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":120,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":745,\"lag_ms\":336,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:49:58.517Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":107,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":916,\"lag_ms\":28899,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:50:11.147Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":108,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":975,\"lag_ms\":31532,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:50:21.177Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":109,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":981,\"lag_ms\":31553,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:50:31.238Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":110,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":884,\"lag_ms\":31611,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:50:36.46Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":121,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":759,\"lag_ms\":299,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:50:41.372Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":111,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1109,\"lag_ms\":31560,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:50:52.996Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":112,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":916,\"lag_ms\":33375,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:51:02.72Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":113,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1055,\"lag_ms\":33094,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:51:15.358Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":114,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":946,\"lag_ms\":35707,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:51:37.626Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":122,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":924,\"lag_ms\":513,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:51:40.335Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":115,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":845,\"lag_ms\":50713,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:52:06.05Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":116,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1728,\"lag_ms\":66423,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:52:29.622Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":117,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":983,\"lag_ms\":79993,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:52:38.626Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":123,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":777,\"lag_ms\":358,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:52:55.23Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":118,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":983,\"lag_ms\":95601,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:53:14.352Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":119,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":986,\"lag_ms\":104717,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:53:24.594Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":120,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1100,\"lag_ms\":104958,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:53:34.136Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":121,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":914,\"lag_ms\":104505,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:53:39.581Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":124,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":747,\"lag_ms\":320,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:53:42.964Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":122,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":912,\"lag_ms\":103336,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:54:07.542Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":123,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":846,\"lag_ms\":117910,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:54:31.769Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":124,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":849,\"lag_ms\":132138,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:54:40.635Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":125,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":833,\"lag_ms\":447,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:54:56.39Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":125,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":910,\"lag_ms\":146759,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:55:21.166Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":126,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":923,\"lag_ms\":161527,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:55:41.647Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":126,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":844,\"lag_ms\":405,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:55:43.947Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":127,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":978,\"lag_ms\":174307,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:55:53.918Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":128,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":990,\"lag_ms\":174273,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:56:04.344Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":129,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1409,\"lag_ms\":174703,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:56:13.942Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":130,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":979,\"lag_ms\":174301,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:56:23.747Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":131,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":849,\"lag_ms\":174105,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:56:33.944Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":132,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":926,\"lag_ms\":174296,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:56:42.657Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":127,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":838,\"lag_ms\":391,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:57:34.032Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":133,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":980,\"lag_ms\":174388,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:57:43.725Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":128,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":849,\"lag_ms\":440,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:58:33.931Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":134,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":983,\"lag_ms\":174274,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:58:44.693Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":129,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":753,\"lag_ms\":302,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:59:33.917Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":135,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":947,\"lag_ms\":174264,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T08:59:45.744Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":130,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":813,\"lag_ms\":425,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:00:33.92Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":136,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":945,\"lag_ms\":174190,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:00:46.685Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":131,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":781,\"lag_ms\":302,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:01:34.039Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":137,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1059,\"lag_ms\":174303,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:01:47.68Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":132,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":774,\"lag_ms\":299,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:02:33.998Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":138,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1009,\"lag_ms\":174258,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:02:36.924Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":139,\"boot_id\":2,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":952,\"lag_ms\":173939,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:02:48.884Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":133,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":933,\"lag_ms\":543,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:02:52.599Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5900,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":2,\"latency_ms\":865,\"lag_ms\":null,\"ts_synced\":false}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:02:52.601Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5901,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":2,\"latency_ms\":865,\"lag_ms\":null,\"ts_synced\":false}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:03:43.462Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5902,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1045,\"lag_ms\":-4226,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:03:49.907Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":134,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":814,\"lag_ms\":394,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:04:43.304Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5903,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":982,\"lag_ms\":-4289,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:04:50.983Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":135,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":843,\"lag_ms\":438,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:05:43.485Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5904,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1058,\"lag_ms\":-4183,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:05:52.049Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":136,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":820,\"lag_ms\":378,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:06:43.425Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5905,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":986,\"lag_ms\":-4176,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:06:53.034Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":137,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":771,\"lag_ms\":358,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:07:43.617Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5906,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1146,\"lag_ms\":-4139,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:07:53.983Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":138,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":777,\"lag_ms\":307,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:08:43.6Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5907,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":992,\"lag_ms\":-4074,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:08:54.981Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":139,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":807,\"lag_ms\":348,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:09:43.38Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5908,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":928,\"lag_ms\":-4237,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:09:56.004Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":140,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":784,\"lag_ms\":397,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:10:43.459Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5909,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":987,\"lag_ms\":-4152,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:10:56.911Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":141,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":746,\"lag_ms\":293,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:11:29.956Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5910,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":914,\"lag_ms\":-4314,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:11:43.346Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5911,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":996,\"lag_ms\":-4346,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:11:58.022Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":142,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":877,\"lag_ms\":293,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:12:43.296Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5912,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":929,\"lag_ms\":-4332,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:12:59.008Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":143,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":772,\"lag_ms\":342,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:13:43.279Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5913,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":782,\"lag_ms\":-4336,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:14:00.011Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":144,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":812,\"lag_ms\":385,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:14:43.406Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5914,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":915,\"lag_ms\":-4214,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:15:01.002Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":145,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":844,\"lag_ms\":374,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:15:43.453Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5915,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":944,\"lag_ms\":-4262,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:16:02.426Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":146,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1213,\"lag_ms\":677,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:16:43.253Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":5916,\"boot_id\":47,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":994,\"lag_ms\":-4449,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:17:04.145Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":147,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1567,\"lag_ms\":1103,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:17:14.444Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6000,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":2,\"latency_ms\":912,\"lag_ms\":null,\"ts_synced\":false}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:17:14.446Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6001,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":2,\"latency_ms\":912,\"lag_ms\":null,\"ts_synced\":false}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:17:56.682Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6002,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1066,\"lag_ms\":-4121,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:18:06.078Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":148,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1718,\"lag_ms\":1303,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:18:56.429Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6003,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":869,\"lag_ms\":-4302,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:19:07.007Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":149,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":769,\"lag_ms\":310,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:19:56.568Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6004,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":940,\"lag_ms\":-4196,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:20:07.98Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":150,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":783,\"lag_ms\":336,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:20:56.632Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6005,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":983,\"lag_ms\":-4186,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:21:08.932Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":151,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":806,\"lag_ms\":334,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:21:56.566Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6006,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":911,\"lag_ms\":-4176,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:22:10.064Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":152,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":878,\"lag_ms\":371,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:22:56.601Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6007,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1261,\"lag_ms\":-4222,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:22:59.7Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6008,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":899,\"lag_ms\":-4410,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:23:11.061Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":153,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":821,\"lag_ms\":335,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:23:56.452Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6009,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":862,\"lag_ms\":-4310,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:24:12.112Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":154,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":811,\"lag_ms\":430,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:24:56.614Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6010,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":952,\"lag_ms\":-4185,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:25:13Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":155,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":733,\"lag_ms\":268,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:25:56.507Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6011,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":938,\"lag_ms\":-4325,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:26:14.022Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":156,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":793,\"lag_ms\":337,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:26:56.59Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6012,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":915,\"lag_ms\":-4240,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:27:14.954Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":157,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":736,\"lag_ms\":310,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:27:56.544Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6013,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":970,\"lag_ms\":-4287,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:28:15.986Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":158,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":816,\"lag_ms\":351,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:28:56.503Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6014,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":926,\"lag_ms\":-4326,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:29:16.93Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":159,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":742,\"lag_ms\":274,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:29:56.547Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6015,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":940,\"lag_ms\":-4304,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:30:16.783Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6016,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":919,\"lag_ms\":-4170,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:30:18.034Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":160,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":825,\"lag_ms\":473,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:30:56.687Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6017,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":988,\"lag_ms\":-4087,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:31:18.933Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":161,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":739,\"lag_ms\":278,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:31:36.462Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":139,\"boot_id\":2,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":3,\"latency_ms\":921,\"lag_ms\":1913432,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:31:36.464Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":200,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":3,\"latency_ms\":921,\"lag_ms\":null,\"ts_synced\":false}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:31:36.464Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":201,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":3,\"latency_ms\":921,\"lag_ms\":null,\"ts_synced\":false}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:31:56.435Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6018,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":942,\"lag_ms\":-4358,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:32:06.804Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":161,\"boot_id\":1,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":1,\"latency_ms\":1352,\"lag_ms\":888,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:32:07.752Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":161,\"boot_id\":1,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":1,\"latency_ms\":796,\"lag_ms\":331,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:32:08.654Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":161,\"boot_id\":1,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":1,\"latency_ms\":737,\"lag_ms\":275,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:32:09.613Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":161,\"boot_id\":1,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":1,\"latency_ms\":739,\"lag_ms\":344,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:32:19.903Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":162,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":746,\"lag_ms\":279,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:32:26.949Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":202,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":921,\"lag_ms\":-4385,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:32:56.534Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6019,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":922,\"lag_ms\":-4243,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:33:20.964Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":163,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":801,\"lag_ms\":435,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:33:27.04Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":203,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":905,\"lag_ms\":-4292,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:33:56.56Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6020,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":932,\"lag_ms\":-4232,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:34:21.92Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":164,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":746,\"lag_ms\":335,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:34:26.968Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":204,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":850,\"lag_ms\":-4368,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:34:56.717Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6021,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1083,\"lag_ms\":-4094,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:35:22.899Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":165,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":759,\"lag_ms\":300,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:35:28.881Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":205,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":908,\"lag_ms\":-2460,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:35:58.304Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6022,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":920,\"lag_ms\":-2486,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:36:23.943Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":166,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":765,\"lag_ms\":358,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:36:27.154Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":206,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":996,\"lag_ms\":-4267,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:36:56.605Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6023,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":870,\"lag_ms\":-4193,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:37:25.145Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":167,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":821,\"lag_ms\":578,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:37:27.155Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":207,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1000,\"lag_ms\":-4211,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:37:44.893Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":208,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":928,\"lag_ms\":-4451,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:37:56.729Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6024,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":955,\"lag_ms\":-4091,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:38:26.242Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":168,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":834,\"lag_ms\":388,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:38:27.15Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":209,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1071,\"lag_ms\":-4278,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:38:56.306Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6025,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":867,\"lag_ms\":-4492,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:39:26.916Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":210,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":861,\"lag_ms\":-4447,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:39:27.223Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":169,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":741,\"lag_ms\":284,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:39:56.505Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6026,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":855,\"lag_ms\":-4292,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:40:26.754Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":211,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":903,\"lag_ms\":-4602,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:40:29.347Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":170,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1426,\"lag_ms\":-3851,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:40:52.154Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":170,\"boot_id\":1,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":1,\"latency_ms\":977,\"lag_ms\":-4528,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:40:53.579Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":170,\"boot_id\":1,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":1,\"latency_ms\":898,\"lag_ms\":-4609,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:40:55.1Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":170,\"boot_id\":1,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":1,\"latency_ms\":949,\"lag_ms\":-4560,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:40:56.316Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6027,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":885,\"lag_ms\":-4470,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:40:56.476Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":170,\"boot_id\":1,\"outcome\":\"duplicate\",\"reason\":null,\"batch\":1,\"latency_ms\":830,\"lag_ms\":-4658,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:41:26.788Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":212,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":907,\"lag_ms\":-4573,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:41:30.896Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":171,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1002,\"lag_ms\":-4521,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:41:38.246Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6028,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":903,\"lag_ms\":-4437,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:41:56.293Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6029,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":855,\"lag_ms\":-4510,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:42:26.759Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":213,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":910,\"lag_ms\":-4603,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:42:31.929Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":172,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":731,\"lag_ms\":351,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:42:56.316Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6030,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":871,\"lag_ms\":-4503,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:43:26.929Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":214,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1062,\"lag_ms\":-4522,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:43:32.981Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":173,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":895,\"lag_ms\":425,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:43:56.337Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6031,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":920,\"lag_ms\":-4476,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:44:26.786Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":215,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":921,\"lag_ms\":-4592,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:44:33.971Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":174,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":817,\"lag_ms\":364,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:44:56.67Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6032,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":996,\"lag_ms\":-4150,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:45:27.17Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":216,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":1066,\"lag_ms\":-4340,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:45:35.044Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":175,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":837,\"lag_ms\":429,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:45:56.294Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6033,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":858,\"lag_ms\":-4522,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:46:26.712Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":217,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":859,\"lag_ms\":-4672,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:46:36.05Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":176,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":759,\"lag_ms\":306,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:46:56.578Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6034,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":850,\"lag_ms\":-4243,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:47:27.115Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":218,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":979,\"lag_ms\":-4264,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:47:37.1Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":177,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":745,\"lag_ms\":344,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:47:56.375Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6035,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":926,\"lag_ms\":-4520,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:48:26.952Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-02\",\"seq\":219,\"boot_id\":3,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":924,\"lag_ms\":-4437,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:48:38.073Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"sim-canary\",\"seq\":178,\"boot_id\":1,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":812,\"lag_ms\":349,\"ts_synced\":true}"
+    },
+    {
+      "record_type": "compute_func_runtime_log",
+      "timestamp": "2026-12-11T09:48:56.631Z",
+      "level": "unknown",
+      "message": "{\"evt\":\"ingest\",\"device\":\"esp32c6-01\",\"seq\":6036,\"boot_id\":48,\"outcome\":\"accepted\",\"reason\":null,\"batch\":1,\"latency_ms\":916,\"lag_ms\":-4194,\"ts_synced\":true}"
+    }
+  ]
+}

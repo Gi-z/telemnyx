@@ -1,0 +1,12 @@
+{
+    "board_store_to_send_ms": {
+        "source": "owner's serial log of esp32c6-01 (thursday-soak2, fresh connections at 10 s): 'Reading stored' to 'POST done' minus rtt_ms, single-reading POSTs",
+        "n": 282, "p50": 11, "p95": 14
+    },
+    "dashboard_refresh_s": {
+        "source": "GET /metrics and GET /devices/esp32c6-01 in parallel from the laptop, as tools/dashboard/index.html does; 2026-12-11 02:55 MST",
+        "samples": [2.45, 2.46, 2.51, 2.53, 2.57, 2.58, 3.33, 3.87],
+        "p50": 2.55
+    },
+    "dashboard_poll_interval_s": 10
+}
