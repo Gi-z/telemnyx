@@ -699,8 +699,7 @@ function render_lag(lag) {
             stat("p95", signed_seconds(lag.p95)),
             stat("p99", signed_seconds(lag.p99)),
         ),
-        el("div", { class: "detail" }, `${fmt(lag.samples)} samples. `
-            + "Below zero means the device clock runs ahead of the server's."),
+        el("div", { class: "detail" }, `${fmt(lag.samples)} samples`),
     );
 }
 
@@ -716,9 +715,8 @@ function render_sim(sim) {
         class: "meter", role: "meter", "aria-label": "SIM data used",
         "aria-valuenow": used, "aria-valuemin": 0, "aria-valuemax": 100,
     }, el("div", { style: `width:${Math.min(used, 100)}%;background:var(--${tone})` }));
-    const limit = sim.limit_source ? `, ${sim.limit_source} limit` : "";
     fill("p-sim", badge(SIM_STATUS, sim.status), meter, el("div", { class: "detail" },
-        `${fmt(sim.consumed_mb, 1)} of ${fmt(sim.data_limit_mb)} MB (${fmt(used, 1)} %)${limit}`));
+        `${fmt(sim.consumed_mb, 1)} of ${fmt(sim.data_limit_mb)} MB (${fmt(used, 1)} %)`));
 }
 
 function render_readings(rows) {
