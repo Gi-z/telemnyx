@@ -4,20 +4,30 @@ Owner keeps canary and laptop alive. This is the sequence and the recovery paths
 
 ## Thursday after freeze (dev cleanup)
 
-```
-python3 simulator/sim.py remove --device sim-01
-python3 simulator/sim.py remove --device sim-02
-```
+Done Friday morning: `sim-01` and `sim-02` are removed for good. The fleet is the two boards,
+`sim-canary`, and one simulated device per benchmark connection mode (BENCHMARK.md §5):
 
-Leave `sim-canary` provisioned **and the canary process running** over the weekend.
+| Device | Interval | Connection | Command |
+|---|---|---|---|
+| `sim-a` | 60 s | fresh (conn_mode 0) | `python3 -u sim.py canary --device sim-a --interval 60 --conn fresh` |
+| `sim-b` | 60 s | keep-alive (conn_mode 1) | `python3 -u sim.py canary --device sim-b --interval 60 --conn keepalive` |
+| `sim-c` | 10 s | keep-alive (conn_mode 1) | `python3 -u sim.py canary --device sim-c --interval 10 --conn keepalive` |
+| `sim-d` | 10 s | fresh (conn_mode 0) | `python3 -u sim.py canary --device sim-d --interval 10 --conn fresh` |
+
+The dashboard labels them with the mode (`DEVICE_LABELS` in `tools/dashboard/index.html`).
+Run from `simulator/`, logging to `logs/`, e.g.
+`nohup python3 -u sim.py canary --device sim-a --interval 60 --conn fresh > ../logs/sim-a.log 2>&1 &`.
+The 10 s devices settle near 5/min, not 6: the next reading waits 10 s after the POST returns.
+
+Leave `sim-canary` and `sim-a`..`sim-d` provisioned **and their processes running**.
 
 ## Friday morning, before the demo
 
 1. **Laptop awake, Wi-Fi on, won't sleep.** `caffeinate` or the sleep settings; lid open if
    the demo is on the laptop itself.
-2. **Canary alive?**
+2. **Canaries alive?** Five processes: `sim-canary`, `sim-a`..`sim-d`.
    ```
-   pgrep -fl "sim.py canary"                       # process running?
+   pgrep -fl "sim.py canary"                       # processes running?
    ```
    Restart it if not:
    ```
@@ -32,12 +42,7 @@ Leave `sim-canary` provisioned **and the canary process running** over the weeke
    ```
    Want: `"status": "ok"`, `"readings_per_min"` ≈ 1, `"last_seen_s"` small.
    It takes up to ~180 s to show 1/min after a cold restart — check with margin, not last-minute.
-4. **Re-provision the demo edge-case devices** (removed Thursday):
-   ```
-   python3 simulator/sim.py provision --device sim-01 --device sim-02
-   ```
-   Re-provisioning resumes the surviving counters/highest seq — the simulator always queries
-   first, so nothing needs resetting.
+4. **Edge-case device:** `sim-a` (see below). Nothing to provision.
 
 ## During the demo
 
@@ -46,22 +51,29 @@ Leave `sim-canary` provisioned **and the canary process running** over the weeke
 curl -s .../devices/sim-canary | python3 -m json.tool     # ok, 1/min
 curl -s .../devices/esp32c6-01 | python3 -m json.tool     # silent
 
-# edge cases on demand, each self-checking (PASS/FAIL lines, exit 1 on failure)
-python3 simulator/sim.py run --device sim-01 --mode reorder --assert
-python3 simulator/sim.py run --device sim-01 --mode dup --assert
-python3 simulator/sim.py run --device sim-02 --mode burst --assert
+# edge cases on demand on sim-a, each self-checking (PASS/FAIL lines, exit 1 on failure).
+# stop sim-a's canary first: it keeps its next seq in memory, so a run would make its
+# next readings duplicates, and a canary reading mid-run would break the counter asserts.
+pkill -f "sim.py canary --device sim-a "
+python3 simulator/sim.py run --device sim-a --mode reorder --assert
+python3 simulator/sim.py run --device sim-a --mode dup --assert
+python3 simulator/sim.py run --device sim-a --mode burst --assert
+# then restart it; it resumes from the backend's highest seq.
+cd simulator && nohup python3 -u sim.py canary --device sim-a --interval 60 --conn fresh >> ../logs/sim-a.log 2>&1 &
 ```
 
-`burst`'s lag p95 info line is most impressive on a never-run device; after other runs the
-cumulative lag buffer lowers it (by design, see NOTES.md).
+`burst`'s lag p95 info line is lower on sim-a than on a never-run device: its lag buffer
+already holds the canary's ~1 s samples (by design, see NOTES.md). Its alert should not trip.
 
 ## If something goes wrong
 
 - **Canary POSTs failing** (errors in its log): it survives, keeps the unsent stamps, and
   retries every 3 s. Once the network is back the batch flushes as one old-stamped burst —
   fine for the demo (it *is* a burst).
-- **Canary process dead:** restart (step 2). Seq and counters resume from the backend actor,
-  never from the laptop.
+- **Canary process dead:** restart (step 2, or the table above for `sim-a`..`sim-d`). Seq and
+  counters resume from the backend actor, never from the laptop.
+- **Forgot to stop `sim-a`'s canary before a run:** its next readings count as duplicates until
+  it passes the run's seqs. Restart it; it re-reads the highest seq.
 - **`readings_per_min` low right before the demo:** give it minutes, not seconds — the rate
   is over the last 5 min. A 2 h run before the demo is the safe posture.
 - **Board not silent (it IS sending):** that's the real-device side, not the simulator.
@@ -70,9 +82,5 @@ cumulative lag buffer lowers it (by design, see NOTES.md).
 
 ## After the demo
 
-```
-python3 simulator/sim.py remove --device sim-01
-python3 simulator/sim.py remove --device sim-02
-```
-
-Keep `sim-canary` provisioned unless the owner decides otherwise.
+Make sure `sim-a`'s canary is running again. Keep `sim-canary` and `sim-a`..`sim-d`
+provisioned unless the owner decides otherwise.

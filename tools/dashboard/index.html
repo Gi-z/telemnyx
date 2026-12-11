@@ -868,8 +868,20 @@ function render_device(d) {
     render_readings(rows);
 }
 
+// the simulated devices that each replay one benchmark run's connection mode (BENCHMARK.md §5).
+const DEVICE_LABELS = {
+    "sim-a": "A · 60s fresh",
+    "sim-b": "B · 60s keep-alive",
+    "sim-c": "C · 10s keep-alive",
+    "sim-d": "D · 10s fresh",
+};
+
+function device_name(id) {
+    return DEVICE_LABELS[id] ? `${id} (${DEVICE_LABELS[id]})` : id;
+}
+
 const FLEET_COLUMNS = [
-    ["Device", (h, s, id) => id],
+    ["Device", (h, s, id) => device_name(id)],
     ["Status", null],
     ["Cause", (h) => CAUSE[h.silent_class] || h.silent_class || ""],
     ["Last seen", (h) => (h.last_seen_s == null ? "–" : `${ago(h.last_seen_s)} ago`), "n"],
@@ -898,7 +910,7 @@ function render_fleet(f) {
     fill("devices", ...picker_ids.map((id) => {
         const status = devices[id] && devices[id].device_health.status;
         const button = el("button", { type: "button", "aria-pressed": String(id === selected) },
-            icon(lookup(STATUS, status).tone), id);
+            icon(lookup(STATUS, status).tone), device_name(id));
         button.addEventListener("click", () => select(id));
         return button;
     }));

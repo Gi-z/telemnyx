@@ -15,6 +15,7 @@ Standard library at runtime; the KV client comes from backend/tools/provision.py
 import argparse
 import hashlib
 import hmac
+import http.client
 import json
 import os
 import random
@@ -23,6 +24,7 @@ import secrets
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 
@@ -63,25 +65,28 @@ def post_body(
     secret_hex: str,
     body: bytes,
     signature: str | None = None,
+    keepalive: "KeepAlive | None" = None,
 ) -> tuple[int, int, object]:
-    """One POST /ingest. Returns (status, rtt_ms, parsed JSON or raw text)."""
-    request = urllib.request.Request(
-        ingest_url,
-        data=body,
-        method="POST",
-        headers={
-            "Content-Type": "application/json",
-            "X-Device-Id": device_id,
-            "X-Key-Id": key_id,
-            "X-Signature": signature if signature is not None else sign_body(secret_hex, body),
-        },
-    )
+    """One POST /ingest. Returns (status, rtt_ms, parsed JSON or raw text).
+
+    keepalive None: a fresh connection and TLS handshake per POST (conn_mode 0).
+    """
+    headers = {
+        "Content-Type": "application/json",
+        "X-Device-Id": device_id,
+        "X-Key-Id": key_id,
+        "X-Signature": signature if signature is not None else sign_body(secret_hex, body),
+    }
     start = time.monotonic()
-    try:
-        with urllib.request.urlopen(request, timeout=provision.HTTP_TIMEOUT) as response:
-            raw, status = response.read(), response.status
-    except urllib.error.HTTPError as e:
-        raw, status = e.read(), e.code
+    if keepalive is not None:
+        status, raw = keepalive.post(headers, body)
+    else:
+        request = urllib.request.Request(ingest_url, data=body, method="POST", headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=provision.HTTP_TIMEOUT) as response:
+                raw, status = response.read(), response.status
+        except urllib.error.HTTPError as e:
+            raw, status = e.read(), e.code
     rtt_ms = int((time.monotonic() - start) * 1000)
     try:
         return status, rtt_ms, json.loads(raw.decode("utf-8"))
@@ -89,12 +94,58 @@ def post_body(
         return status, rtt_ms, raw.decode("utf-8", "replace")
 
 
+class KeepAlive:
+    """One persistent HTTPS connection reused for every POST, like the firmware's conn_mode 1.
+
+    Reconnects on the next POST after the server or network closes it; counts handshakes.
+    """
+
+    def __init__(self, ingest_url: str):
+        u = urllib.parse.urlsplit(ingest_url)
+        self.host, self.port, self.path = u.hostname, u.port or 443, u.path or "/"
+        self.conn: http.client.HTTPSConnection | None = None
+        self.handshakes = 0
+
+    def close(self) -> None:
+        if self.conn is not None:
+            self.conn.close()
+            self.conn = None
+
+    def post(self, headers: dict, body: bytes) -> tuple[int, bytes]:
+        # a reused connection may have been closed while idle: retry once on a fresh one.
+        for attempt in (0, 1):
+            fresh = self.conn is None
+            if fresh:
+                self.conn = http.client.HTTPSConnection(
+                    self.host, self.port, timeout=provision.HTTP_TIMEOUT
+                )
+                self.handshakes += 1
+            try:
+                self.conn.request("POST", self.path, body=body, headers=headers)
+                response = self.conn.getresponse()
+                raw = response.read()
+                if response.will_close:
+                    self.close()
+                return response.status, raw
+            except (http.client.HTTPException, OSError):
+                self.close()
+                if fresh or attempt == 1:
+                    raise
+        raise AssertionError("unreachable")
+
+
 def send_batch(
-    ingest_url: str, device_id: str, entry: dict, readings: list[dict]
+    ingest_url: str,
+    device_id: str,
+    entry: dict,
+    readings: list[dict],
+    keepalive: "KeepAlive | None" = None,
 ) -> tuple[int, int, object]:
     """Sign and POST one batch as compact JSON; the signature covers the exact bytes sent."""
     body = json.dumps(readings, separators=(",", ":")).encode("utf-8")
-    return post_body(ingest_url, device_id, entry["kid"], entry["secret"], body)
+    return post_body(
+        ingest_url, device_id, entry["kid"], entry["secret"], body, keepalive=keepalive
+    )
 
 
 def get_device(query_url: str, device_id: str) -> dict | None:
@@ -730,9 +781,10 @@ def cmd_canary(args) -> int:
     interval = args.interval
     pending: list[float] = []  # sample wall-times taken (or to be taken) but not yet sent
     last_flush: float | None = None
+    keepalive = KeepAlive(args.ingest_url) if args.conn == "keepalive" else None
     print(
         f"{utcnow()} {device} canary start: boot={boot} first_seq={next_seq} "
-        f"interval={interval:g} s; Ctrl-C to stop."
+        f"interval={interval:g} s conn={args.conn}; Ctrl-C to stop."
     )
 
     try:
@@ -755,16 +807,19 @@ def cmd_canary(args) -> int:
             ok = True
             for batch in chunks(readings, 20):
                 try:
-                    status, rtt_ms, payload = send_batch(args.ingest_url, device, entry, batch)
-                except (urllib.error.URLError, OSError) as e:
+                    status, rtt_ms, payload = send_batch(
+                        args.ingest_url, device, entry, batch, keepalive=keepalive
+                    )
+                except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
                     # the canary must survive network errors: keep the stamps, retry soon.
                     print(f"{utcnow()} {device} ERROR sending: {e}")
                     ok = False
                     break
                 seqs = [r["seq"] for r in batch]
+                conns = f" handshakes={keepalive.handshakes}" if keepalive else ""
                 print(
                     f"{utcnow()} {device} seq {min(seqs)}..{max(seqs)} {status} rtt={rtt_ms} ms "
-                    f"{describe_results(payload)}"
+                    f"{describe_results(payload)}{conns}"
                 )
                 if status != 200:
                     # all-or-nothing per tick: the next tick resends, and the backend counts
@@ -890,6 +945,13 @@ def main() -> int:
     )
     p_canary.add_argument(
         "--interval", type=float, default=60, help="seconds between readings. (Default: 60)"
+    )
+    p_canary.add_argument(
+        "--conn",
+        choices=["fresh", "keepalive"],
+        default="fresh",
+        help="fresh: new connection and TLS handshake per POST (firmware conn_mode 0); "
+        "keepalive: one persistent connection (conn_mode 1). (Default: fresh)",
     )
 
     args = parser.parse_args()

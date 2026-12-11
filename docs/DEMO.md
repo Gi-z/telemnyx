@@ -18,7 +18,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 4. **Config:**
    - `config/alerts` has `temp_high_c` 33, so a pinch takes the sensor past it.
    - For a quicker watchdog in step 5: `python3 backend/tools/provision.py alerts --silent-after 90`. Put it back to 180 after the demo.
-5. **Simulator devices:** `python3 simulator/sim.py provision --device sim-01 --device sim-02`.
+5. **Simulator devices:** `sim-a`..`sim-d` (one per connection mode) and `sim-canary`, running; see `simulator/RUNBOOK.md`.
 6. **SIM:** `python3 tools/sim_state.py status` → `status=enabled`.
 7. **Device line** (Telnyx AI Assistant, `tools/assistant.py`): the number is in your phone's contacts, not in the repo.
    - `python3 tools/assistant.py chat "Is esp32c6-01 ok?"` gives a current answer.
@@ -45,7 +45,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 
 **If the call fails:** `python3 tools/assistant.py chat "Why isn't board one reporting?"` on screen gives the same answer by text.
 
-**Fallback if steps 4 or 5 run long:** `python3 simulator/sim.py run --device sim-01 --mode reorder --assert` shows duplicates, out-of-order and gaps handled, with PASS lines.
+**Fallback if steps 4 or 5 run long:** `python3 simulator/sim.py run --device sim-a --mode reorder --assert` (stop sim-a's canary first; RUNBOOK) shows duplicates, out-of-order and gaps handled, with PASS lines.
 
 ## Walkthrough (7–10 min)
 
@@ -115,5 +115,5 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 ```sh
 python3 backend/tools/provision.py alerts --temp-high 33 --silent-after 180
 python3 tools/sim_state.py status            # enabled
-python3 simulator/sim.py remove --device sim-01 && python3 simulator/sim.py remove --device sim-02
+# sim-01 and sim-02 are gone; sim-a..sim-d and sim-canary stay
 ```
