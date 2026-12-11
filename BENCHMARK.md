@@ -102,7 +102,19 @@
   - **144 MB** in the current period, all of it roaming, so all over the Telnyx eSIM.
   - **System Services 140 MB.** All apps together came to under 2 MB.
   - So iOS itself used almost all the SIM's data, despite a fresh phone, Low Data Mode and per-app cellular off.
-  - `TODO(you)`: which system service it was (the System Services breakdown), and what you switched off.
+  - **The System Services breakdown** (20:35 MST):
+
+    | Service | Used |
+    |---|---|
+    | Messaging Services | 82.9 MB |
+    | Security Services | 25.5 MB |
+    | User Education | 8.05 MB |
+    | DNS Services | 7.75 MB |
+    | General | 3.16 MB |
+    | Software Updates | 2.45 MB |
+    | 8 others | each under 1.6 MB |
+
+  - Messaging Services is the likely source of the 50 MB lump. A plausible but unconfirmed cause is Messages in iCloud syncing history onto a freshly set-up phone. `TODO(you)`: whether you confirmed it, and what you switched off.
 - **Telnyx's counter showed 62.9 MB against the phone's 144 MB.** Either more of the phone's traffic is still on its way through the lag, or the two periods start on different days. `TODO(after the runs)`: the counter's value on Friday morning.
 - **Consequence:** the SIM group's data limit was raised from 200 MB to 512 MB on 2026-12-10, so iOS downloads couldn't cut the SIM off before the demo.
 - `TODO(after the runs)`: when tonight's A–D traffic shows up in the counter, and how big that lump is.
@@ -200,6 +212,7 @@ Calibration: SIM total for A–D = `TODO` MB; device-side body total = `TODO` MB
 - **The iPhone's own traffic shares the SIM, and it was the biggest user by far.** We kept it down with a fresh phone, no apps, cellular data off per app, and Low Data Mode plus Low Power Mode. Even so, iOS System Services used about 140 MB, including one 50 MB lump during run A (§4). The SIM counter can't separate that from the device's traffic. **That's why each run's real bytes come from the hotspot's per-client counter for "espressif",** which counts only the board. A real deployment would use a modem, not a phone, and wouldn't have this problem.
 - **Device-side bytes are body only.** Headers, TLS, TCP/IP, DNS, NTP and the boot-time `ipinfo.io` lookup aren't counted.
 - **The hotspot counter's resolution** is about 2 significant figures, read by hand.
+- **DNS may not count against the board.** The iPhone's hotspot handles DNS for the devices connected to it, so the board's lookups may be counted under the phone's "DNS Services" (7.75 MB in the period, §4), not under "espressif". Runs A and D open a new connection for every POST, so if anything, the hotspot counter slightly *undercounts* those runs. We can't split the 7.75 MB between the board and the phone.
 - **Idle keep-alive connections** may be closed by the server or carrier NAT at 60 s intervals. That would make mode 1 behave like mode 0. Measured by the handshake share, not assumed.
 - **One device, one location, one network type.** LTE via an iPhone hotspot, not LTE-M or NB-IoT, where overheads and pricing differ.
 - **Short runs:** 45–90 min, back to back, on one evening.
