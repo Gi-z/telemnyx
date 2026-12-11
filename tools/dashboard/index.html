@@ -59,7 +59,6 @@ main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
 
 header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 header h1 { margin: 0; font-size: 15px; font-weight: 600; }
-header .sub { color: var(--ink-2); }
 header .fresh { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 header .fresh.err { color: var(--ink); }
 header .fresh.err::before {
@@ -202,7 +201,6 @@ tbody tr:last-child td { border-bottom: 0; }
 <main>
     <header>
         <h1>telemnyx</h1>
-        <span class="sub">Device and fleet telemetry from the query API</span>
         <span class="fresh" id="fresh" role="status">Loading…</span>
     </header>
 
@@ -868,8 +866,7 @@ async function refresh() {
         document.getElementById("panels").classList.remove("stale");
         fresh.className = "fresh";
         const cached = f.age_s == null ? "" : ` · cache ${fmt(Math.max(f.age_s, d.age_s))} s old`;
-        fresh.textContent = `Updated ${time_format.format(last_ok_ms)}${cached}`
-            + ` · every ${REFRESH_MS / 1000} s`;
+        fresh.textContent = `Updated ${time_format.format(last_ok_ms)}${cached}`;
 
         const others = Object.keys(fleet.devices || {}).filter((id) => id !== shown);
         await Promise.allSettled(others.map(fetch_device));
