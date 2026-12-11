@@ -196,7 +196,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .fleet tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
 .cell-status { display: inline-flex; align-items: center; gap: 6px; }
 .scroll { overflow-x: auto; }
-footer { color: var(--ink-2); margin-top: 16px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -252,7 +251,6 @@ footer { color: var(--ink-2); margin-top: 16px; font-size: 12px; }
         </section>
     </div>
 
-    <footer id="foot"></footer>
 </main>
 
 <script>
@@ -812,15 +810,8 @@ function render_fleet(f) {
         return tr;
     });
 
-    const t = f.fleet || {};
-    const summary = `${t.devices ?? 0} devices: ${t.ok ?? 0} OK, ${t.overdue ?? 0} overdue, `
-        + `${t.silent ?? 0} silent, ${t.alerting ?? 0} alerting. `
-        + `${fmt(t.readings_per_min, 1)} readings/min across the fleet; `
-        + `the watchdog marks a device silent after ${f.silent_after_s ?? "–"} s.`;
-    fill("p-fleet",
-        el("table", { class: "fleet" }, el("thead", {}, head), el("tbody", {}, ...body)),
-        el("div", { class: "detail" }, summary),
-    );
+    const table = el("table", { class: "fleet" }, el("thead", {}, head), el("tbody", {}, ...body));
+    fill("p-fleet", table);
 }
 
 // ---------- data ----------
@@ -915,10 +906,6 @@ function select(id) {
         show_error,
     );
 }
-
-document.getElementById("foot").textContent = `Temperature alert line at ${TEMP_HIGH_C} °C `
-    + "(add ?temp_high=N to change it). Times are local. "
-    + "Charts show readings with a synced clock.";
 
 let resize_timer;
 window.addEventListener("resize", () => {
