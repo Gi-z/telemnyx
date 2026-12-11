@@ -175,6 +175,7 @@ header .fresh.err::before {
     border-radius: 1px;
 }
 .tip .tt { color: var(--ink-2); font-size: 12px; }
+.hist { margin-top: 12px; }
 
 details { margin-top: 10px; }
 summary { color: var(--ink-2); cursor: pointer; }
@@ -617,6 +618,113 @@ function draw_chart(id, points, opts) {
     host.replaceChildren(root, tip);
 }
 
+// The spread behind p50/p95/p99: how many readings fell in each lag range, on round bin edges.
+// values in seconds. Hover or arrow keys show one bin.
+function draw_histogram(id, values, label) {
+    const host = document.getElementById(id);
+    const width = Math.max(host.clientWidth, 200);
+    const height = 96;
+    const m = { l: 4, r: 4, t: 6, b: 20 };
+    const pw = width - m.l - m.r;
+    const ph = height - m.t - m.b;
+    const base = m.t + ph;
+    if (!values.length) {
+        host.replaceChildren();
+        return;
+    }
+
+    let lo = Math.min(...values);
+    let hi = Math.max(...values);
+    if (hi - lo < 0.5) {
+        lo = (lo + hi) / 2 - 0.25;
+        hi = lo + 0.5;
+    }
+    const step = nice_step(hi - lo, 10);
+    const start = Math.floor(lo / step) * step;
+    const n = Math.floor((hi - start) / step) + 1;
+    const counts = new Array(n).fill(0);
+    for (const v of values) {
+        counts[Math.min(n - 1, Math.floor((v - start) / step))] += 1;
+    }
+    const top = Math.max(...counts);
+    const decimals = step < 1 ? Math.ceil(-Math.log10(step)) : 0;
+    const edge = (i) => start + i * step;
+    const edge_text = (i) => {
+        const v = edge(i);
+        return `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), decimals)}`;
+    };
+
+    const slot = pw / n;
+    const x = (i) => m.l + i * slot;
+    const root = svg_el("svg", {
+        width: width, height: height, viewBox: `0 0 ${width} ${height}`,
+        role: "img", tabindex: "0",
+    });
+    root.setAttribute("aria-label", `${label}: ${values.length} readings in ${n} bins of `
+        + `${fmt(step, decimals)} s. Arrow keys read each bin.`);
+    const tip = el("div", { class: "tip" });
+
+    const bars = counts.map((c, i) => {
+        const h = c ? Math.max(2, (c / top) * ph) : 0;
+        const bar = svg_el("path", {
+            d: c ? column_path(x(i) + 1, Math.max(1, slot - 2), base - h, base) : "",
+            fill: "var(--series)",
+        });
+        root.append(bar);
+        return bar;
+    });
+    root.append(svg_el("line", {
+        x1: m.l, x2: m.l + pw, y1: base, y2: base,
+        stroke: "var(--axis)", "stroke-width": 1, "shape-rendering": "crispEdges",
+    }));
+    const every = Math.ceil(n / 5);
+    for (let i = 0; i <= n; i += every) {
+        const anchor = i === 0 ? "start" : i === n ? "end" : "middle";
+        const text = i + every > n ? `${edge_text(i)} s` : edge_text(i);
+        root.append(svg_text({ x: x(i), y: height - 5, "text-anchor": anchor }, text));
+    }
+
+    let index = counts.indexOf(top);
+
+    function show(i) {
+        index = Math.max(0, Math.min(n - 1, i));
+        bars.forEach((b, j) => b.setAttribute("opacity", j === index ? 1 : 0.45));
+        const c = counts[index];
+        const noun = c === 1 ? "reading" : "readings";
+        const share = fmt((c / values.length) * 100);
+        tip.replaceChildren(
+            el("div", { class: "tv" }, `${fmt(c)} ${noun} (${share} %)`),
+            el("div", { class: "tt" }, `${edge_text(index)} to ${edge_text(index + 1)} s`),
+        );
+        tip.style.display = "block";
+        const tip_width = tip.offsetWidth;
+        const cx = x(index) + slot / 2;
+        tip.style.left = `${Math.min(Math.max(cx - tip_width / 2, 0), width - tip_width)}px`;
+        tip.style.top = `${-48}px`;
+    }
+
+    function hide() {
+        bars.forEach((b) => b.removeAttribute("opacity"));
+        tip.style.display = "none";
+    }
+
+    root.addEventListener("pointermove", (e) => {
+        const box = root.getBoundingClientRect();
+        show(Math.floor((e.clientX - box.left - m.l) / slot));
+    });
+    root.addEventListener("pointerleave", hide);
+    root.addEventListener("focus", () => show(index));
+    root.addEventListener("blur", hide);
+    root.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            show(index + (e.key === "ArrowLeft" ? -1 : 1));
+            e.preventDefault();
+        }
+    });
+
+    host.replaceChildren(root, tip);
+}
+
 // ---------- panels ----------
 
 function render_status(health) {
@@ -688,15 +796,22 @@ function render_delivery(health) {
     ));
 }
 
-function render_lag(lag) {
+// The percentiles cover the backend's last 200 lags; the histogram, the readings in the window.
+function render_lag(lag, rows) {
+    const values = rows.filter((w) => w.received_ms).map((w) => (w.received_ms - w.ts) / 1000);
+    const detail = values.length
+        ? `${fmt(lag.samples)} samples · chart: last ${fmt(values.length)}`
+        : `${fmt(lag.samples)} samples`;
     fill("p-lag",
         el("div", { class: "row" },
             stat("p50", signed_seconds(lag.p50)),
             stat("p95", signed_seconds(lag.p95)),
             stat("p99", signed_seconds(lag.p99)),
         ),
-        el("div", { class: "detail" }, `${fmt(lag.samples)} samples`),
+        el("div", { class: "chart hist", id: "ch-lag" }),
+        el("div", { class: "detail" }, detail),
     );
+    draw_histogram("ch-lag", values, "Ingest lag distribution");
 }
 
 function render_sim(sim) {
@@ -738,10 +853,10 @@ function render_device(d) {
     render_latest(reading);
     render_liveness(health, reading);
     render_delivery(health);
-    render_lag(health.lag_ms || {});
+    const rows = (d.window || []).filter((w) => w.ts_synced);
+    render_lag(health.lag_ms || {}, rows);
     render_sim(d.sim_health || {});
 
-    const rows = (d.window || []).filter((w) => w.ts_synced);
     const series = (key) => rows.filter((w) => w[key] != null)
         .map((w) => ({ t: w.ts, v: w[key], row: w }));
     draw_chart("ch-temp", series("temp_c"), {
