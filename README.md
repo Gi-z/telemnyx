@@ -115,7 +115,7 @@ python3 backend/tools/provision.py device --sim <sim_card_id>
 ```
 Expected output:
 ```
-Wrote device/esp32c6-01: {"sim_card_id": "182e4ae0-…", "keys": {"k1": "<64 hex chars>"}, "active_kid": "k1"}
+Wrote device/esp32c6-01: {"sim_card_id": "<sim_card_id>", "keys": {"k1": "<64 hex chars>"}, "active_kid": "k1"}
 ```
 `provision.py` writes the device's key to KV. If `.env` has no `DEVICE_SECRET`, run `gen_nvs.py` once first (step 3.3); it generates the key and adds it to `.env`. No tool ever prints a secret.
 

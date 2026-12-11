@@ -11,7 +11,7 @@ const NOW = 1765242000000;
 
 // the shape GET /sim_cards/{id} returns, trimmed to the fields we read.
 const API_SIM = {
-    id: "182e4ae0-6bba-4237-a01b-294b9809b6ea",
+    id: "00000000-0000-0000-0000-000000000001",
     status: { value: "enabled" },
     current_billing_period_consumed_data: { amount: "10.331943", unit: "MB" },
     data_limit: { amount: "1", unit: "GB" },
