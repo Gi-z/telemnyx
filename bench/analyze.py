@@ -275,7 +275,7 @@ def analyze(args) -> dict:
         "tx_body": spread([p["tx_body"] for p in posts]),
         "rx_body": spread([p["rx_body"] for p in posts if p["rx_body"] >= 0]),
         "rtt_ms": spread([p["rtt_ms"] for p in posts if p["status"] == 200]),
-        "app_bytes_per_reading": round(app_bytes / delivered, 1) if delivered else None,
+        "app_bytes_per_reading": round(app_bytes / sent, 1) if sent else None,
         "sim": sim,
         "baseline_bytes": round(baseline),
         "sim_bytes_per_reading": round(sim_bytes / delivered, 1)

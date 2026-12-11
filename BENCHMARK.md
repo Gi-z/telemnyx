@@ -164,16 +164,36 @@ python3 bench/analyze.py --run A --serial thursday-soak.log --telnyx-tiers   # o
 >
 > Use p50/p95/p99, not averages.
 
-`TODO(after the runs)`: fill from each `bench/raw/<run>/results.json`.
+**Facts** (from each `bench/raw/<run>/results.json`; rerun with the `analyze.py` command in §5):
 
-| Run | Readings delivered | Delivery % | Handshake share | Body bytes per POST, p50 / p95 / p99 | RTT ms, p50 / p95 / p99 | Hotspot bytes per reading | Estimated real bytes per reading |
+| Run | Interval, mode | Readings sent / delivered | POSTs (failed) | Handshake share | Request body B, p50 / p95 / p99 | Response body B, p50 / p95 / p99 | RTT ms, p50 / p95 / p99 |
 |---|---|---|---|---|---|---|---|
-| A | | | | | | | |
-| B | | | | | | | |
-| C | | | | | | | |
-| D | | | | | | | |
+| A | 60 s, fresh | 94 / 47 (47 rejected, §5) | 107 (15) | 0.869 | 228 / 229 / 453 | 102 / 186 / 186 | 3,665 / 6,049 / 10,741 |
+| B | 60 s, keep-alive | 95 / 95 | 102 (8) | 0.029 | 229 / 231 / 231 | 100 / 100 / 100 | 1,877 / 2,515 / 9,029 |
+| C | 10 s, keep-alive | 273 / 273 | 271 (0) | 0.004 | 230 / 230 / 230 | 100 / 100 / 100 | 1,745 / 2,235 / 3,595 |
+| D | 10 s, fresh | 274 / 274 | 275 (3) | 1.000 | 229 / 229 / 229 | 102 / 102 / 102 | 3,438 / 4,582 / 5,013 |
 
-Calibration: SIM total for A–D = `TODO` MB; device-side body total = `TODO` MB; ratio = `TODO`.
+- Sent = interval readings + motion-triggered readings: A 89 + 5, B 90 + 5, C 269 + 4 (one missed in the reset, §5), D 270 + 4.
+- RTT is for successful POSTs only. A's 186 B responses are the 47 rejections; its 453 B request is a two-reading retry.
+- C has fewer POSTs than readings because a few POSTs carried two readings.
+
+**Bytes on the air** (hotspot counter for "espressif", ±10 KB per run from iOS rounding):
+
+| Run | Interval, mode | Hotspot total | Bytes per reading sent | Bytes per POST | Body bytes per reading | Hotspot ÷ body | POSTs per reading |
+|---|---|---|---|---|---|---|---|
+| A | 60 s, fresh | 1.51 → 2.38 MB = 870 KB | **9,255 ± 106** | 8,131 | 406 | 22.8 | 1.14 |
+| B | 60 s, keep-alive | 2.38 → 2.61 MB = 230 KB | **2,421 ± 105** | 2,255 | 350 | 6.9 | 1.07 |
+| C | 10 s, keep-alive | 2.61 → 3.02 MB = 410 KB | **1,502 ± 37** | 1,513 | 329 | 4.6 | 0.99 |
+| D | 10 s, fresh | 4.80 → 6.94 MB = 2,140 KB | **7,810 ± 37** | 7,782 | 334 | 23.4 | 1.00 |
+
+Derived (no interpretation added):
+- **Keep-alive vs fresh, per reading:** at 60 s 2,421 vs 9,255 B (**−74%**); at 10 s 1,502 vs 7,810 B (**−81%**).
+- **Fresh minus keep-alive, per POST:** at 60 s 8,131 − 2,255 = 5,876 B; at 10 s 7,782 − 1,513 = 6,269 B.
+- **Keep-alive at 60 s vs 10 s, per reading:** 2,421 vs 1,502 B, +919 B per reading at the longer interval.
+- **Fresh at 60 s vs 10 s, per POST:** 8,131 vs 7,782 B. A's higher per-reading figure mostly comes from its retries (1.14 POSTs per reading).
+- **RTT p50:** fresh 3.4–3.7 s, keep-alive 1.7–1.9 s.
+
+Calibration: hotspot total for A–D = 3.65 MB; body total = 253 KB (ratio 14.5). SIM counter for the same window = `TODO(Friday morning)`: it hadn't caught up at 06:12Z (last update 05:54:22Z). It's expected to show about 3.65 MB plus the phone's own traffic; run A's window already holds the phone's 50.2 MB lump (§4).
 
 ## 7. Cost per device per month
 
@@ -204,12 +224,20 @@ Calibration: SIM total for A–D = `TODO` MB; device-side body total = `TODO` MB
   - Replace these with the measured real bytes per reading.
 - `analyze.py` prints projections at 5, 10 and 60 s for each run.
 
-| Interval | Mode | Real bytes per reading | MB/day | MB/month | $/device/month |
-|---|---|---|---|---|---|
-| 60 s | fresh | | | | |
-| 60 s | keep-alive | | | | |
-| 10 s | keep-alive | | | | |
-| 5 s | keep-alive (projected) | | | | |
+Measured bytes per reading from §6, priced with the tiers above **assuming they apply per SIM per month** (unconfirmed, see above). `analyze.py --telnyx-tiers` prints the same numbers.
+
+| Interval | Mode | Bytes per reading (from) | MB/day | MB/month | $/device/month | Days to the 512 MB group limit |
+|---|---|---|---|---|---|---|
+| 60 s | fresh | 9,255 (A) | 13.3 | 400 | $19.49 | 38 |
+| 60 s | keep-alive | 2,421 (B) | 3.5 | 105 | **$7.98** | 147 |
+| 10 s | fresh | 7,810 (D) | 67.5 | 2,024 | $53.02 | 7.6 |
+| 10 s | keep-alive | 1,502 (C) | 13.0 | 389 | $19.08 | 39 |
+| 5 s | keep-alive (projected from C) | 1,502 (C) | 26.0 | 779 | $28.83 | 20 |
+| 5 s | fresh (projected from D) | 7,810 (D) | 135.0 | 4,049 | $83.38 | 3.8 |
+
+- The 5 s rows reuse the 10 s bytes per reading; nothing was measured at 5 s. Fresh at 5 s is doubtful anyway: D's RTT p99 is 5.0 s.
+- At a flat Tier 1 price ($0.078/MB) the 60 s keep-alive device would be $8.16/month; the tiers only start to matter above 100 MB/month.
+- Demo config is 60 s keep-alive (`cfg_ver` 8).
 
 ## 8. Threats to validity
 
