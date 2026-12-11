@@ -62,7 +62,7 @@ def tools(query_url: str) -> list:
     return [
         {
             "type": "webhook",
-            "timeout_ms": 10000,
+            "timeout_ms": 30000,
             "webhook": {
                 "name": "get_fleet",
                 "description": "Status of every device: health, last seen, latest reading, "
@@ -73,7 +73,7 @@ def tools(query_url: str) -> list:
         },
         {
             "type": "webhook",
-            "timeout_ms": 10000,
+            "timeout_ms": 30000,
             "webhook": {
                 "name": "get_device",
                 "description": "One device's last 60 readings, for history and trends. Larger "
