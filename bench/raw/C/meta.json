@@ -1,0 +1,61 @@
+{
+  "config": {
+    "name": "C",
+    "interval_s": 10,
+    "conn_mode": 1,
+    "duration_min": 45
+  },
+  "device_id": "esp32c6-01",
+  "git_sha": "90f3346",
+  "ingest_build": "4b9ea88-dirty",
+  "hotspot_counter_start": "2.61MB",
+  "field_test": "-103/-12/B66",
+  "cfg_ver": 5,
+  "start_utc": "2026-12-11T03:28:48+00:00",
+  "start_unix_ms": 1796959728136,
+  "start": {
+    "utc": "2026-12-11T03:28:48+00:00",
+    "unix_ms": 1796959728135,
+    "status": "ok",
+    "highest_seq": 4441,
+    "boot_id": 41,
+    "counters": {
+      "accepted": 304,
+      "duplicate": 0,
+      "gaps": 47,
+      "late": 0,
+      "rejected": 47
+    },
+    "lag_ms": {
+      "p50": -2750,
+      "p95": 5568,
+      "p99": 64038,
+      "samples": 200
+    },
+    "cfg_ver": 5
+  },
+  "end_utc": "2026-12-11T04:13:49+00:00",
+  "end_unix_ms": 1796962429299,
+  "end": {
+    "utc": "2026-12-11T04:13:52+00:00",
+    "unix_ms": 1796962432491,
+    "status": "ok",
+    "highest_seq": 4747,
+    "boot_id": 42,
+    "counters": {
+      "accepted": 577,
+      "duplicate": 0,
+      "gaps": 47,
+      "late": 0,
+      "rejected": 47
+    },
+    "lag_ms": {
+      "p50": -3244,
+      "p95": -2752,
+      "p99": -2009,
+      "samples": 200
+    },
+    "cfg_ver": 5
+  },
+  "hotspot_counter_end": "3.02MB"
+}

@@ -1,0 +1,71 @@
+{
+  "run": "D",
+  "interval_s": 10,
+  "conn_mode": 0,
+  "hours": 0.75,
+  "readings_expected": 274,
+  "readings_nominal": 270,
+  "readings_delivered": 274,
+  "readings_rejected": 0,
+  "readings_sent": 274,
+  "delivery_rate": 1.0,
+  "posts": 275,
+  "posts_failed": 3,
+  "handshake_share": 1.0,
+  "tx_body": {
+    "p50": 229,
+    "p95": 229,
+    "p99": 229,
+    "n": 275
+  },
+  "rx_body": {
+    "p50": 102,
+    "p95": 102,
+    "p99": 102,
+    "n": 275
+  },
+  "rtt_ms": {
+    "p50": 3438,
+    "p95": 4582,
+    "p99": 5013,
+    "n": 272
+  },
+  "app_bytes_per_reading": 333.6,
+  "sim": {
+    "bytes": 1698.0,
+    "from": "62.911882",
+    "to": "62.91358",
+    "from_updated_at": "2026-12-11T03:54:14Z",
+    "to_updated_at": "2026-12-11T05:54:22Z",
+    "counter_moves": 3
+  },
+  "baseline_bytes": 0,
+  "sim_bytes_per_reading": 6.2,
+  "hotspot": {
+    "bytes": 2140000,
+    "plus_minus": 10000,
+    "from": "4.80MB",
+    "to": "6.94MB"
+  },
+  "hotspot_bytes_per_reading": 7810.2,
+  "hotspot_plus_minus_per_reading": 36.5,
+  "projection_source": "hotspot",
+  "pricing": "telnyx_us_tiers",
+  "projections": [
+    {
+      "interval_s": 5,
+      "mb_per_month": 4048.81,
+      "usd_per_month": 83.38
+    },
+    {
+      "interval_s": 10,
+      "mb_per_month": 2024.4,
+      "usd_per_month": 53.02
+    },
+    {
+      "interval_s": 60,
+      "mb_per_month": 337.4,
+      "usd_per_month": 17.06
+    }
+  ]
+}
