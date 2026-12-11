@@ -50,29 +50,42 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 ## Walkthrough (7–10 min)
 
 1. **Device and use case:** a cold-room monitor. ESP32-C6, BME280, PIR, 5 status LEDs. LTE through the iPhone hotspot on a Telnyx eSIM (confirmed with Stephen). C firmware with a flash queue that survives reboots and outages.
-2. **Schema and auth** (README §5):
+2. **The software, end to end** (README §7, ARCHITECTURE):
+   - **Firmware** (C, ESP-IDF 5.4.2), one FreeRTOS task per job, so sensing never waits on the network:
+     - SensorTask: every `interval_s`, reads the BME280 and the PIR count, stamps `seq`, `boot_id` and `ts`, and appends to the flash queue.
+     - The flash queue (`store`): fixed-size records in LittleFS segment files, so readings survive outages and reboots. When full, it drops the oldest and counts it.
+     - UplinkTask: sends the oldest queued readings as one HMAC-signed batch of up to 20, and frees each only once the server has returned a result for it. Backoff 2 s to 60 s with ±20% jitter. Keep-alive or a fresh connection, per the remote config.
+     - Remote config: when the board's `cfg_ver` is out of date, the ingest reply carries `cfg` (interval, connection mode). The board validates it, applies it and saves it in NVS. That's how the benchmark runs switched settings with no reflash.
+     - Around them: PIRTask counts motion, LEDTask drives the 5 status LEDs, ResetTask watches the button (hold 10 s to clear the queue), SNTP keeps time, and a health line every 10 minutes logs free heap and each task's stack low-water mark.
+   - **Backend** (TypeScript on Telnyx Edge):
+     - Ingest function: size cap → the device's key from KV → HMAC check → per-reading validation → one call to the device's actor → a reply with a result per reading, the alert state, and any new config.
+     - Device actor: the seq window, counters, lag samples and alert state. Its alarm is the watchdog: on a missed check-in it asks the Wireless API about the SIM, then marks the device silent with a cause.
+     - Query function: `/devices/:id` and `/metrics`, reading the same actors, with SIM status cached in KV for 60 s.
+     - `backend/shared/`: all of that logic as pure functions with vitest tests, so the code that's tested is the code that runs on Edge.
+   - **Around it:** the simulator (duplicates, gaps, bursts and malformed payloads on demand, checked with `--assert`), the benchmark harness, the one-file dashboard, and the phone assistant. CI runs the schema fixtures, firmware host tests (also under ASan/UBSan), the firmware build, backend tests and typecheck, and ruff.
+3. **Schema and auth** (README §5):
    - `seq` stays monotonic across reboots, handed out in blocks of 100 from NVS;
    - `boot_id`, and `ts` with a `ts_synced` flag;
    - HMAC-SHA256 over the exact body bytes, with key ids for rotation;
    - replays are caught by `seq`.
-3. **Messy devices:** the actor keeps a window of the last 1024 seqs.
+4. **Messy devices:** the actor keeps a window of the last 1024 seqs.
    - Duplicates and late readings are handled per reading; anything older than the window is `too_old`.
    - Gaps are counted only within one boot.
    - Malformed readings are rejected per reading; a request that can't be parsed gets 400; a bad signature gets 401.
    - The device frees a queued reading only once it has a result for it.
-4. **Function vs Actor vs KV** (ARCHITECTURE):
+5. **Function vs Actor vs KV** (ARCHITECTURE):
    - Functions are stateless HTTP: ingest, and the query path.
    - The Actor is one per device. It holds the seq window, alert state, counters and lag; its single-threaded turns make the read-modify-write safe; its alarm is the watchdog.
    - KV holds what changes without a deploy, or is shared: the device registry (key, `sim_card_id`), alert thresholds, per-device remote config, and the SIM-status cache.
-5. **Benchmark** (BENCHMARK.md): the question, the method, the result. The biggest threat to validity: the SIM counter lags about 10–12 h and lands in lumps, so per-run attribution comes from device-side bytes calibrated against the SIM total.
-6. **Hardest bug: keeping the connection open crashed the board.**
+6. **Benchmark** (BENCHMARK.md): the question, the method, the result. The biggest threat to validity: the SIM counter lags about 10–12 h and lands in lumps, so per-run attribution comes from device-side bytes calibrated against the SIM total.
+7. **Hardest bug: keeping the connection open crashed the board.**
    - **What happened:** the board reuses one HTTPS connection for every POST, which is where BENCHMARK's 74–81% data saving comes from. In a 2-hour test it crashed after 2 minutes, inside ESP-IDF's own HTTP client.
    - **Why:** after each reply, the board threw away the part it didn't need. The ESP-IDF function that does that leaves a byte count behind. The next reply on the same connection was then read out of step, and the client asserted. Large replies made it happen sooner.
    - **Fix:** we read and discard the rest of each reply ourselves, which keeps the count right. If that fails, the board closes the connection instead of reusing a broken one.
    - **Result:** the next 2-hour test passed, through 29 Wi-Fi drops (airplane mode and hotspot rejoins), with no repeated or missing readings.
    - **The lesson:** keep-alive is the biggest saving in the project, and it was also the riskiest. It saves data only if the connection really is reusable.
    - Details: docs/FIRMWARE-GATE.md, soak attempts 2 and 3 (`assert failed: http_on_body esp_http_client.c:315`; the ESP-IDF call is `esp_http_client_flush_response()`, and our fix is `drain_response()` in `uplink.c`). A smaller follow-on: the Edge function's chunked replies made the same code log TLS errors on every POST, fixed by sending a `Content-Length`.
-7. **Clock skew, a short one if there's time: the dashboard said readings arrived before they were sent.**
+8. **Clock skew, a short one if there's time: the dashboard said readings arrived before they were sent.**
    - **The signal:** ingest lag (server receive time − the board's timestamp) sat at about −4 s on both boards, while the canary, posting from the laptop, read +0.4 s. Point at the Ingest lag panel: the histogram sits below zero.
    - **First guess, wrong:** the boards' clocks are fast. I said so, then measured instead.
    - **Board clock:** read over JTAG (pause the CPU for ~20 ms, read the hardware timer, compare with the laptop's NTP-synced clock): 0.13–0.21 s *behind*, before and after a reboot.
@@ -80,7 +93,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
    - **Result:** the Edge host that serves SIM traffic runs about 5 s slow. The boards' −4.3 s is that offset plus about 0.5 s of real delivery time.
    - **Why it doesn't break anything:** duplicates, late readings and gaps go by `seq`, never by time. Only the lag metric moves.
    - **The lesson:** device time and server time are two clocks; measure both before blaming either. Details: EVIDENCE, "Negative ingest lag".
-8. **OpenCode:**
+9. **OpenCode:**
    - `opencode.json` and `.opencode/plugins/telnyx` (our port: the npm plugin fails on v2, see FRICTION).
    - The simulator was built on Qwen3.8-27B through Telnyx.
    - Live: `opencode run --model telnyx/Qwen/Qwen3.8-27B "Say hello in one sentence."`
@@ -93,7 +106,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
   - SIM status is already cached in KV for 60 s. At scale, use SIM data-usage notifications instead of polling.
   - See ARCHITECTURE.
 - **Every 5 s instead of 60 s?** 12× the readings. With keep-alive, bytes scale nearly linearly with the reading count, plus whatever the carrier and NAT idle timers add. Cost is in BENCHMARK.md's projection table. On battery, the radio never sleeps, since the Wi-Fi to the hotspot stays associated. A real deployment would batch several readings per POST, which the firmware already supports (up to 20).
-- **"Why is ingest lag negative?"** The server's clock, not the board's: the Edge host on the SIM's route runs about 5 s slow (walkthrough 7). The board's clock was checked over JTAG to within 0.2 s. A question we're raising with Telnyx.
+- **"Why is ingest lag negative?"** The server's clock, not the board's: the Edge host on the SIM's route runs about 5 s slow (walkthrough 8). The board's clock was checked over JTAG to within 0.2 s. A question we're raising with Telnyx.
 - **"Can I text it?"** Texts reach the assistant and it fetches the data, but its reply never left. US texts from a local number need 10DLC registration, which takes 1–7 business days. See EVIDENCE.
 - **"Your delivery numbers don't match mine" (Reddit):** ask for their raw data and harness config. Rerun ours from `bench/configs/` and compare environments: RAT, signal, interval, connection mode, the SIM counter's delay. Publish both sets of raw data, and change the methodology if theirs exposes a flaw.
 
