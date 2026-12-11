@@ -218,6 +218,30 @@ This is the source of the cost figures in BENCHMARK.md §7.
 
 ---
 
+## AI assistant answering from live device data (2026-12-11, 00:53–01:00 MST)
+
+`python3 tools/assistant.py chat "<question>"` against the assistant `telemnyx device line` (model `zai-org/GLM-5.3-Flash`, Telnyx-hosted). esp32c6-02 had been unplugged about an hour before; esp32c6-01 and `sim-canary` were reporting.
+
+```
+Q: How is the fleet doing?
+Mostly good: two of three devices are OK — board one last reported 50 seconds ago, the SIM canary 57 seconds ago, and no temperature alerts anywhere. Board two has gone silent though, with no readings for about an hour — it looks like a device issue, not the SIM, ...
+
+Q: Is esp32c6-01 ok right now?
+Yes, esp32c6-01 is OK — it reported 6 seconds ago with a temperature of 32.5 Celsius and no active alert. Humidity is 15 percent.
+
+Q: What's the temperature on board one, and how much SIM data has it used?
+Board one is OK: 32.5 degrees Celsius, last seen 10 seconds ago. The SIM has used 63 megabytes of its 512 megabyte limit, about 12 percent.
+
+Q: Why is board two not reporting?
+Board two is silent from the device side, not the SIM — the SIM is fine (enabled, 12% used). Its last reading came about an hour ago (3646 seconds), and it stopped reporting after that, so it likely lost power or froze.
+```
+
+- The conversation record shows the model's `get_fleet` tool call and the `/metrics` JSON it got back. The query function's invocation log shows the matching GETs (2.4–3.2 s each).
+- It tells device trouble from SIM trouble the same way the watchdog does: `silent_class` plus `sim_health`.
+- The chat API sometimes replied with empty content when a tool call was still running; the script then reads the final answer from the conversation's messages.
+
+---
+
 ## The `@telnyx/opencode` install line (2026-12-09)
 
 The npm page for `@telnyx/opencode` 0.1.6 ([friction-opencode-npm-install-line.png](evidence/friction-opencode-npm-install-line.png))

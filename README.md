@@ -268,6 +268,20 @@ Schema: [`schema/telemetry.v1.schema.json`](schema/telemetry.v1.schema.json) (JS
 
 A device can look silent while the SIM is fine, so the SIM gets checked before the firmware gets blamed. The watchdog does exactly that, and `/devices/:id` shows `device_health` and `sim_health` side by side.
 
+### Ask an AI assistant (phone or chat)
+
+`tools/assistant.py` sets up a Telnyx AI Assistant that answers questions like "Is esp32c6-01 OK?" from the live data. It has two webhook tools that call the public query API: `get_fleet` (`/metrics`) and `get_device` (`/devices/{device_id}`). Nothing in the backend changes; it's one more reader, like Grafana.
+
+```sh
+python3 tools/assistant.py apply                      # create it, or update it to match the script
+python3 tools/assistant.py chat "Is esp32c6-01 ok?"   # ask by text; no phone number needed
+python3 tools/assistant.py show                       # its id, tools, and the TeXML app id
+```
+```
+Yes, esp32c6-01 is OK — it reported 6 seconds ago with a temperature of 32.5 Celsius and no active alert. Humidity is 15 percent.
+```
+To call it, point a Telnyx number with voice at the TeXML app that `show` prints (the assistant creates it). Costs (telnyx.com/pricing, 2026-12-11): a US local number is $1 up front and $1/month; Voice AI is $0.05/min. Text chat bills only the model's inference.
+
 ### Readings queued on the device
 
 The board stores every reading in a flash queue first, and deletes it only once the server has given a result for it. During an outage the queue grows, by one reading per interval. The backend can only learn about the queue from readings that arrive, so where you look depends on when.
