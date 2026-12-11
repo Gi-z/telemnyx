@@ -37,7 +37,7 @@ ESP32-C6 ──Wi-Fi 2.4 GHz──► iPhone Personal Hotspot ──LTE──►
 | RAT | LTE (Field Test Mode: band B66, 10 MHz, RSRP −98 dBm, RSRQ −15 dB, SNR 12.4; network 310 410). See `bench/raw/0/environment.json`. |
 | APN | `data00.telnyx`, set in **both** Cellular Data and Personal Hotspot APN fields |
 | Proof the data goes through Telnyx | At each boot the board looks up its public IP: `org="AS63440 TELNYX LLC"`. The SIM's data counter moves with the board's traffic ([BENCHMARK](BENCHMARK.md) §4). |
-| Data limit | SIM group "Default", 200 MB. `/devices/:id` shows usage against it. |
+| Data limit | SIM group "Default", 512 MB. It was 200 MB until iOS's own downloads pushed usage toward it ([BENCHMARK](BENCHMARK.md) §4). `/devices/:id` shows usage against it. |
 
 **Provisioning the eSIM.** Everything that didn't work the first time is in [FRICTION](docs/FRICTION.md).
 1. Telnyx Portal → Wireless → SIM Cards: order an eSIM. Install it on the iPhone; the activation code is single-use.

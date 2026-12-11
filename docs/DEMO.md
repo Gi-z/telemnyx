@@ -30,7 +30,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
 
 | # | Do | Show | About |
 |---|---|---|---|
-| 1 | Nothing | Board readings arriving every 60 s: the serial `POST done … status=200` and `Batch result. accepted=1`, the ingest log line, `/metrics` at about 1/min, and `sim_health` (`enabled`, MB used of 200) | 1 min |
+| 1 | Nothing | Board readings arriving every 60 s: the serial `POST done … status=200` and `Batch result. accepted=1`, the ingest log line, `/metrics` at about 1/min, and `sim_health` (`enabled`, MB used of 512) | 1 min |
 | 2 | Pinch or warm the BME280 for 3 readings (about 3 min; talk through the schema meanwhile) | Before: `curl -s $Q/devices/esp32c6-01 \| jq .device_health.alert`. Then: log `alert_transition … temp_c > 33 for 3 readings`, **LED4 turns red from the server's reply**, and `alert.active: true` with `since` after | 3 min, overlaps |
 | 3 | Wave at the PIR | Serial `PIR motion … immediate=y`, an immediate reading (`trigger=motion`), `motion_count` up | 30 s |
 | 4 | iPhone airplane mode for about 90 s, then off | LED2 blinks and LED3 goes solid (queue growing, `queue_depth` up in serial). After reconnect, one burst POST (`count=2+`), `Batch result. accepted=N`, lag p95 jumps, nothing lost (`gaps` stays 0) | 2.5 min |
@@ -61,7 +61,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
    - Signal: the soak crashed at 121 s with `assert failed: http_on_body esp_http_client.c:315`, and the backtrace went through `esp_http_client_fetch_headers` on a reused connection.
    - Cause: `esp_http_client_flush_response()` leaves a stale `raw_len`, so the next response on that connection is cached out of sync. httpbin's large echoes triggered it.
    - Fix: our own drain loop. The 2-hour soak then passed.
-   - Follow-on: the Edge function's chunked replies made the same read path log TLS errors twice per POST (`backend-first.log`). Fixed by sending a Content-Length.
+   - Follow-on: the Edge function's chunked replies made the same read path log TLS errors twice per POST (`../logs/backend-first.log`). Fixed by sending a Content-Length.
 7. **OpenCode:**
    - `opencode.json` and `.opencode/plugins/telnyx` (our port: the npm plugin fails on v2, see FRICTION).
    - The simulator was built on Qwen3.8-27B through Telnyx.

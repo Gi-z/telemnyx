@@ -94,7 +94,18 @@
     - TLS/TCP overhead the hotspot counter doesn't count;
     - the hotspot counter's rounding or reset point.
 - **The run 0 window contains the lump**, so run 0 can't serve as the idle baseline as-is. The usable baseline is the small steps: about 573 B every ~2 h, roughly 7 KB/day.
-- `TODO(after the runs)`: when tonight's A–D traffic shows up in the counter (expected around 05:00–06:00 MST Friday), and how big the lump is.
+- **A second, much bigger lump that wasn't the board:** at **00:44:09 on 12-11 (17:44 MST on 12-10), +50,230,752 B (+50.2 MB) in one update**, during run A.
+  - The board's hotspot counter moved only 1.51 → 2.38 MB in the whole of run A.
+  - The laptop wasn't on the hotspot.
+  - Before and after, the counter only made its usual +573 B steps (23:52, 01:53).
+- **The iPhone's own count** (Settings → Cellular, 20:29 MST on 12-10):
+  - **144 MB** in the current period, all of it roaming, so all over the Telnyx eSIM.
+  - **System Services 140 MB.** All apps together came to under 2 MB.
+  - So iOS itself used almost all the SIM's data, despite a fresh phone, Low Data Mode and per-app cellular off.
+  - `TODO(you)`: which system service it was (the System Services breakdown), and what you switched off.
+- **Telnyx's counter showed 62.9 MB against the phone's 144 MB.** Either more of the phone's traffic is still on its way through the lag, or the two periods start on different days. `TODO(after the runs)`: the counter's value on Friday morning.
+- **Consequence:** the SIM group's data limit was raised from 200 MB to 512 MB on 2026-12-10, so iOS downloads couldn't cut the SIM off before the demo.
+- `TODO(after the runs)`: when tonight's A–D traffic shows up in the counter, and how big that lump is.
 
 ## 5. Method (as run)
 
@@ -170,7 +181,7 @@ Calibration: SIM total for A–D = `TODO` MB; device-side body total = `TODO` MB
 - **Formula:** MB/month = bytes per reading × (86,400 / interval_s) × 30 / 10⁶. Then $/month = MB/month × price per MB.
 - **Lower bound from body bytes only, before measurement:**
   - Keep-alive at 60 s: 228 + 100 = 328 B per reading → 1,440 readings/day → **472 KB/day, about 14 MB/month, about $1.10/month at Tier 1**.
-  - At 5 s: 12 times that, **about 170 MB/month**, close to this SIM group's 200 MB limit before any overhead. With per-SIM tiers that's 100 MB × $0.078 + 70 MB × $0.039 ≈ **$10.50/month**.
+  - At 5 s: 12 times that, **about 170 MB/month**, close to the 200 MB group limit we started with, before any overhead. With per-SIM tiers that's 100 MB × $0.078 + 70 MB × $0.039 ≈ **$10.50/month**.
   - Replace these with the measured real bytes per reading.
 - `analyze.py` prints projections at 5, 10 and 60 s for each run.
 
@@ -186,7 +197,7 @@ Calibration: SIM total for A–D = `TODO` MB; device-side body total = `TODO` MB
 > **Write:** each item in a sentence or two. For each, say what you did about it, or why you couldn't. Being honest scores better than looking clean.
 
 - **The SIM counter's delay and lumps** (§4): per-run attribution relies on device-side and hotspot numbers, calibrated with a ratio from a single total.
-- **The iPhone's own traffic shares the SIM.** Kept down by a fresh phone with no apps, cellular data off per service, and Low Data Mode plus Low Power Mode. iOS system traffic that ignores those settings isn't removed, beyond subtracting the idle baseline (§4).
+- **The iPhone's own traffic shares the SIM, and it was the biggest user by far.** We kept it down with a fresh phone, no apps, cellular data off per app, and Low Data Mode plus Low Power Mode. Even so, iOS System Services used about 140 MB, including one 50 MB lump during run A (§4). The SIM counter can't separate that from the device's traffic. **That's why each run's real bytes come from the hotspot's per-client counter for "espressif",** which counts only the board. A real deployment would use a modem, not a phone, and wouldn't have this problem.
 - **Device-side bytes are body only.** Headers, TLS, TCP/IP, DNS, NTP and the boot-time `ipinfo.io` lookup aren't counted.
 - **The hotspot counter's resolution** is about 2 significant figures, read by hand.
 - **Idle keep-alive connections** may be closed by the server or carrier NAT at 60 s intervals. That would make mode 1 behave like mode 0. Measured by the handshake share, not assumed.
