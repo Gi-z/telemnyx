@@ -272,7 +272,7 @@ A 3.5-minute capture on the laptop's Wi-Fi of the ingest traffic (`tcpdump`, hea
 | TLS payload per POST | 515 B up, 353 B down (868 B) | 1.2–1.8 KB up, 5.9 KB down (7.0–7.7 KB) |
 | Time per POST | 1.5–3.8 s | 2.0–3.4 s |
 
-Between POSTs the connection carried one exchange with no payload (an ACK each way, 37 s after a POST). A fresh connection carries about 8.5 times the TLS payload of a reused one, mostly the server's certificate chain, which agrees with §5 of BENCHMARK (keep-alive removes 74% of the bytes at 60 s), from a different client on a different network.
+Between POSTs the connection carried one exchange with no payload (an ACK each way, 37 s after a POST). A fresh connection carries about 8.5 times the TLS payload of a reused one, mostly the server's certificate chain, which agrees with §6 of BENCHMARK (keep-alive removes 74% of the bytes at 60 s), from a different client on a different network.
 
 ---
 
