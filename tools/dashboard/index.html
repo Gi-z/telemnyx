@@ -113,7 +113,6 @@ header .fresh.err::before {
     position: relative;
 }
 .card h2 { margin: 0 0 10px; font-size: 12px; font-weight: 500; color: var(--ink-2); }
-.card h2 .note { font-weight: 400; }
 .c3 { grid-column: span 3; }
 .c4 { grid-column: span 4; }
 .c5 { grid-column: span 5; }
@@ -220,7 +219,7 @@ footer { color: var(--ink-2); margin-top: 16px; font-size: 12px; }
         <section class="card c3"><h2>Liveness</h2><div id="p-live"></div></section>
 
         <section class="card c6">
-            <h2>Temperature <span class="note">· last 60 readings</span></h2>
+            <h2>Temperature</h2>
             <div class="chart" id="ch-temp"></div>
         </section>
         <section class="card c3"><h2>Humidity</h2><div class="chart" id="ch-rh"></div></section>
@@ -230,17 +229,17 @@ footer { color: var(--ink-2); margin-top: 16px; font-size: 12px; }
         </section>
 
         <section class="card c5">
-            <h2>Delivery <span class="note">· since first seen</span></h2>
+            <h2>Delivery</h2>
             <div id="p-delivery"></div>
         </section>
         <section class="card c4">
-            <h2>Ingest lag <span class="note">· server receive − device timestamp</span></h2>
+            <h2>Ingest lag</h2>
             <div id="p-lag"></div>
         </section>
         <section class="card c3"><h2>SIM</h2><div id="p-sim"></div></section>
 
         <section class="card c12">
-            <h2>Readings <span class="note">· the readings in the charts, newest first</span></h2>
+            <h2>Readings</h2>
             <details>
                 <summary>Show as a table</summary>
                 <div class="scroll" id="p-readings"></div>
@@ -248,7 +247,7 @@ footer { color: var(--ink-2); margin-top: 16px; font-size: 12px; }
         </section>
 
         <section class="card c12">
-            <h2>Fleet <span class="note">· GET /metrics</span></h2>
+            <h2>Fleet</h2>
             <div class="scroll" id="p-fleet"></div>
         </section>
     </div>
