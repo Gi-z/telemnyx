@@ -8,16 +8,19 @@ Unit tests for sim.py (handoff 5): no network. Run:
 - built readings validate against schema/telemetry.v1.schema.json
   (cross-checked with jsonschema when it is installed, as in CI);
 - malformed builds what it claims to;
-- the seq planning for each mode produces the expected sequence.
+- the seq planning for each mode produces the expected sequence;
+- keep-alive reuses one connection and reconnects when it has to (http.client mocked).
 """
 
 import argparse
+import http.client
 import json
 import os
 import re
 import stat
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sim
@@ -464,6 +467,100 @@ class KeysTests(unittest.TestCase):
             self.assertEqual(sim.load_keys(), {})
         finally:
             sim.KEYS_PATH = original
+
+
+class FakeResponse:
+    def __init__(self, status=200, body=b'{"results":[]}', will_close=False):
+        self.status, self.body, self.will_close = status, body, will_close
+
+    def read(self):
+        return self.body
+
+
+class FakeConnection:
+    """Stands in for http.client.HTTPSConnection: replies from a script, records calls."""
+
+    def __init__(self, replies):
+        self.replies = list(replies)  # FakeResponse, or an exception to raise
+        self.requests = 0
+        self.closed = False
+
+    def request(self, method, path, body=None, headers=None):
+        self.requests += 1
+        self.last = (method, path, body, headers)
+
+    def getresponse(self):
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    def close(self):
+        self.closed = True
+
+
+class KeepAliveTests(unittest.TestCase):
+    URL = "https://ingest.example/ingest"
+
+    def run_posts(self, connections, posts):
+        """POST `posts` times through one KeepAlive; each new connection is the next fake."""
+        pending = list(connections)
+        with mock.patch.object(
+            sim.http.client, "HTTPSConnection", side_effect=lambda *a, **k: pending.pop(0)
+        ) as ctor:
+            keepalive = sim.KeepAlive(self.URL)
+            results = [keepalive.post({"X-Device-Id": DEVICE}, b"[]") for _ in range(posts)]
+        return keepalive, ctor, results
+
+    def test_reuses_one_connection(self):
+        conn = FakeConnection([FakeResponse(), FakeResponse(), FakeResponse()])
+        keepalive, ctor, results = self.run_posts([conn], 3)
+        self.assertEqual(ctor.call_count, 1)
+        self.assertEqual(keepalive.handshakes, 1)
+        self.assertEqual(conn.requests, 3)
+        self.assertEqual([status for status, _ in results], [200, 200, 200])
+        ctor.assert_called_once_with("ingest.example", 443, timeout=sim.provision.HTTP_TIMEOUT)
+        self.assertEqual(conn.last[:2], ("POST", "/ingest"))
+
+    def test_reconnects_after_server_closes(self):
+        first = FakeConnection([FakeResponse(will_close=True)])
+        second = FakeConnection([FakeResponse()])
+        keepalive, ctor, _ = self.run_posts([first, second], 2)
+        self.assertTrue(first.closed)
+        self.assertEqual(ctor.call_count, 2)
+        self.assertEqual(keepalive.handshakes, 2)
+
+    def test_stale_connection_retried_once_on_a_fresh_one(self):
+        # the server dropped the idle connection: the reused one fails, a fresh one succeeds.
+        stale = FakeConnection([FakeResponse(), http.client.RemoteDisconnected("idle close")])
+        fresh = FakeConnection([FakeResponse(status=200)])
+        keepalive, _, results = self.run_posts([stale, fresh], 2)
+        self.assertTrue(stale.closed)
+        self.assertEqual(keepalive.handshakes, 2)
+        self.assertEqual(results[1][0], 200)
+        self.assertEqual(fresh.requests, 1)
+
+    def test_failure_on_a_fresh_connection_raises(self):
+        # no retry loop: a brand-new connection failing goes to the caller (the canary retries).
+        broken = FakeConnection([ConnectionRefusedError("down")])
+        with mock.patch.object(sim.http.client, "HTTPSConnection", return_value=broken):
+            keepalive = sim.KeepAlive(self.URL)
+            with self.assertRaises(ConnectionRefusedError):
+                keepalive.post({}, b"[]")
+        self.assertTrue(broken.closed)
+        self.assertIsNone(keepalive.conn)
+
+    def test_post_body_goes_through_keepalive_and_signs(self):
+        conn = FakeConnection([FakeResponse(body=b'{"alert":false}')])
+        with mock.patch.object(sim.http.client, "HTTPSConnection", return_value=conn):
+            keepalive = sim.KeepAlive(self.URL)
+            status, _, payload = sim.post_body(
+                self.URL, DEVICE, "k1", "ab" * 32, b"[]", keepalive=keepalive
+            )
+        self.assertEqual((status, payload), (200, {"alert": False}))
+        headers = conn.last[3]
+        self.assertEqual(headers["X-Signature"], sim.sign_body("ab" * 32, b"[]"))
+        self.assertEqual(headers["X-Device-Id"], DEVICE)
 
 
 if __name__ == "__main__":
