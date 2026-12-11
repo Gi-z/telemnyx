@@ -163,7 +163,7 @@ back to 0 at the next reading. Under this firmware the retry backoff reaches 30 
 up to 30 s to notice the hotspot is back. `37e1c68` caps the backoff at 10 s; it hasn't been flashed yet.
 
 ### 4. Power cycle
-fw `b348f2e`, owner's `check4.log`, 2026-12-09. Airplane mode went on at 44.7 s into boot 30, and
+fw `b348f2e`, owner's `../logs/check4.log`, 2026-12-09. Airplane mode went on at 44.7 s into boot 30, and
 4 readings (seq 3002–3005) queued. Then the board was unplugged and plugged back in. The monitor
 reconnected about 1 s into the new boot, so that boot's `Boot.` line isn't in the log. The uptime
 going back to ~1 s shows the restart, and so does seq jumping to 3100. That jump is boot 30's saved
@@ -190,7 +190,7 @@ Checker: 2 boots, no repeats, no gaps within a boot, every stored reading in a 2
 backoff cap plus the scan.
 
 ### 5. Hotspot off/on
-fw `73f8b7e`, owner's `check5.log`, 2026-12-09. The hotspot was off for about a minute. The board noticed
+fw `73f8b7e`, owner's `../logs/check5.log`, 2026-12-09. The hotspot was off for about a minute. The board noticed
 right away (reason 200: beacons stopped), then retried with backoff 1, 2, 4, 8 s and then every 10 s
 (the cap), with no reboot. From `Disconnected` to `Got IP` took **60.9 s**, nearly all of it the
 hotspot being off. Retries came every ~12.4 s (10 s backoff plus the scan), so the board rejoins within
@@ -218,7 +218,7 @@ Checker: 1 boot, no repeats or gaps, every stored reading in a 2xx POST.
 Waived, 2026-12-09. The board is a finished PCB with the BME280 soldered on, so the sensor can't be disconnected. The fault path has not run on hardware: `read_bme280()` failing → `SENSOR_ERROR_BIT` → LED5 solid → re-init on the next reading. Soak attempt 3 had 0 sensor read failures in 138 readings.
 
 ### 7. PIR
-fw `92a0d9c`, `gate-checks.log`, 2026-12-09 01:45. First motion 3.6 min after boot, with no motion
+fw `92a0d9c`, `../logs/gate-checks.log`, 2026-12-09 01:45. First motion 3.6 min after boot, with no motion
 before it. That motion got an immediate reading. A second motion 1.2 s later was counted but got no
 reading, because readings are at most one per 10 s:
 ```
@@ -231,7 +231,7 @@ I (218692) telemnyx_pir: PIR motion. motion_count=1 immediate=n
 `motion_count` counts motions since the last reading, so it starts again at 1 after seq 2804.
 
 ### 8. Connection modes
-**Mode 0** (fresh TLS per POST): fw `4b57d94`, owner's `check8.log`, 2026-12-09. Built with
+**Mode 0** (fresh TLS per POST): fw `4b57d94`, owner's `../logs/check8.log`, 2026-12-09. Built with
 `CONFIG_UPLINK_CONN_MODE=0`. Every POST did a handshake, all returned 200, and the checker found no problems:
 ```
 I (556) telemnyx: Config. device_id=esp32c6-01 key_id=k1 ingest_host=httpbin.org cfg_ver=0 interval_s=60 conn_mode=0 dev_accept_any_2xx=y
