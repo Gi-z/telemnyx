@@ -260,6 +260,17 @@ Board two is silent from the device side, not the SIM — the SIM is fine (enabl
 
 ---
 
+## Telnyx KV errors before the demo (2026-12-11, from about 10:20 MST)
+
+The dashboard showed "Can't reach the query API" on about one refresh in four. `/metrics` returned HTTP 500 after 15.2 s, while `/healthz` (0.16 s) and `/devices/esp32c6-01` (4.7 s) answered. The query function's logs (`telnyx-edge logs telemnyx-query`) gave the cause:
+
+- **KV `put` fails:** `sim_fetch_failed … env KV put("sim/182e4ae0-…") failed: HTTP 500 … "code":"10007","title":"Unexpected error"`: 180 times from 10:30:31 to 10:36:02 MST. The SIM-status cache is never written, so every board read fetches the SIM from the Wireless API again: the boards' `/devices` reads went from about 2 s (09:31) to about 5 s. The Wireless API itself answered the laptop in 0.45 s.
+- **KV `list` fails:** `query_error … /metrics … env KV list() failed: HTTP 503 … 10007`: 7 of 53 `/metrics` calls in the same window, each a 500 to the dashboard. Successful ones took 6.7–17.2 s with 7 devices.
+- **Ingest, 10:22–10:36 MST:** 248 readings accepted, 2 requests failed on KV `get` (`device/sim-d`, `config/device/sim-c`, HTTP 500, 10007). Devices resend a failed batch, so nothing is lost.
+- Nothing in our code changed between 09:31, when the same reads were fast, and 10:20. The errors are from the KV service. The dashboard keeps the last good data on screen, dimmed, and recovers on the next refresh. To raise with Telnyx.
+
+---
+
 ## Overnight, 12-11 02:16 to 08:55 MST
 
 - **esp32c6-01:** one boot (48) from 02:16 to 08:53, seq 6001 to 6404: no new gaps or late readings. At 08:53 it reset, while the owner was moving things near it: a motion-triggered reading (seq 6404, 08:52:59) went out 4 s after the interval one, then the board restarted as boot 49 at seq 6500. It resent 6404 in its first batch, which the backend counted as a duplicate; nothing was lost. The hardware reset cause, read over JTAG from `LP_CLKRST_RESET_CAUSE_REG` (0x600B0410): 0x12, `SYS_SUPER_WDT` (ESP-IDF reports it as `ESP_RST_WDT`). Not a firmware crash: a panic or task-watchdog timeout restarts through the panic handler as `CPU0_SW` (0x0C), and the firmware stores a coredump to flash. Most likely a power or USB disturbance while the board was moved; not confirmed.
