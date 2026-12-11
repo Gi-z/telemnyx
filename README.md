@@ -119,6 +119,14 @@ Wrote device/esp32c6-01: {"sim_card_id": "182e4ae0-…", "keys": {"k1": "<64 hex
 ```
 `provision.py` writes the device's key to KV. If `.env` has no `DEVICE_SECRET`, run `gen_nvs.py` once first (step 3.3); it generates the key and adds it to `.env`. No tool ever prints a secret.
 
+**Another board:** no backend change. Give it its own file, named `*.env` so git ignores it (for example `board2.env`), with `WIFI_SSID`, `WIFI_PASS`, `KEY_ID`, `INGEST_URL` and a new `DEVICE_ID`, and **no** `DEVICE_SECRET` and no API key. Then, with only that board plugged in:
+```sh
+python firmware/tools/gen_nvs.py --env board2.env --port <port>                         # makes its own key
+python3 backend/tools/provision.py --device-env board2.env device --sim <sim_card_id>   # API key still from .env
+cd firmware && idf.py -p <port> flash
+```
+It appears in `/metrics` on its first reading. Add its ID to the Grafana device list in `tools/grafana/dashboards/telemnyx.json`.
+
 ### 3.3 Flash
 
 ```sh
