@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <!--
-    telemnyx dashboard: the Grafana board as one HTML file, no libraries.
-    Open it as a file or from any local server: it reads the public query API directly (the API
-    allows any origin).
-    Served by tools/grafana/cache_proxy.py at http://127.0.0.1:3001/, it reads the cache instead.
-    Either way: GET /devices/<id> and GET /metrics every 10 s.
+    telemnyx dashboard: one HTML file, no libraries, nothing to install or run.
+    Open it in a browser as a file: it reads the public query API directly (the API allows any
+    origin), GET /metrics and GET /devices/<id> every 10 s. ?api=URL points it at another
+    deployment.
     ?temp_high=34 moves the temperature alert line (default 33, as in config/alerts).
     Colours: one series blue and the status set from the dataviz reference palette.
 -->
@@ -262,10 +261,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const QUERY_URL = "https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com";
 const PARAMS = new URLSearchParams(location.search);
 const TEMP_HIGH_C = Number(PARAMS.get("temp_high")) || 33;
-// The query API itself, wherever the page is opened (a file, an IDE preview), unless the cache
-// proxy serves it (port 3001): then the cache, same origin. ?api=URL overrides both.
-const FROM_CACHE = location.protocol.startsWith("http") && location.port === "3001";
-const API_BASE = PARAMS.get("api") || (FROM_CACHE ? "" : QUERY_URL);
+const API_BASE = PARAMS.get("api") || QUERY_URL;
 
 const STATUS = {
     ok: { tone: "good", text: "OK" },
@@ -937,8 +933,7 @@ async function get_json(path) {
         if (!res.ok) {
             throw new Error(`${path}: HTTP ${res.status}`);
         }
-        const age = res.headers.get("X-Cache-Age");  // only the cache proxy sends it
-        return { body: await res.json(), age_s: age == null ? null : Number(age) };
+        return await res.json();
     } finally {
         clearTimeout(timer);
     }
@@ -946,7 +941,7 @@ async function get_json(path) {
 
 async function fetch_device(id) {
     const d = await get_json(`/devices/${encodeURIComponent(id)}`);
-    device_cache.set(id, d.body);
+    device_cache.set(id, d);
     return d;
 }
 
@@ -957,12 +952,12 @@ function show_error(e) {
     fresh.className = "fresh err";
     fresh.textContent = last_ok_ms
         ? `Can't reach the query API. Showing data from ${time_format.format(last_ok_ms)}.`
-        : `Can't reach the query API (${API_BASE || location.origin}).`;
+        : `Can't reach the query API (${API_BASE}).`;
     console.error(e);
 }
 
 // The fleet and the selected device first, drawn as soon as they arrive; then every other
-// device in the background, for the cache.
+// device in the background, so switching devices draws at once.
 async function refresh() {
     if (in_flight) {
         return;  // straight from the query API a refresh takes a few seconds
@@ -972,16 +967,15 @@ async function refresh() {
     try {
         const shown = selected;
         const [f, d] = await Promise.all([get_json("/metrics"), fetch_device(shown)]);
-        fleet = f.body;
+        fleet = f;
         render_fleet(fleet);
         if (selected === shown) {
-            render_device(d.body);
+            render_device(d);
         }
         last_ok_ms = Date.now();
         document.getElementById("panels").classList.remove("stale");
         fresh.className = "fresh";
-        const cached = f.age_s == null ? "" : ` · cache ${fmt(Math.max(f.age_s, d.age_s))} s old`;
-        fresh.textContent = `Updated ${time_format.format(last_ok_ms)}${cached}`;
+        fresh.textContent = `Updated ${time_format.format(last_ok_ms)}`;
 
         const others = Object.keys(fleet.devices || {}).filter((id) => id !== shown);
         await Promise.allSettled(others.map(fetch_device));
@@ -1011,7 +1005,7 @@ function select(id) {
     fetch_device(id).then(
         (d) => {
             if (selected === id) {
-                render_device(d.body);
+                render_device(d);
                 panels.classList.remove("stale");
             }
         },

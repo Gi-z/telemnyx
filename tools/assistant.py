@@ -9,8 +9,8 @@
 #   python3 tools/assistant.py chat "Is esp32c6-01 ok?"   ask by text (no phone number needed)
 #   python3 tools/assistant.py show                       its id, and the TeXML app for a number
 #
-# Nothing in the backend changes: the assistant is one more reader of the query API, like
-# Grafana.
+# Nothing in the backend changes: the assistant is one more reader of the query API, like the
+# dashboard.
 # To call it, a Telnyx number with voice must point at the assistant's TeXML app (README §6).
 # Uses TELNYX_API_KEY and QUERY_URL (default below) from .env. Standard library only.
 

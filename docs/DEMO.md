@@ -24,7 +24,7 @@ Q=https://telemnyx-query-e4dfa6fb-8.telnyxcompute.com
    - `python3 tools/assistant.py chat "Is esp32c6-01 ok?"` gives a current answer.
    - Phone off silent, speakerphone works, and one test call done. Expect a pause of about 3–6 s per lookup; talk over it ("it's asking the query API now"). Plug in esp32c6-02 or leave it out, but decide before rehearsing: every device adds a lookup to the trends question.
 8. **Windows open:**
-   - (a) Grafana: `tools/grafana/run.sh`, then http://localhost:3000 (refreshes every 10 s; the Device picker switches between the board and the canary). The same board without Grafana is at http://127.0.0.1:3001/ (same data, same cache); use whichever reads better on the projector.
+   - (a) Dashboard: open `tools/dashboard/index.html` in Safari (`open -a Safari tools/dashboard/index.html`). It refreshes every 10 s; the Device picker switches between the boards and the canary.
    - (b) `telnyx-edge logs telemnyx-ingest --tail`
    - (c) serial monitor
    - (d) a shell

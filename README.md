@@ -125,7 +125,7 @@ python firmware/tools/gen_nvs.py --env board2.env --port <port>                 
 python3 backend/tools/provision.py --device-env board2.env device --sim <sim_card_id>   # API key still from .env
 cd firmware && idf.py -p <port> flash
 ```
-It appears in `/metrics` on its first reading. Add its ID to the Grafana device list in `tools/grafana/dashboards/telemnyx.json`.
+It appears in `/metrics` on its first reading, and the dashboard picks it up from there.
 
 ### 3.3 Flash
 
@@ -250,11 +250,11 @@ Schema: [`schema/telemetry.v1.schema.json`](schema/telemetry.v1.schema.json) (JS
   - seconds since last seen, alert state;
   - SIM status and data used vs limit.
 - **Watchdog:** each batch pushes the device's actor alarm back by `silent_after_s` (180 s, set in KV). If the alarm fires, the actor reads the SIM's status through the Telnyx API and marks the device `silent` with a cause: `device_silent` or `sim_problem`.
-- **Dashboard:** `tools/grafana/run.sh` starts a local Grafana at http://localhost:3000 (needs `brew install grafana`; the first run installs the Infinity plugin, pinned).
-  - It reads the public `/devices/:id` and `/metrics` endpoints through a local read cache (`tools/grafana/cache_proxy.py`, port 3001), with no database.
-  - It shows the selected device's status, alert, latest reading, liveness, the last 60 readings as charts, delivery counters, lag, SIM status and data used, plus a fleet table.
+- **Dashboard:** one HTML file, `tools/dashboard/index.html`, with no libraries and nothing to install or run: open it in a browser.
+  - It reads the public `/metrics` and `/devices/:id` endpoints every 10 s, straight from the query API, which allows any origin (`Access-Control-Allow-Origin: *`; the data is public anyway). No database.
+  - It shows the selected device's status, alert, latest reading, liveness, the last 60 readings as charts, delivery counters, ingest lag with its distribution, SIM status and data used, plus a fleet table.
   - History is only what the actor keeps (the last 60 readings).
-  - **Without Grafana:** the same board as one HTML file, `tools/dashboard/index.html`, with no libraries and nothing to install: open it in a browser. It reads the query API directly, which allows any origin (`Access-Control-Allow-Origin: *`; the data is public anyway). The read cache also serves it at http://127.0.0.1:3001/, reading the cache instead. `#sim-canary` in the URL picks the device; `?temp_high=34` moves the alert line.
+  - `#sim-canary` in the URL picks the device; `?temp_high=34` moves the alert line; `?api=<url>` points it at your own deployment.
 - **Canary:** `sim-canary` posts from the laptop's own internet every 60 s. It tells "ingest is broken" apart from "the device or SIM is down".
 
 **Within a minute, which one is it?**
@@ -271,7 +271,7 @@ A device can look silent while the SIM is fine, so the SIM gets checked before t
 
 ### Ask an AI assistant (phone or chat)
 
-`tools/assistant.py` sets up a Telnyx AI Assistant that answers questions like "Is esp32c6-01 OK?" from the live data. It has two webhook tools that call the public query API: `get_fleet` (`/metrics`) and `get_device` (`/devices/{device_id}`). Nothing in the backend changes; it's one more reader, like Grafana.
+`tools/assistant.py` sets up a Telnyx AI Assistant that answers questions like "Is esp32c6-01 OK?" from the live data. It has two webhook tools that call the public query API: `get_fleet` (`/metrics`) and `get_device` (`/devices/{device_id}`). Nothing in the backend changes; it's one more reader, like the dashboard.
 
 ```sh
 python3 tools/assistant.py apply                      # create it, or update it to match the script
@@ -291,7 +291,7 @@ The board stores every reading in a flash queue first, and deletes it only once 
 |---|---|---|
 | **LED3** | Solid Telnyx green: readings are waiting. Normally it's dark, with a white flash for each POST sent. | White flashes as the queue drains in batches of up to 20, then dark |
 | **Serial log** | Each `Reading stored.` line ends with `queue_depth=N`. The board also logs `Queue depth above/below N` when the queue crosses 20, 100, 500, 1,000 or 1,500. | `Queue flush started. queue_depth=N`, then one `POST done.` per batch |
-| **Backend** (`/devices/:id`, Grafana) | It can't see the queue. `last_seen_s` climbs, and the status goes `overdue`, then `silent`. If the board is alive, that's when it's queuing. | Every reading carries `queue_depth`: how many readings were already waiting when it was taken, not counting itself. Normally 0. The readings in a burst show it climbing, and the newest one shows the peak. Grafana's "Queued on device" panel shows the newest reading's value, so it shows that peak until the next normal reading brings it back to 0. Lag p95/p99 jump at the same time, because those readings waited on the device. |
+| **Backend** (`/devices/:id`, dashboard) | It can't see the queue. `last_seen_s` climbs, and the status goes `overdue`, then `silent`. If the board is alive, that's when it's queuing. | Every reading carries `queue_depth`: how many readings were already waiting when it was taken, not counting itself. Normally 0. The readings in a burst show it climbing, and the newest one shows the peak. The dashboard's "Queued on device" shows the newest reading's value, so it shows that peak until the next normal reading brings it back to 0. Lag p95/p99 jump at the same time, because those readings waited on the device. |
 
 The queue holds 2,000 readings (`STORE_CAPACITY`), about 33 hours at 60 s intervals. Once it's full, each new reading pushes out the oldest one. From then on, every reading carries a `dropped` field: how many readings have been dropped since boot.
 
